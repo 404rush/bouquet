@@ -173,8 +173,55 @@
   .err { min-height: 18px; margin: -4px 0 10px; font: 13px var(--sans); color: #ff9a8a; }
   .actions { display: flex; justify-content: flex-end; gap: 8px; align-items: center; }
 
+
+  /* weather layers */
+  .layer { position: fixed; pointer-events: none; z-index: 0; opacity: 0; transition: opacity 3s ease; }
+  .aurora {
+    left: -20%; right: -20%; top: -18%; height: 62%;
+    background:
+      radial-gradient(40% 55% at 30% 60%, rgba(60,255,170,.22), transparent 70%),
+      radial-gradient(35% 50% at 62% 50%, rgba(80,200,255,.18), transparent 70%),
+      radial-gradient(30% 45% at 80% 65%, rgba(170,90,255,.16), transparent 70%);
+    filter: blur(30px); animation: aurora 16s ease-in-out infinite alternate;
+  }
+  @keyframes aurora { 0% { transform: translateX(-4%) skewX(-8deg) scaleY(1); } 50% { transform: translateX(3%) skewX(6deg) scaleY(1.15); } 100% { transform: translateX(-2%) skewX(-3deg) scaleY(.92); } }
+  .mist {
+    left: -30%; right: -30%; bottom: -10%; height: 70%;
+    background:
+      radial-gradient(45% 35% at 25% 70%, rgba(210,220,235,.13), transparent 70%),
+      radial-gradient(40% 30% at 70% 60%, rgba(210,220,235,.11), transparent 70%),
+      radial-gradient(50% 30% at 50% 90%, rgba(210,220,235,.12), transparent 70%);
+    filter: blur(18px); animation: mist 38s ease-in-out infinite alternate;
+  }
+  @keyframes mist { from { transform: translateX(-6%); } to { transform: translateX(6%); } }
+  main { position: relative; z-index: 1; }
+
+  /* sound and reroll */
+  .ctrl { position: fixed; top: max(14px, env(safe-area-inset-top)); right: 14px; z-index: 6; display: flex; gap: 8px; }
+  .ic {
+    appearance: none; height: 40px; min-width: 40px; padding: 0 14px; border-radius: 999px; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    border: 1px solid var(--line); color: var(--ink); background: rgba(18,16,14,.5);
+    -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); font: 500 13px var(--sans); transition: border-color .2s, background .2s;
+  }
+  .ic:hover { border-color: rgba(242,194,90,.6); }
+  .ic:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+  #rerollBtn { padding: 0; width: 40px; font-size: 18px; }
+  #rerollBtn:hover span { transform: rotate(180deg); }
+  #rerollBtn span { display: inline-block; transition: transform .5s ease; }
+  .bars { display: inline-flex; align-items: flex-end; gap: 2px; height: 12px; }
+  .bars i { width: 2px; height: 3px; background: var(--gold); border-radius: 1px; }
+  .ic[aria-pressed="true"] { border-color: rgba(242,194,90,.55); }
+  .ic[aria-pressed="true"] .bars i { animation: eq 1s ease-in-out infinite; }
+  .ic[aria-pressed="true"] .bars i:nth-child(2) { animation-delay: -.35s; }
+  .ic[aria-pressed="true"] .bars i:nth-child(3) { animation-delay: -.7s; }
+  .ic[aria-pressed="true"] .bars i:nth-child(4) { animation-delay: -.2s; }
+  @keyframes eq { 0%, 100% { height: 3px; } 50% { height: 12px; } }
+  @media (max-width: 520px) { .ic .lbl { display: none; } .ic { padding: 0 12px; } }
+
   @keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
   @media (prefers-reduced-motion: reduce) {
+    .aurora, .mist, .ic .bars i { animation: none !important; }
     header { animation: none; } .stage canvas { transition: none; } .grain { animation: none; }
   }
   @media (max-width: 520px) { .two { grid-template-columns: 1fr; } .share .row .ghost { margin-left: 0; } }
@@ -182,6 +229,12 @@
 </head>
 <body class="sky-night">
 <div class="grain" aria-hidden="true"></div>
+<div class="layer aurora" id="aurora" aria-hidden="true"></div>
+<div class="layer mist" id="mist" aria-hidden="true"></div>
+<div class="ctrl">
+  <button class="ic" id="soundBtn" type="button" aria-pressed="false" title="Music"><span class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="lbl">Music</span></button>
+  <button class="ic" id="rerollBtn" type="button" title="New bouquet, new mood" aria-label="New bouquet, new mood"><span aria-hidden="true">↻</span></button>
+</div>
 <main>
   <header>
     <p class="hi" id="hi">Hi!</p>
@@ -658,6 +711,156 @@ function addRibbon(T) {
 }
 
 
+/* ---------- Music: composed live in the browser with the Web Audio API ---------- */
+const Music = (() => {
+  // chords are semitones from the key's root; scales feed the melody
+  const MODES = {
+    bright: { bpm: 84, root: 60, dens: 0.42, scale: [0, 2, 4, 7, 9],  prog: [[0, 4, 7, 14], [-5, -1, 2, 7], [-3, 0, 4, 7], [-7, -3, 0, 4]] },
+    night:  { bpm: 64, root: 62, dens: 0.30, scale: [0, 2, 3, 7, 9],  prog: [[0, 3, 7, 10], [-7, -3, 0, 2], [-4, 0, 3, 7], [-5, -2, 2, 5]] },
+    dreamy: { bpm: 70, root: 65, dens: 0.34, scale: [0, 2, 4, 7, 11], prog: [[0, 4, 7, 11], [0, 2, 6, 9], [-1, 2, 6, 9], [-8, -5, -1, 2]] },
+    rain:   { bpm: 68, root: 57, dens: 0.32, scale: [0, 3, 5, 7, 10], prog: [[0, 3, 7, 10], [-4, 0, 3, 7], [-9, -5, -2, 2], [-2, 2, 5, 7]] },
+    warm:   { bpm: 76, root: 63, dens: 0.38, scale: [0, 2, 4, 7, 9],  prog: [[0, 4, 7, 11], [-3, 0, 4, 7], [-7, -3, 0, 4], [-5, 0, 2, 7]] },
+  };
+  let ctx = null, master, lp, bus, revSend, dlySend, on = false, mode = 'bright', timer = 0, nextT = 0, step = 0;
+  let mel = 6, rest = 0, rainGain = null, noiseBuf = null;
+  const hz = m => 440 * Math.pow(2, (m - 69) / 12);
+
+  function build() {
+    ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -18; comp.ratio.value = 3;
+    master = ctx.createGain(); master.gain.value = 0;
+    lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 16000;
+    master.connect(lp); lp.connect(comp); comp.connect(ctx.destination);
+    // reverb from a generated impulse
+    const len = ctx.sampleRate * 3.4, ir = ctx.createBuffer(2, len, ctx.sampleRate);
+    for (let c = 0; c < 2; c++) {
+      const d = ir.getChannelData(c); let prev = 0;
+      for (let i = 0; i < len; i++) { prev = prev * 0.55 + (Math.random() * 2 - 1) * 0.45; d[i] = prev * Math.pow(1 - i / len, 2.6); }
+    }
+    const rev = ctx.createConvolver(); rev.buffer = ir;
+    revSend = ctx.createGain(); revSend.gain.value = 0.9; revSend.connect(rev); rev.connect(master);
+    // dotted-eighth echo
+    const dly = ctx.createDelay(2), fb = ctx.createGain(), dlp = ctx.createBiquadFilter();
+    dlySend = ctx.createGain(); dlySend.gain.value = 0.22; fb.gain.value = 0.36; dlp.type = 'lowpass'; dlp.frequency.value = 2600;
+    dlySend.connect(dly); dly.connect(dlp); dlp.connect(fb); fb.connect(dly); dlp.connect(master); dlp.connect(revSend);
+    bus = ctx.createGain(); bus.connect(master); bus.connect(revSend); bus.connect(dlySend);
+    noiseBuf = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
+    const nd = noiseBuf.getChannelData(0); for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
+  }
+
+  function pluck(m, t, vel = 0.16, dur = 1.8, ratio = 3.5) {
+    const f = hz(m), o = ctx.createOscillator(), mo = ctx.createOscillator(), mg = ctx.createGain(), g = ctx.createGain();
+    const pan = ctx.createStereoPanner ? ctx.createStereoPanner() : null;
+    o.frequency.value = f; mo.frequency.value = f * ratio;
+    mg.gain.setValueAtTime(f * 1.1, t); mg.gain.exponentialRampToValueAtTime(f * 0.01, t + 0.35);
+    mo.connect(mg); mg.connect(o.frequency);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vel, t + 0.006); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g);
+    if (pan) { pan.pan.value = Math.random() * 0.8 - 0.4; g.connect(pan); pan.connect(bus); } else g.connect(bus);
+    o.start(t); mo.start(t); o.stop(t + dur + 0.05); mo.stop(t + dur + 0.05);
+  }
+  function pad(chord, root, t, len) {
+    const out = ctx.createGain(), f = ctx.createBiquadFilter();
+    f.type = 'lowpass'; f.Q.value = 0.6;
+    f.frequency.setValueAtTime(520, t); f.frequency.linearRampToValueAtTime(1150, t + len * 0.5); f.frequency.linearRampToValueAtTime(600, t + len + 3);
+    out.gain.setValueAtTime(0.0001, t); out.gain.exponentialRampToValueAtTime(0.045, t + 2.4);
+    out.gain.setValueAtTime(0.045, t + len - 0.2); out.gain.exponentialRampToValueAtTime(0.0001, t + len + 3.2);
+    f.connect(out); out.connect(master); out.connect(revSend);
+    for (const n of chord) for (const det of [-8, 7]) {
+      const o = ctx.createOscillator(); o.type = 'sawtooth'; o.frequency.value = hz(root + n - 12); o.detune.value = det;
+      o.connect(f); o.start(t); o.stop(t + len + 3.4);
+    }
+    const b = ctx.createOscillator(), bg = ctx.createGain();
+    b.frequency.value = hz(root + chord[0] - 24);
+    bg.gain.setValueAtTime(0.0001, t); bg.gain.exponentialRampToValueAtTime(0.11, t + 0.8);
+    bg.gain.setValueAtTime(0.11, t + len - 0.3); bg.gain.exponentialRampToValueAtTime(0.0001, t + len + 1.5);
+    b.connect(bg); bg.connect(master); b.start(t); b.stop(t + len + 1.6);
+  }
+  function notesOf(M) {
+    const out = [];
+    for (let o = 0; o < 3; o++) for (const s of M.scale) { const n = M.root + 12 * o + s; if (n >= M.root + 4 && n <= M.root + 26) out.push(n); }
+    return out;
+  }
+  function schedule(i, t) {
+    const M = MODES[mode], beat = 60 / M.bpm, pos = i % 16, chord = M.prog[Math.floor(i / 16) % M.prog.length];
+    if (pos === 0) pad(chord, M.root, t, beat * 8);
+    if (rest > 0) { rest--; return; }
+    if (pos % 16 === 15 && Math.random() < 0.35) { rest = 4 + (Math.random() * 6 | 0); return; }
+    const w = pos % 4 === 0 ? 1.35 : pos % 2 ? 0.5 : 0.9;
+    if (Math.random() > M.dens * w) return;
+    const N = notesOf(M);
+    mel = clamp(mel + [-2, -1, -1, 0, 1, 1, 2][Math.random() * 7 | 0], 0, N.length - 1);
+    let n = N[mel];
+    if (pos % 4 === 0) {                                  // land on a chord tone on the beat
+      const pcs = chord.map(c => ((M.root + c) % 12 + 12) % 12);
+      let bestD = 99; N.forEach((c, k) => { if (pcs.includes(c % 12) && Math.abs(k - mel) < bestD) { bestD = Math.abs(k - mel); n = c; } });
+    }
+    pluck(n, t + (Math.random() - 0.5) * 0.012, 0.1 + Math.random() * 0.09, 1.6 + Math.random());
+    if (Math.random() < 0.06) pluck(n + 12, t + beat * 0.5, 0.05, 2.4, 4);
+  }
+  function tick() {
+    const M = MODES[mode];
+    while (nextT < ctx.currentTime + 0.3) { schedule(step, nextT); nextT += 60 / M.bpm / 2; step++; }
+  }
+  function rainOn(v) {
+    if (!ctx) return;
+    if (!rainGain && v > 0) {
+      const src = ctx.createBufferSource(), f = ctx.createBiquadFilter(), h = ctx.createBiquadFilter();
+      src.buffer = noiseBuf; src.loop = true; f.type = 'lowpass'; f.frequency.value = 1600; h.type = 'highpass'; h.frequency.value = 280;
+      rainGain = ctx.createGain(); rainGain.gain.value = 0;
+      src.connect(f); f.connect(h); h.connect(rainGain); rainGain.connect(master); src.start();
+    }
+    if (rainGain) rainGain.gain.setTargetAtTime(v * 0.05, ctx.currentTime, 1.5);
+  }
+  let rainLevel = 0;
+
+  return {
+    get on() { return on; },
+    modes: Object.keys(MODES),
+    setMode(m, rain) { mode = MODES[m] ? m : 'bright'; rainLevel = rain || 0; if (on) rainOn(rainLevel); },
+    start() {
+      if (!ctx) build();
+      ctx.resume(); on = true;
+      master.gain.cancelScheduledValues(ctx.currentTime); master.gain.setTargetAtTime(0.85, ctx.currentTime, 0.8);
+      nextT = ctx.currentTime + 0.12; step = 0; clearInterval(timer); timer = setInterval(tick, 50);
+      rainOn(rainLevel);
+    },
+    stop() {
+      if (!ctx) return; on = false;
+      master.gain.setTargetAtTime(0, ctx.currentTime, 0.25);
+      clearInterval(timer); setTimeout(() => { if (!on) ctx.suspend(); }, 1200);
+    },
+    pause() { if (ctx && on) { clearInterval(timer); ctx.suspend(); } },
+    resume() { if (ctx && on) { ctx.resume().then(() => { nextT = ctx.currentTime + 0.1; clearInterval(timer); timer = setInterval(tick, 50); }); } },
+    thirsty(w) { if (ctx) lp.frequency.setTargetAtTime(16000 * Math.pow(0.05, w), ctx.currentTime, 0.4); },
+    note(id) {                                              // a soft note when you hover a flower
+      if (!on) return; const M = MODES[mode], N = notesOf(M);
+      pluck(N[(id * 3) % N.length] + 12, ctx.currentTime + 0.01, 0.07, 1.4, 4);
+    },
+    whoosh(big) {
+      if (!on) return; const t = ctx.currentTime, s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+      s.buffer = noiseBuf; f.type = 'bandpass'; f.Q.value = 1.2;
+      f.frequency.setValueAtTime(350, t); f.frequency.exponentialRampToValueAtTime(big ? 2600 : 1600, t + 0.25); f.frequency.exponentialRampToValueAtTime(300, t + 1.1);
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(big ? 0.12 : 0.06, t + 0.12); g.gain.exponentialRampToValueAtTime(0.0001, t + 1.2);
+      s.connect(f); f.connect(g); g.connect(master); g.connect(revSend); s.start(t); s.stop(t + 1.3);
+      if (big) { const M = MODES[mode], N = notesOf(M); for (let k = 0; k < 3; k++) pluck(N[N.length - 1 - (Math.random() * 5 | 0)], t + 0.08 + k * 0.09, 0.06, 2, 4); }
+    },
+    water() {
+      if (!on) return; const t = ctx.currentTime;
+      for (let k = 0; k < 9; k++) {
+        const o = ctx.createOscillator(), g = ctx.createGain(), tt = t + Math.random() * 1.2, f0 = 900 + Math.random() * 1400;
+        o.frequency.setValueAtTime(f0, tt); o.frequency.exponentialRampToValueAtTime(f0 * 0.35, tt + 0.07);
+        g.gain.setValueAtTime(0.0001, tt); g.gain.exponentialRampToValueAtTime(0.07, tt + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, tt + 0.12);
+        o.connect(g); g.connect(bus); o.start(tt); o.stop(tt + 0.15);
+      }
+    },
+    shimmer() {
+      if (!on) return; const M = MODES[mode], N = notesOf(M), t = ctx.currentTime;
+      for (let k = 0; k < 14; k++) pluck(N[k % N.length] + (k >= N.length ? 12 : 0), t + k * 0.07, 0.09, 2.6, 4);
+    },
+  };
+})();
+
 /* ---------- What each flower means ---------- */
 const INFO = {
   peony: ['Peony', 'Prosperity, honour and good fortune'],
@@ -808,6 +1011,8 @@ function buildSky() {
   for (let i = 0; i < 280; i++) push([(r() - 0.5) * 9, -2.4 + r() * 5.2, -2.6], r(), 3);
   for (let i = 0; i < 70; i++) push([(r() - 0.5) * 3.8, -1.1 + r() * 3.2, -0.6 + r() * 1.4], r(), 1);
   for (let i = 0; i < 420; i++) push([(r() - 0.5) * 8, -2.9 + r() * 5.8, -1.6 + r() * 2.8], r(), 2);
+  for (let i = 0; i < 520; i++) push([(r() - 0.5) * 8, -2.9 + r() * 5.8, -1.8 + r() * 3.0], r(), 4);
+  for (let i = 0; i < 150; i++) push([(r() - 0.5) * 8, -2.9 + r() * 5.8, -1.4 + r() * 2.4], r(), 5);
   return S;
 }
 
@@ -932,7 +1137,7 @@ if (!gl) {
   const VS = `
   attribute vec3 aPos, aCol, aVec, aSFI;
   uniform mat3 uR; uniform float uT, uF, uAsp, uPs, uAlpha, uBias, uHair, uCy;
-  uniform float uHi, uWilt, uGold, uWaterT;
+  uniform float uHi, uWilt, uGold, uWaterT, uGrow; uniform vec3 uTie, uTint;
   uniform vec4 uK[32]; uniform vec4 uG[8]; uniform vec4 uGd[8];
   varying vec4 vC;
   vec3 flow(vec3 p, float t){
@@ -944,6 +1149,15 @@ if (!gl) {
   void main(){
     float s = aSFI.x, tip = aSFI.y, id = aSFI.z;
     vec3 p = aPos, col = aCol;
+    float sz = 1.0;
+    if (uGrow < 3.0) {                                    // bloom in: stems first, then each flower pops open
+      if (id < 0.5) { float g = smoothstep(0.0, 0.9, uGrow); p = uTie + (p - uTie)*g; sz = g; }
+      else {
+        vec4 k0 = uK[int(id + 0.5)];
+        float g = clamp((uGrow - 0.45 - fract(id*0.618)*0.75) / 0.7, 0.0, 1.0), x = g - 1.0;
+        p = k0.xyz + (p - k0.xyz) * (1.0 + 2.70158*x*x*x + 1.70158*x*x); sz = g;
+      }
+    }
     if (id > 0.5 && uWilt > 0.001) {                     // thirsty flowers droop
       vec4 k = uK[int(id + 0.5)];
       vec3 rel = p - k.xyz;
@@ -979,6 +1193,7 @@ if (!gl) {
     vec3 hv = aVec * uHair * (0.7 + 0.5*sin(uT*1.4 + s*40.0));
     hv += length(aVec) * 0.4 * vec3(sin(uT*2.1 + s*61.0), cos(uT*1.7 + s*47.0), sin(uT*1.3 + s*29.0));
     p += tip * hv;
+    col *= uTint;
     float hi = (uHi > 0.5 && abs(id - uHi) < 0.5) ? 1.0 : 0.0;
     p.z += hi * 0.05;
     col *= ((uHi > 0.5) ? mix(0.5, 1.0, hi) : 1.0) * (1.0 + 0.28*hi);
@@ -995,18 +1210,28 @@ if (!gl) {
     vec3 q = uR * p;
     float w = 6.0 - q.z;
     gl_Position = vec4(q.x*uF/uAsp, (q.y - uCy)*uF, (-q.z*0.15 - uBias)*w, w);
-    gl_PointSize = uPs * 6.0 / w;
+    gl_PointSize = uPs * 6.0 / w * sz;
     vC = vec4(min(col, vec3(1.0)), uAlpha * (1.0 - 0.45*tip));
   }`;
   const FS = `precision mediump float; varying vec4 vC; void main(){ gl_FragColor = vec4(vC.rgb*vC.a, vC.a); }`;
   const SKY_VS = `
   attribute vec3 aPos; attribute vec2 aST;
-  uniform mat3 uR; uniform float uT, uF, uAsp, uCy, uPs, uFire, uSnow, uStars, uGold;
-  varying vec4 vC; varying float vGlow;
+  uniform mat3 uR; uniform float uT, uF, uAsp, uCy, uPs, uFire, uSnow, uStars, uGold, uRain, uPetal;
+  uniform vec3 uPetalCol;
+  varying vec4 vC; varying float vGlow, vRot;
   void main(){
     float s = aST.x, ty = aST.y; vec3 p = aPos; vec3 c; float a; float size;
-    vGlow = 0.0;
-    if (ty < 1.5) {
+    vGlow = 0.0; vRot = 0.0;
+    if (ty > 3.5 && ty < 4.5) {                           // rain
+      p.y = mod(p.y - uT*(3.0 + 1.4*s) + 2.9 - uCy, 5.8) - 2.9 + uCy;
+      c = vec3(0.74, 0.82, 0.96); a = uRain * (0.22 + 0.3*s); size = 11.0 + 7.0*s; vGlow = 2.0;
+    } else if (ty > 4.5) {                                // drifting petals
+      p.y = mod(p.y - uT*(0.16 + 0.16*s) + 2.9 - uCy, 5.8) - 2.9 + uCy;
+      p.x = mod(p.x + uT*(0.07 + 0.05*s) + 0.35*sin(uT*0.45 + s*20.0) + 4.0, 8.0) - 4.0;
+      p.z += 0.2*sin(uT*0.3 + s*11.0);
+      c = mix(uPetalCol * (0.75 + 0.35*s), vec3(1.0, 0.8, 0.36), uGold);
+      a = uPetal * 0.9; size = 3.6 + 3.4*s; vGlow = 3.0; vRot = uT*(0.7 + s) + s*40.0;
+    } else if (ty < 1.5) {
       p += 0.28*vec3(sin(uT*0.31 + s*20.0), sin(uT*0.23 + s*13.0), sin(uT*0.27 + s*7.0))
          + 0.06*vec3(sin(uT*1.9 + s*5.0), cos(uT*2.3 + s*9.0), 0.0);
       c = mix(vec3(0.86, 1.0, 0.48), vec3(1.0, 0.8, 0.36), uGold);
@@ -1026,10 +1251,18 @@ if (!gl) {
     gl_PointSize = uPs * size * 6.0 / w;
     vC = vec4(c, a);
   }`;
-  const SKY_FS = `precision mediump float; varying vec4 vC; varying float vGlow;
+  const SKY_FS = `precision mediump float; varying vec4 vC; varying float vGlow, vRot;
   void main(){
-    vec2 d = gl_PointCoord - 0.5; float r = dot(d, d) * 4.0;
-    float m = vGlow > 0.5 ? exp(-r*14.0)*1.4 + 0.3*exp(-r*3.0) : 1.0 - smoothstep(0.25, 1.0, r);
+    vec2 d = gl_PointCoord - 0.5; float r = dot(d, d) * 4.0, m;
+    if (vGlow > 2.5) {
+      float cr = cos(vRot), sr = sin(vRot);
+      vec2 e = vec2(d.x*cr - d.y*sr, d.x*sr + d.y*cr) / vec2(0.5, 0.5*(0.32 + 0.45*abs(sin(vRot*1.3))));
+      m = 1.0 - smoothstep(0.55, 1.0, dot(e, e));
+    } else if (vGlow > 1.5) {
+      float x = d.x + d.y*0.22;
+      m = exp(-x*x*1400.0) * (1.0 - smoothstep(0.25, 0.5, abs(d.y)));
+    } else if (vGlow > 0.5) m = exp(-r*14.0)*1.4 + 0.3*exp(-r*3.0);
+    else m = 1.0 - smoothstep(0.25, 1.0, r);
     float a = clamp(vC.a * m, 0.0, 1.0);
     gl_FragColor = vec4(vC.rgb * a, a);
   }`;
@@ -1044,8 +1277,8 @@ if (!gl) {
     return { p, loc, U };
   }
   const MAIN = program(VS, FS, ['aPos', 'aCol', 'aVec', 'aSFI'],
-    ['uR', 'uT', 'uF', 'uAsp', 'uPs', 'uAlpha', 'uBias', 'uHair', 'uCy', 'uHi', 'uWilt', 'uGold', 'uWaterT', 'uK[0]', 'uG[0]', 'uGd[0]']);
-  const SKY = program(SKY_VS, SKY_FS, ['aPos', 'aST'], ['uR', 'uT', 'uF', 'uAsp', 'uCy', 'uPs', 'uFire', 'uSnow', 'uStars', 'uGold']);
+    ['uR', 'uT', 'uF', 'uAsp', 'uPs', 'uAlpha', 'uBias', 'uHair', 'uCy', 'uHi', 'uWilt', 'uGold', 'uWaterT', 'uGrow', 'uTie', 'uTint', 'uK[0]', 'uG[0]', 'uGd[0]']);
+  const SKY = program(SKY_VS, SKY_FS, ['aPos', 'aST'], ['uR', 'uT', 'uF', 'uAsp', 'uCy', 'uPs', 'uFire', 'uSnow', 'uStars', 'uGold', 'uRain', 'uPetal', 'uPetalCol']);
 
   let B = null;
   const K = new Float32Array(128);
@@ -1080,35 +1313,61 @@ if (!gl) {
     t: 0, paused: false, mouse: { x: 0, y: 0, tx: 0, ty: 0 }, tilt: null,
     wilt: 0, wiltTarget: 0, gold: 0, goldTarget: 0, waterT: -100, spinT: -100,
     hi: 0, ptr: null, tapShow: 0, R: [1, 0, 0, 0, 1, 0, 0, 0, 1], F: 2.3, cy: -0.16,
-    fire: 0, stars: 0, snow: 0, lastActive: performance.now(), thirstyShown: false, cfg: DEFAULT, recv: null,
+    fire: 0, stars: 0, snow: 0, rain: 0, petal: 0, tint: [1, 1, 1], tintT: [1, 1, 1], petalCol: [1, 0.8, 0.86],
+    growT: -100, breezeT: 4, mood: null, lastActive: performance.now(), thirstyShown: false, cfg: DEFAULT, recv: null,
   };
   function gust(origin, dir, strength) {
     G.set([origin[0], origin[1], origin[2], st.t], gi * 4); GD.set([dir[0], dir[1], dir[2], strength], gi * 4);
     gi = (gi + 1) % 8;
   }
 
-  /* --- sky by local time --- */
-  function setSky() {
-    const h = new Date().getHours(), mo = new Date().getMonth();
-    let sky = Q.get('sky') || (h >= 5 && h < 8 ? 'dawn' : h >= 8 && h < 17 ? 'day' : h >= 17 && h < 20 ? 'dusk' : 'night');
-    if (!['dawn', 'day', 'dusk', 'night'].includes(sky)) sky = 'night';
-    document.body.classList.remove('sky-dawn', 'sky-day', 'sky-dusk', 'sky-night'); document.body.classList.add('sky-' + sky);
-    st.fireT = { night: 1, dusk: 0.55, dawn: 0.15, day: 0 }[sky];
-    st.starsT = { night: 1, dusk: 0.35, dawn: 0.15, day: 0 }[sky];
-    st.snowT = Q.has('snow') ? (Q.get('snow') === '0' ? 0 : 1) : (mo === 11 || mo === 0 ? 1 : 0);
+  /* --- moods: a different sky, weather, light and soundtrack on every visit --- */
+  const MOODS = [
+    { id: 'snow',   name: 'Moonlit snowfall', sky: 'night', w: { snow: 1, stars: 0.6 },            music: 'night',  tint: [0.9, 0.94, 1.06], months: [10, 11, 0, 1] },
+    { id: 'fireflies', name: 'Firefly night', sky: 'night', w: { fire: 1, stars: 1 },              music: 'night',  tint: [0.92, 0.95, 1.04] },
+    { id: 'aurora', name: 'Northern lights',  sky: 'night', w: { stars: 1, aurora: 1 },            music: 'dreamy', tint: [0.9, 1.0, 1.03] },
+    { id: 'rain',   name: 'Soft rain',        sky: 'dusk',  w: { rain: 1, mist: 0.6 },             music: 'rain',   tint: [0.9, 0.94, 1.0] },
+    { id: 'mist',   name: 'Misty morning',    sky: 'dawn',  w: { mist: 1, petal: 0.35 },           music: 'dreamy', tint: [1.0, 0.97, 0.96], petal: [1, 0.82, 0.88] },
+    { id: 'breeze', name: 'Spring breeze',    sky: 'day',   w: { petal: 1, breeze: 1 },            music: 'bright', tint: [1.03, 1.0, 0.97], petal: [1, 0.76, 0.86] },
+    { id: 'golden', name: 'Golden hour',      sky: 'dusk',  w: { petal: 0.7, fire: 0.35 },         music: 'warm',   tint: [1.08, 0.95, 0.83], petal: [1, 0.78, 0.36] },
+    { id: 'dawn',   name: 'First light',      sky: 'dawn',  w: { stars: 0.25, petal: 0.4 },        music: 'bright', tint: [1.05, 0.96, 0.92], petal: [1, 0.88, 0.62] },
+  ];
+  const clockSky = () => { const h = new Date().getHours(); return h >= 5 && h < 8 ? 'dawn' : h >= 8 && h < 17 ? 'day' : h >= 17 && h < 20 ? 'dusk' : 'night'; };
+  function pickMood(avoid) {
+    const forced = MOODS.find(m => m.id === Q.get('mood'));
+    if (forced) return forced;
+    const mo = new Date().getMonth(), now = clockSky();
+    const pool = MOODS.filter(m => (!m.months || m.months.includes(mo)) && m.id !== avoid);
+    const wts = pool.map(m => m.sky === now ? 2.5 : 1);           // moods that match the visitor's clock come up more often
+    let x = Math.random() * wts.reduce((a, b) => a + b, 0);
+    for (let k = 0; k < pool.length; k++) { x -= wts[k]; if (x <= 0) return pool[k]; }
+    return pool[0];
   }
-  setSky(); setInterval(setSky, 5 * 60 * 1000);
+  function applyMood(m) {
+    st.mood = m;
+    const w = m.w;
+    let sky = Q.get('sky') || m.sky; if (!['dawn', 'day', 'dusk', 'night'].includes(sky)) sky = m.sky;
+    document.body.classList.remove('sky-dawn', 'sky-day', 'sky-dusk', 'sky-night'); document.body.classList.add('sky-' + sky);
+    st.fireT = w.fire || 0; st.starsT = w.stars || 0; st.rainT = w.rain || 0; st.petalT = w.petal || 0;
+    st.snowT = Q.has('snow') ? (Q.get('snow') === '0' ? 0 : 1) : (w.snow || 0);
+    st.tintT = m.tint; if (m.petal) st.petalCol = m.petal;
+    $('aurora').style.opacity = w.aurora || 0; $('mist').style.opacity = w.mist || 0;
+    Music.setMode(m.music, w.rain || 0);
+    try { localStorage.setItem('lastMood', m.id); } catch (e) {}
+  }
+  let lastMood = null; try { lastMood = localStorage.getItem('lastMood'); } catch (e) {}
+  applyMood(pickMood(lastMood));
 
   /* --- growing a bouquet --- */
   let growing = false;
   function grow(cfg, instant) {
     st.cfg = cfg;
     const doIt = () => {
-      buildScene(cfg); upload(); st.hi = 0; tag.classList.remove('on');
+      buildScene(cfg); upload(); st.hi = 0; tag.classList.remove('on'); st.growT = reduce ? -100 : st.t;
       requestAnimationFrame(() => cv.classList.add('on')); growing = false;
     };
     if (instant) return doIt();
-    growing = true; cv.classList.remove('on'); setTimeout(doIt, 650);
+    growing = true; cv.classList.remove('on'); setTimeout(doIt, 500);
   }
 
   function resize() {
@@ -1175,6 +1434,7 @@ if (!gl) {
     if (p.moved && now - p.lt > 130 && Math.hypot(dx, dy) > 14) {
       const o = unproject(x, y), l = Math.hypot(dx, dy);
       gust(o, [dx / l, -dy / l, 0.15], 0.26);
+      if (now - (st.lastWhoosh || 0) > 450) { st.lastWhoosh = now; Music.whoosh(false); }
       p.lx = x; p.ly = y; p.lt = now;
     }
   });
@@ -1184,7 +1444,7 @@ if (!gl) {
     konami(d > 45 ? (Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'R' : 'L') : (dy > 0 ? 'D' : 'U')) : 'T');
     if (p.moved) return;
     if (st.wilt > 0.25) { water(); return; }
-    gust(unproject(p.x, p.y), Z3, st.gold > 0.5 ? 0.55 : 0.36);
+    gust(unproject(p.x, p.y), Z3, st.gold > 0.5 ? 0.55 : 0.36); Music.whoosh(true);
     if (p.type !== 'mouse') { const id = pickAt(p.x, p.y); st.hi = id; st.tapShow = performance.now() + 2600; showTag(id); }
   };
   stage.addEventListener('pointerup', endPtr);
@@ -1198,7 +1458,7 @@ if (!gl) {
   addEventListener('keydown', active); addEventListener('scroll', active, { passive: true });
 
   function water() {
-    st.wiltTarget = 0; st.waterT = st.t; active(); st.thirstyShown = false;
+    st.wiltTarget = 0; st.waterT = st.t; active(); st.thirstyShown = false; Music.water();
     toast('Ahh. Much better, thank you.');
   }
 
@@ -1229,12 +1489,13 @@ if (!gl) {
     document.body.classList.toggle('midas', on);
     if (on) {
       if (!reduce) st.spinT = st.t;
+      Music.shimmer();
       const ids = FL.map((f, i) => i).slice(1);
       for (let k = 0; k < 6; k++) setTimeout(() => {
         const f = FL[ids[(Math.random() * ids.length) | 0]]; if (f) gust(f.c, Z3, 0.5);
       }, 250 + k * 260);
       toast('✦ Midas mode. Everything turns to gold, and gold falls from the sky. Enter the code again to undo.', 5200);
-    } else { setSky(); toast('Back to living colour.'); }
+    } else { toast('Back to living colour.'); }
   }
 
   /* --- send a bouquet --- */
@@ -1285,12 +1546,45 @@ if (!gl) {
     if (d) { setHeader(d); dock.hidden = true; recvDock.hidden = false; $('homeLink').href = baseURL(); }
     else { setHeader(null); dock.hidden = false; recvDock.hidden = true; }
     share.hidden = true;
-    const cfg = d ? { s: d.s, m: d.m } : DEFAULT;
+    const cfg = d ? { s: d.s, m: d.m } : freshBouquet();
     if (regrow !== false) grow(cfg, regrow === 'now');
     return cfg;
   }
   addEventListener('hashchange', () => applyHash(true));
   $('homeLink').addEventListener('click', e => { e.preventDefault(); history.pushState('', '', baseURL()); applyHash(true); });
+
+  /* --- a new arrangement on every visit: the core wishes always, extras by chance --- */
+  function freshBouquet() {
+    const seed = Number(Q.get('seed')) >>> 0 || newSeed();
+    let m = 'lps';
+    if (Math.random() < 0.6) m += 'b';
+    if (Math.random() < 0.5) m += 'h';
+    if (Math.random() < 0.3) m += 'r';
+    return { s: seed, m };
+  }
+
+  /* --- music and reroll buttons --- */
+  const soundBtn = $('soundBtn');
+  const setSoundUI = () => { soundBtn.setAttribute('aria-pressed', Music.on); soundBtn.querySelector('.lbl').textContent = Music.on ? 'Music on' : 'Music'; };
+  soundBtn.onclick = () => {
+    if (Music.on) Music.stop(); else Music.start();
+    try { localStorage.setItem('music', Music.on ? '1' : '0'); } catch (e) {}
+    setSoundUI();
+  };
+  let wantMusic = false; try { wantMusic = localStorage.getItem('music') === '1'; } catch (e) {}
+  if (wantMusic) {                                       // browsers only allow sound after a tap or key press
+    const kick = () => { if (!Music.on) { Music.start(); setSoundUI(); } removeEventListener('pointerdown', kick, true); removeEventListener('keydown', kick, true); };
+    addEventListener('pointerdown', kick, true); addEventListener('keydown', kick, true);
+  }
+  $('rerollBtn').onclick = () => {
+    applyMood(pickMood(st.mood && st.mood.id));
+    if (!share.hidden && draft) { draft.s = newSeed(); grow({ s: draft.s, m: draft.m }); linkEl.value = linkFor(draft); }
+    else if (st.recv) grow({ s: st.recv.s, m: st.recv.m });
+    else grow(freshBouquet());
+    toast(st.mood.name);
+  };
+  document.addEventListener('visibilitychange', () => { if (document.hidden) Music.pause(); else Music.resume(); });
+  setTimeout(() => toast(st.mood.name + (Music.on || wantMusic ? '' : '. Tap Music for a soundtrack.'), 4200), 1600);
 
   /* --- render --- */
   function draw(time) {
@@ -1314,6 +1608,7 @@ if (!gl) {
       gl.uniform1f(U.uT, time); gl.uniform1f(U.uAsp, asp); gl.uniform1f(U.uCy, st.cy); gl.uniform1f(U.uF, st.F); gl.uniform1f(U.uPs, ps);
       gl.uniform1f(U.uHair, 1.0 + 0.45 * Math.sin(time * 0.55));
       gl.uniform1f(U.uHi, st.hi); gl.uniform1f(U.uWilt, st.wilt); gl.uniform1f(U.uGold, st.gold); gl.uniform1f(U.uWaterT, st.waterT);
+      gl.uniform1f(U.uGrow, time - st.growT); gl.uniform3f(U.uTie, 0.02, -1.42, 0.12); gl.uniform3fv(U.uTint, st.tint);
       gl.uniform4fv(U['uK[0]'], K); gl.uniform4fv(U['uG[0]'], G); gl.uniform4fv(U['uGd[0]'], GD);
       gl.disable(gl.BLEND); gl.depthMask(true);
       gl.uniform1f(U.uAlpha, 1); gl.uniform1f(U.uBias, 0);
@@ -1328,6 +1623,7 @@ if (!gl) {
     gl.uniformMatrix3fv(SU.uR, false, st.R);
     gl.uniform1f(SU.uT, time); gl.uniform1f(SU.uF, st.F); gl.uniform1f(SU.uAsp, asp); gl.uniform1f(SU.uCy, st.cy); gl.uniform1f(SU.uPs, ps);
     gl.uniform1f(SU.uFire, st.fire); gl.uniform1f(SU.uSnow, st.snow); gl.uniform1f(SU.uStars, st.stars); gl.uniform1f(SU.uGold, st.gold);
+    gl.uniform1f(SU.uRain, st.rain); gl.uniform1f(SU.uPetal, st.petal); gl.uniform3fv(SU.uPetalCol, st.petalCol);
     gl.bindBuffer(gl.ARRAY_BUFFER, skyBuf);
     gl.enableVertexAttribArray(SKY.loc.aPos); gl.vertexAttribPointer(SKY.loc.aPos, 3, gl.FLOAT, false, 20, 0);
     gl.enableVertexAttribArray(SKY.loc.aST); gl.vertexAttribPointer(SKY.loc.aST, 2, gl.FLOAT, false, 20, 12);
@@ -1344,10 +1640,17 @@ if (!gl) {
     if (st.wilt > 0.5 && !st.thirstyShown) { st.thirstyShown = true; toast('The flowers look thirsty. Click or tap the bouquet to water them.', 6000); }
     st.gold = ease(st.gold, st.goldTarget, 1.4);
     st.fire = ease(st.fire, st.fireT, 0.8); st.stars = ease(st.stars, st.starsT, 0.8); st.snow = ease(st.snow, st.snowT, 0.8);
+    st.rain = ease(st.rain, st.rainT, 0.8); st.petal = ease(st.petal, st.petalT, 0.8);
+    st.tint = st.tint.map((v, k) => ease(v, st.tintT[k], 0.8));
+    if (st.mood && st.mood.w.breeze && st.t > st.breezeT) {      // spring breeze: soft gusts from the left
+      st.breezeT = st.t + 2.5 + Math.random() * 4;
+      gust([-0.6 + Math.random() * 1.4, -0.6 + Math.random() * 2.2, 0.2], [1, 0.12, 0.1], 0.09 + Math.random() * 0.06);
+    }
+    Music.thirsty(st.wilt);
     // hover label
     if (now > st.tapShow) {
       const h = st.hover && st.hover.type === 'mouse' && !st.ptr && !growing ? pickAt(st.hover.x, st.hover.y) : 0;
-      if (h !== st.hi) { st.hi = h; }
+      if (h !== st.hi) { st.hi = h; if (h) Music.note(h); }
       showTag(st.hi);
     } else showTag(st.hi);
     stage.style.cursor = st.wilt > 0.25 ? 'pointer' : '';
