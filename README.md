@@ -4,15 +4,15 @@
 
 **A personal website with one thing on it: a bouquet of flowers drawn from hundreds of thousands of points of light.**
 
-It blooms when you arrive, sways, wilts when ignored, plays its own music, changes its weather on every visit, and lets you send a bouquet to someone you care about.
+It blooms when you arrive, sways, wilts when ignored, plays its own music and changes its weather on every visit. It celebrates birthdays and festivals, bends in the wind when you wave at your camera, lets you send a bouquet to someone you care about, and has a shared garden where every visitor can leave a flower.
 
 ![No dependencies](https://img.shields.io/badge/dependencies-none-2ea44f)
 ![No build step](https://img.shields.io/badge/build_step-none-2ea44f)
 ![WebGL](https://img.shields.io/badge/WebGL-1.0-b31b1b)
 ![Web Audio](https://img.shields.io/badge/music-generated_live-6f42c1)
-![Size](https://img.shields.io/badge/whole_site-146_KB-0969da)
+![Size](https://img.shields.io/badge/main_page-175_KB-0969da)
 
-[**Live site**](https://arushgiri.xyz) · [Features](#features) · [Run it](#run-it-locally) · [How it works](#how-it-works) · [Deploy](#deploy) · [Customise](#customise)
+[**Live site**](https://arushgiri.xyz) · [Features](#features) · [The garden](#the-garden) · [Run it](#run-it-locally) · [How it works](#how-it-works) · [Deploy](#deploy) · [Customise](#customise)
 
 <img src="previews/demo.gif" alt="Demo: the bouquet blooms, a flower shows its meaning, wind scatters the petals, a wrapped gift opens, and Midas mode turns everything gold" width="520">
 
@@ -28,13 +28,16 @@ It blooms when you arrive, sways, wilts when ignored, plays its own music, chang
 - [Features](#features)
   - [The bouquet](#the-bouquet)
   - [Playing with it](#playing-with-it)
+  - [Wave to blow the flowers](#wave-to-blow-the-flowers)
   - [Butterflies](#butterflies)
   - [Moods and weather](#moods-and-weather)
   - [Special days](#special-days)
+  - [Birthday cake](#birthday-cake)
   - [Music](#music)
   - [Send a bouquet](#send-a-bouquet)
   - [Opening a gift](#opening-a-gift)
   - [Postcards](#postcards)
+  - [The garden](#the-garden)
   - [Link previews](#link-previews)
   - [Lite version for older devices](#lite-version-for-older-devices)
   - [Secrets](#secrets)
@@ -42,6 +45,7 @@ It blooms when you arrive, sways, wilts when ignored, plays its own music, chang
 - [URL parameters](#url-parameters)
 - [Project structure](#project-structure)
 - [Deploy](#deploy)
+- [Set up the garden](#set-up-the-garden)
 - [Customise](#customise)
 - [How it works](#how-it-works)
 - [Performance and browser support](#performance-and-browser-support)
@@ -53,11 +57,13 @@ It blooms when you arrive, sways, wilts when ignored, plays its own music, chang
 ## Highlights
 
 - **16 kinds of flower, all built from maths.** Every petal is a curved surface sampled into points. There are no images, models or textures anywhere.
-- **Never the same twice.** Each visit grows a new arrangement under one of eight moods, from moonlit snowfall to golden hour, with its own weather, light and soundtrack.
+- **Never the same twice.** Each visit grows a new arrangement under one of twelve moods, from moonlit snowfall to a thunderstorm, with its own weather, light and soundtrack. How hard it rains or blows changes from visit to visit too.
 - **Music composed live.** A small synthesiser in the browser writes the music as it plays, and the flowers join in when you touch them.
 - **Send a bouquet in a link.** Pick wishes, write a note, and the whole bouquet fits in the URL. It arrives wrapped in paper and opens when tapped.
-- **It celebrates.** Fireworks at New Year, diyas at Diwali, colour at Holi, lights at Christmas.
-- **One file.** HTML, CSS, WebGL shaders and Web Audio, about 146 KB, with no libraries, no framework, no build step and no server.
+- **It celebrates.** Fourteen occasions, from Diwali, Eid and Lunar New Year to Raksha Bandhan and Pongal, each with its own sky, flowers and tune. On a birthday there's a cake whose candles you can blow out into your microphone.
+- **Wave at it.** Turn on your camera and wave: the wind follows your hand. The hand tracking runs on your own device.
+- **Leave your trace.** A separate garden page where every visitor can plant a small flower with a line for the next person to read.
+- **One file.** The main page is HTML, CSS, WebGL shaders and Web Audio in about 175 KB, with no framework and no build step. It needs no server. Only the shared garden uses a small one.
 
 <img src="previews/hero.jpg" alt="The bouquet at golden hour with two butterflies resting on it" width="100%">
 
@@ -112,6 +118,27 @@ Each flower was chosen for what it means. Hover over one on the site to see its 
 
 Clicking very fast can't break it. The wind from overlapping gusts is capped, and sound effects are rate-limited so the music never stutters.
 
+### Wave to blow the flowers
+
+<img src="previews/wave.jpg" alt="A hand drawn in points of light waving beside the bouquet" width="420" align="right">
+
+Press **✋ Wave** in the top corner and allow the camera. Your hand appears on the page as a small constellation of points, mirrored like a selfie.
+
+| Do this | What happens |
+|---|---|
+| Wave quickly | A gust blows the way your hand moves, with a whoosh |
+| Hold an open palm still | A steady breeze blows from your hand toward the bouquet |
+| Pinch over the gold ribbon and hold | Midas mode, the same as holding the ribbon with a mouse |
+| Wave near a butterfly | It flies off |
+| Wave at wilted flowers | They get watered |
+| Wave at a wrapped gift | It opens |
+
+- **On your device only.** The camera picture is read frame by frame in your browser and never sent anywhere. Nothing is recorded.
+- **Loaded only when asked.** The hand-tracking code ([MediaPipe](https://ai.google.dev/edge/mediapipe/solutions/vision/hand_landmarker) and its hand model, several megabytes) is downloaded only after you press the button, so visitors who never use it never download it.
+- **Turns itself off.** Press the button again to stop, or it stops on its own after 20 seconds without a hand in view. The camera light goes off either way.
+
+<br clear="right">
+
 ### Butterflies
 
 <img src="previews/butterflies.jpg" alt="Butterflies resting on the flowers" width="420" align="right">
@@ -127,9 +154,13 @@ Two or three butterflies live on the page: a monarch, a blue morpho, a lemon yel
 
 ### Moods and weather
 
-Each visit gets one of eight moods, which sets the sky, the weather, the light on the flowers and the music. Moods that match the visitor's local time come up more often, the same mood never shows twice in a row, and the **↻** button picks another.
+Each visit gets one of twelve moods, which sets the sky, the weather, the light on the flowers and the music. Moods that match the visitor's local time come up more often, the same mood never shows twice in a row, and the **↻** button picks another.
 
-![The eight moods](previews/moods.jpg)
+The weather is made up, not looked up, so the site never asks where you are. Each visit also varies how strong it is: one rainy visit might bring a light shower and the next a downpour.
+
+![The first eight moods](previews/moods.jpg)
+
+![Thunderstorm, windy day, cloudy afternoon and light drizzle](previews/weather.jpg)
 
 | Mood | Sky | Weather | Music |
 |---|---|---|---|
@@ -141,23 +172,45 @@ Each visit gets one of eight moods, which sets the sky, the weather, the light o
 | Spring breeze | Day | Pink petals, gusts that push the flowers | Bright |
 | Golden hour | Dusk | Golden petals, a few fireflies | Warm |
 | First light | Dawn | Pale gold petals, fading stars | Bright |
+| Thunderstorm | Night | Heavy slanting rain, mist, clouds and gusts. Lightning forks across the sky every few seconds with a flash, and thunder rolls in a moment later | Rain |
+| Windy day | Day | Strong gusts that bend the whole bouquet, leaves blowing past, a few clouds | Bright |
+| Cloudy afternoon | Day | Slow drifting clouds and a light breeze | Dreamy |
+| Light drizzle | Dawn | Fine rain, mist and clouds | Rain |
 
 ### Special days
 
-On some days the site celebrates. The mood fits the day, the day's flowers join the bouquet, and a greeting appears when the page loads.
+On some days the site celebrates. The mood fits the day, the day's flowers join the bouquet, a greeting appears when the page loads, and with music on, a short tune for the day plays every minute or so.
 
-![Special days](previews/days.jpg)
+![Diwali, Holi, Christmas and New Year](previews/days.jpg)
 
-| Day | When | What happens |
-|---|---|---|
-| New Year | 31 Dec and 1 Jan | Fireworks over a firefly night, plus marigolds |
-| Christmas | 24 and 25 Dec | Strings of coloured fairy lights, snowfall, lilies, baby's breath and eucalyptus |
-| Valentine's Day | 14 Feb | Red petals drifting at golden hour, roses and tulips |
-| Diwali | The day before and the day itself | Six glowing diyas with flickering flames, fireworks, marigolds and lotus |
-| Holi | The day before and the day itself | Drifting clouds of colour and pink petals. Clicking a flower throws coloured powder that stays on the petals for a few seconds |
-| Your birthday | Set in the code (see [Customise](#customise)) | Fireworks at golden hour, roses and tulips |
+![Birthday, Eid, Lunar New Year, Makar Sankranti, Raksha Bandhan and Navratri](previews/festivals.jpg)
 
-Diwali and Holi follow the lunar calendar, so their dates are listed year by year up to 2030. Sources sometimes differ by a day, which is why each runs for two days.
+| Day | When | What happens | Flowers added |
+|---|---|---|---|
+| Your birthday | Set in the code (see [Customise](#customise)) | Golden hour, confetti, a [cake](#birthday-cake), and your name written in fireworks above the bouquet | Roses, tulips, marigolds |
+| New Year | 31 Dec and 1 Jan | Fireworks over a firefly night, and the new year's number written in fireworks | Marigolds |
+| Makar Sankranti and Pongal | 13 to 15 Jan | Colourful kites with long tails flying in a spring breeze | Sunflowers, bells of Ireland, marigolds |
+| Lunar New Year | The day before and the day itself | Red lanterns, fireworks and pink petals | Roses, marigolds |
+| Valentine's Day | 14 Feb | Red petals drifting at golden hour | Roses, tulips |
+| Eid al-Fitr | From the day before to the day after | A glowing crescent moon and gold lanterns on a firefly night | Peonies, orchids, lotus |
+| Holi | The day before and the day itself | Drifting clouds of colour and pink petals. Clicking a flower throws coloured powder that stays on the petals for a few seconds | Tulips, daisies |
+| Raksha Bandhan | The day before and the day itself | The gold ribbon becomes a woven red and gold rakhi thread | Daisies, carnations |
+| Navratri | The nine nights before Dussehra | Strings of marigold garlands across the sky and a row of diyas | Marigolds, lotus |
+| Dussehra | The tenth day | Marigold garlands and fireworks | Marigolds, gladiolus |
+| Diwali | The day before and the day itself | Six glowing diyas with flickering flames and fireworks | Marigolds, lotus |
+| Christmas | 24 and 25 Dec | Strings of coloured fairy lights and snowfall | Lilies, baby's breath, eucalyptus |
+| Congratulations | Only on sent bouquets | "Congrats!" in fireworks, with confetti | |
+| Get well soon | Only on sent bouquets | Soft rays of morning light | |
+
+Diwali, Holi, Eid, Lunar New Year, Raksha Bandhan and Navratri follow lunar calendars, so their dates are listed year by year up to 2030. Sources sometimes differ by a day, which is why most of them run for two days and Eid for three.
+
+### Birthday cake
+
+On a birthday a small cake made of points sits beside the bouquet, with five candles flickering on top.
+
+- **Tap a candle** to blow it out, with a soft puff.
+- **Or press "🎤 Blow out the candles"** and blow into your microphone. The candles go out one by one while you keep blowing. The sound is only measured for loudness in your browser and is never recorded or sent anywhere, and the microphone turns off once all five are out, or after 15 seconds.
+- **All out?** Confetti bursts, and the candles quietly relight half a minute later so you can do it again.
 
 ### Music
 
@@ -184,6 +237,9 @@ The flowers join in:
 - **Watering:** droplets.
 - **Midas mode:** a rising shimmer.
 - **Wilting:** muffles the whole mix until the flowers are watered.
+- **Thunder:** a low rumble a moment after each lightning flash.
+
+On special days a short tune for the day joins the music about five seconds after it starts, then again every minute or so. "Happy Birthday", "Jingle Bells" and "Auld Lang Syne" are old enough to be in the public domain. The rest (Diwali, Holi, Eid, Lunar New Year, harvest kites, rakhi, garba, Valentine's, a congratulations fanfare and a get-well lullaby) are short original motifs written for this site.
 
 Browsers only allow sound after a click, so music starts from the **Music** button in the top corner. The site remembers the choice for next time.
 
@@ -204,8 +260,9 @@ Browsers only allow sound after a click, so music starts from the **Music** butt
    | Love | Roses | Friendship | Daisies |
 
 3. Add their name, your name and a note of up to 160 characters if you like.
-4. Press **Grow the bouquet** to see exactly what they'll see. **Rearrange** gives a new arrangement of the same flowers, and **Edit** changes the words.
-5. Copy the link, or use **Share** on a phone.
+4. Pick an occasion if there is one: a birthday, congratulations, get well soon, or any of the festivals above. The bouquet then arrives with that day's sky, effects and tune, whatever the date, and the greeting says so ("Arush sent you a birthday bouquet"). A birthday bouquet comes with the cake, and writes the recipient's name in fireworks.
+5. Press **Grow the bouquet** to see exactly what they'll see. **Rearrange** gives a new arrangement of the same flowers, and **Edit** changes the words.
+6. Copy the link, or use **Share** on a phone.
 
 Any combination of wishes makes a full bouquet. Spots without a matching flower are filled from what was picked, or with leaves.
 
@@ -247,13 +304,28 @@ On a phone it opens the share menu. On a computer it downloads, for example as `
 
 <br clear="right">
 
+### The garden
+
+![The garden, with a visitor's flower and the planting form](previews/garden.jpg)
+
+The **Leave your trace** button on the main page opens `garden.html`, a meadow at night where every flower was planted by a visitor.
+
+- **Plant one.** Pick one of the fifteen flowers and a colour, add your first name if you like, and choose a line to leave with it, such as "Keep blooming." or "Hello, stranger.". It grows up out of the grass with a small chime.
+- **Read the others.** Hover over a flower, or tap it on a phone, to see what it is, who left it, their line and the date.
+- **Find yours again.** The browser remembers which flowers you planted, so a **Find my flower** button walks you back to them, and their label says "You".
+- **Walk along it.** When there are too many flowers for the screen, drag sideways (or use the arrow keys or a trackpad) to walk along the meadow.
+
+Visitors choose from a fixed list of lines and can only add a first name made of letters, which keeps the garden friendly without anyone needing to read every message. Each visitor can plant three flowers a day, and the garden keeps the latest 500. You can remove any flower yourself (see [Set up the garden](#set-up-the-garden)).
+
+**Before it's connected**, the garden still works: it says so on the page, shows a few flowers clearly marked as examples, and keeps anything planted on that device only. That's also what you'll see when running the site locally.
+
 ### Link previews
 
 Links to the site show a picture and title in WhatsApp, iMessage, Instagram, X and Slack.
 
-| The site | A sent bouquet |
-|---|---|
-| ![Site preview](og.png) | ![Gift preview](og-gift.png) |
+| The site | A sent bouquet | The garden |
+|---|---|---|
+| ![Site preview](og.png) | ![Gift preview](og-gift.png) | ![Garden preview](og-garden.png) |
 
 Bouquet links go through a tiny page, `bouquet.html`, so they get their own preview without giving away what's inside. Visitors are sent straight on to the bouquet. The page made both preview images itself, with the same code that makes postcards.
 
@@ -314,8 +386,8 @@ Add these to the address to preview a specific state.
 
 | Parameter | Example | What it does |
 |---|---|---|
-| `mood` | `?mood=rain` | Picks a mood: `snow`, `fireflies`, `aurora`, `rain`, `mist`, `breeze`, `golden`, `dawn` |
-| `day` | `?day=diwali` | Previews a special day: `newyear`, `christmas`, `valentine`, `diwali`, `holi`, `birthday` |
+| `mood` | `?mood=storm` | Picks a mood: `snow`, `fireflies`, `aurora`, `rain`, `mist`, `breeze`, `golden`, `dawn`, `storm`, `windy`, `cloudy`, `drizzle` |
+| `day` | `?day=eid` | Previews a special day: `birthday`, `newyear`, `sankranti`, `lunarny`, `valentine`, `eid`, `holi`, `rakhi`, `navratri`, `dussehra`, `diwali`, `christmas`, `congrats`, `getwell` |
 | `sky` | `?sky=night` | Forces the sky colour: `dawn`, `day`, `dusk`, `night` |
 | `snow` | `?snow=1` | Snow on (`1`) or off (`0`) |
 | `seed` | `?seed=99` | Grows a specific bouquet on the main page |
@@ -325,17 +397,26 @@ Add these to the address to preview a specific state.
 
 They combine, for example `index.html?day=holi&seed=12`.
 
+The garden has one of its own: `garden.html?admin=YOUR_KEY` turns on remove buttons (see [Set up the garden](#set-up-the-garden)). The key is moved out of the address bar straight away and kept only for that browser tab.
+
 ## Project structure
 
 ```
 .
-├── index.html        the whole site: markup, styles, flower code, shaders, music
+├── index.html        the main site: markup, styles, flower code, shaders, music
+├── garden.html       the shared garden page
 ├── bouquet.html      share page for sent bouquets (own link preview, then forwards on)
+├── api/
+│   └── garden.js     the garden's small server function (Vercel + Upstash Redis)
+├── package.json      only tells Vercel the function uses modern JavaScript modules
 ├── og.png            link preview for the site, 1200 × 630
 ├── og-gift.png       link preview for sent bouquets, 1200 × 630
+├── og-garden.png     link preview for the garden, 1200 × 630
 ├── previews/         screenshots and the demo for this README
 └── README.md
 ```
+
+`garden.html` carries its own copy of the flower code from `index.html`, so if you change how a flower is drawn and want the garden to match, copy the change across.
 
 Inside `index.html`, the script reads top to bottom:
 
@@ -344,16 +425,16 @@ Inside `index.html`, the script reads top to bottom:
 3. Flower meanings and the bouquet layout (`buildScene`).
 4. Sky effects, gift wrap, link encoding and the name in points.
 5. The music engine (`Music`).
-6. WebGL setup: shaders, moods, special days, interactions, sending, postcards, butterflies, tips, and the render loop.
+6. WebGL setup: shaders, moods, special days, interactions, sending, postcards, butterflies, the birthday cake, hand tracking, tips, and the render loop.
 
 ## Deploy
 
 It's a static site, so any host works: GitHub Pages, Vercel, Netlify, Cloudflare Pages or a plain web server.
 
-1. Upload `index.html`, `bouquet.html`, `og.png` and `og-gift.png` to the root of your site. The `previews` folder is only for this README.
-2. Replace `arushgiri.vercel.app` with your address in both HTML files, because link previews need full URLs:
+1. Upload everything except the `previews` folder (that's only for this README) to the root of your site.
+2. Replace `arushgiri.xyz` with your address in the HTML files, because link previews need full URLs:
    ```bash
-   sed -i 's#https://arushgiri.vercel.app#https://example.com#g' index.html bouquet.html
+   sed -i 's#https://arushgiri.xyz#https://example.com#g' index.html bouquet.html garden.html
    ```
 3. Paste the site link and a bouquet link into a chat app to check the previews. Facebook's Sharing Debugger and LinkedIn's Post Inspector can refresh old ones.
 
@@ -361,19 +442,51 @@ Notes:
 
 - `bouquet.html` must sit next to `index.html`.
 - "Clean URL" settings are fine, because the bouquet lives after the `#`, which survives redirects.
+- On a host other than Vercel, everything works except the shared part of the garden, which stays in its on-this-device mode.
+
+## Set up the garden
+
+The garden needs somewhere to keep the flowers. It uses one small Vercel function (`api/garden.js`) and a free Upstash Redis database. The free tiers are far more than a personal site needs.
+
+1. **Deploy on Vercel.** Import the GitHub repo at [vercel.com/new](https://vercel.com/new). There's no framework and no build command, so the defaults are fine. Vercel serves the pages and turns `api/garden.js` into a function automatically.
+2. **Add a database.** In the project, open **Storage**, create an **Upstash for Redis** database (the free plan) and connect it to the project. This adds the connection details as environment variables. The function accepts either naming style, `KV_REST_API_URL` and `KV_REST_API_TOKEN` or `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN`.
+3. **Add two more variables** under **Settings → Environment Variables**:
+
+   | Name | Value | What it's for |
+   |---|---|---|
+   | `ADMIN_KEY` | A long random string you keep private | Lets you remove flowers |
+   | `SALT` | Any other random string | Makes the daily planting limit impossible to trace back to an address |
+
+4. **Redeploy** so the function picks up the variables, then open `/garden.html`. The "not connected" note should be gone and the count should read "0 flowers so far".
+
+**Removing a flower:** open `garden.html?admin=YOUR_KEY`, click the flower, and press **Remove this flower** twice.
+
+**Trying it locally:** `npx vercel dev` runs the function on your computer with the same variables (after `npx vercel link` and `npx vercel env pull`). With a plain static server, the garden runs in its on-this-device mode.
+
+| Request | What it does |
+|---|---|
+| `GET /api/garden` | Returns the latest 500 flowers, newest first |
+| `POST /api/garden` | Plants one: `{ "k": "tulip", "c": 3, "n": "Arush", "l": 2 }` (kind, colour, first name, line) |
+| `DELETE /api/garden?id=…` | Removes one; needs the `x-admin-key` header |
+
+The function checks every field against the same lists the page uses, accepts names made only of letters (any alphabet), quietly ignores bots that fill a hidden form field, and allows three flowers per visitor per day.
 
 ## Customise
 
 | To change | Edit this in `index.html` |
 |---|---|
 | Celebrate your birthday | Set `const BIRTHDAY = '07-21';` (month and day) |
-| Keep Diwali and Holi going after 2030 | Add dates to the `DIWALI` and `HOLI` lists as `'YYYY-MM-DD'` |
+| Keep the festivals going after 2030 | Add dates to the `DIWALI`, `HOLI`, `EID`, `LUNAR_NY` and `RAKHI` lists as `'YYYY-MM-DD'`, and start and end dates to `NAVRATRI` (the end date is Dussehra) |
+| A festival's sky, flowers or tune | The `DAYS` table |
+| The occasions offered when sending | `OCCASIONS` and `OCC_PHRASE` |
 | What a flower means | The `INFO` table |
 | Add or tweak a mood | The `MOODS` list: sky, weather amounts, light tint, petal colour and music |
 | The music | `MODES` inside `Music`: tempo, root note, scale, density and chords |
 | Which flowers appear by default | `freshBouquet()` |
 | When the wilting starts | The 30 second idle check in `update()` |
 | When the secret tips appear | `TIPS_AT` (in seconds) |
+| The lines visitors can leave in the garden | `LINES` in `garden.html` and `LINES` in `api/garden.js` (a count). Only ever add new lines at the end, because flowers store the line's position in the list |
+| Flowers per visitor per day, and how many the garden keeps | `PER_DAY` and `MAX` in `api/garden.js` |
 
 ## How it works
 
@@ -389,13 +502,15 @@ flowchart LR
   subgraph GPU["Every frame on the GPU"]
     G --> V[Vertex shader: sway, bloom, wind, wilt, highlight, gold]
     V --> C[Transparent canvas]
-    K[Sky layer: stars, snow, rain, petals, fireworks, diyas, lights] --> C
+    K[Sky layer: stars, snow, rain, leaves, fireworks, diyas, lanterns, moon, kites, garlands, cake] --> C
     W[Gift wrap] --> C
     F[Butterflies] --> C
   end
   C --> P[Page]
-  CSS[CSS sky, aurora, mist, glow, grain] --> P
+  CSS[CSS sky, aurora, mist, clouds, light rays, grain] --> P
+  X[2D overlay: lightning, your hand] --> P
   M[Music engine: Web Audio] -.-> P
+  H[Camera and hand tracking, only when asked] -.-> X
 ```
 
 ### Flowers from curved surfaces
@@ -453,6 +568,29 @@ Once built, the points never change in JavaScript. All movement happens in the v
 
 The gift wrap and the butterflies have their own small shaders. The wrap panels swing open around hinges at the ribbon. The butterfly wings fold around the body by an angle sent each frame.
 
+### Sky effects
+
+Everything in the sky is one more batch of points with a type number, drawn by a single shader that knows how each type moves: snow falls and drifts, rain slants with the wind, leaves tumble, lanterns rise and sway, kites tug on their tails, garland beads hang in curves, candle flames flicker. Each effect has a strength that eases toward its target, so moods and special days fade in and out instead of switching.
+
+Lightning is drawn separately on a flat canvas above the bouquet: a jagged path from the top of the sky with a few side forks, a quick white flash over the page, and a delayed thunder sound whose loudness depends on how strong the strike was. Writing in fireworks works by drawing the word into a hidden canvas, sampling its pixels, and sending each spark from a single burst point out to its place in the letters.
+
+### Hand tracking
+
+The **Wave** button loads Google's MediaPipe hand landmarker from a CDN, then reads the camera in the browser. For every new video frame it returns 21 points on the hand. The page then:
+
+1. mirrors them and maps them onto the screen, so moving your hand right moves it right on the page;
+2. tracks the palm's speed with a little smoothing, and treats a fast movement as a wave that becomes a gust in the same direction;
+3. checks whether all four fingertips are well away from the wrist (an open hand) and the palm is nearly still, which becomes a steady breeze;
+4. watches for the thumb and index tips touching over the ribbon, which counts as holding it.
+
+The gestures are kept in their own function that takes plain lists of points, which made it possible to test them with made-up hands instead of a camera.
+
+### The garden
+
+Drawing hundreds of flowers at full detail would be far too many points, so the garden draws each kind of flower once, with the same code as the bouquet, and keeps it as a template. Each template is shuffled, so any slice of it is an even sample of the whole flower. Every visitor's flower is then a copy of a slice, scaled, turned slightly and placed in the meadow. The fewer flowers there are, the bigger the slice, so a small garden is just as detailed as the bouquet and a full one stays fast.
+
+Each flower's spot comes from its id, and older flowers are placed first, so a flower keeps its place as the garden grows. Grass and fireflies are points in the same buffer, and the whole meadow is one draw call. A newly planted flower grows from its stem upward by hiding the points above a height that rises over a few seconds.
+
 ### Finding the flower under the cursor
 
 Each flower has a centre and an oval size. The page projects those onto the screen with the same maths as the shader, picks the one under the cursor (preferring flowers nearer the front), and places the label above it.
@@ -495,11 +633,14 @@ flowchart LR
 | Sky effects | 3,788 points | the same |
 | Butterflies | 3 of about 4,200 points | 2 of about 2,300 |
 | Time to grow a bouquet | under half a second on a laptop | less |
-| Whole site | about 146 KB | |
+| Main page | about 175 KB | |
+| Garden | up to about 600,000 points, however many flowers are planted | up to about 260,000 |
+| Garden page | about 73 KB | |
 
 - **Browsers:** works in current Chrome, Edge, Firefox and Safari, on desktop and mobile.
 - **Requirements:** WebGL 1, and the Web Audio API for music.
 - **Animation:** pauses its music when the tab is hidden and skips work it doesn't need, such as the wind maths when nothing is blowing.
+- **Wave mode:** needs a camera and a browser that can run WebAssembly. Phones manage it, though it works best on a laptop.
 
 <img src="previews/mobile.jpg" alt="The site on a phone during a moonlit snowfall" width="260">
 
@@ -509,27 +650,35 @@ flowchart LR
 - **Screen readers:** the bouquet has a full text description, the heading is real text behind the point drawing, and every control has a label.
 - **Keyboard:** everything works from it. The send form is a proper dialog that closes with Esc, and the space bar pauses the animation.
 - **Without WebGL:** if it's missing, the page says so in plain words instead of showing a blank space.
+- **Nothing depends on the camera or microphone.** Every gesture has a mouse and touch version: click for wind, hold the ribbon for Midas, tap the candles to blow them out.
+- **The garden:** flowers can be read by hovering, tapping or with a screen reader through the live label, the meadow can be walked with the arrow keys, and Esc closes a label.
 
 ## Privacy
 
-- **No tracking:** no analytics, no cookies and no server.
-- **Browser storage:** the site keeps three small values in your own browser:
+- **No tracking:** no analytics and no cookies. The main page never talks to a server.
+- **No location:** the weather is invented, never looked up, so the site never asks where you are.
+- **Camera and microphone:** used only when you press **Wave** or **Blow out the candles**, processed in your browser, never recorded or uploaded, and switched off when you stop.
+- **Browser storage:** the site keeps a few small values in your own browser:
   - whether music is on
   - the last mood, so it isn't repeated
   - whether you've found the secret
+  - which garden flowers you planted, so you can find them again
 - **Sent bouquets:** the words live only inside the link, after the `#`, which browsers never send to a server.
+- **The garden:** stores only what's shown on the flower: its kind and colour, the line, the first name if you gave one, and the date. To enforce the daily limit, the server keeps a one-way scrambled code made from your network address, the date and a secret, and deletes it after 24 hours. The address itself is never stored.
 
 ## Ideas for later
 
-- **Real weather:** use the visitor's actual weather (for example from Open-Meteo), keeping the random moods as a fallback.
-- **Shared garden guestbook:** each visitor plants a tiny flower that stays on the page (needs a small database).
-- **Hand-tracked wind:** let visitors wave at their webcam to blow the flowers, borrowing from Air Strings.
-- **More festivals:** Eid, Lunar New Year and Pongal.
+- **Real weather, by choice:** an optional "use my weather" button (for example with Open-Meteo), keeping the made-up weather as the default.
+- **Seasons in the garden:** snow on the meadow in winter, falling leaves in autumn.
+- **More festivals:** Onam, Baisakhi, Ganesh Chaturthi and Hanukkah.
+- **Garden postcards:** save a picture of your own flower in the meadow.
 
 ## Credits
 
 Made by **Arush Giri** ([@404rush](https://github.com/404rush)).
 
 The flower meanings follow common Western, Chinese and Indian traditions. Everything on the page (flowers, sky, butterflies, music and the wrapping) is generated by the code in `index.html`.
+
+Hand tracking uses [MediaPipe](https://github.com/google-ai-edge/mediapipe) by Google (Apache 2.0), loaded from [jsDelivr](https://www.jsdelivr.com/). The garden is stored with [Upstash](https://upstash.com/) on [Vercel](https://vercel.com/).
 
 <p align="right"><sub>﹏𓊝﹏</sub></p>

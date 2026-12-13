@@ -17,19 +17,19 @@
 <meta name="description" content="A bouquet drawn from thousands of points of light, with music, moods and weather. Send one to someone.">
 <meta name="author" content="rush">
 <meta name="theme-color" content="#000000">
-<!-- link previews: replace arushgiri.vercel.app with your site's address (see README) -->
+<!-- link previews: replace arushgiri.xyz with your site's address (see README) -->
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Arush">
 <meta property="og:title" content="Hi! I'm Arush">
 <meta property="og:description" content="A bouquet drawn from thousands of points of light, with music, moods and weather. Send one to someone.">
-<meta property="og:image" content="https://arushgiri.vercel.app/og.png">
+<meta property="og:image" content="https://arushgiri.xyz/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="A glowing bouquet of point-cloud flowers on a dark sky">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Hi! I'm Arush">
 <meta name="twitter:description" content="A bouquet drawn from thousands of points of light, with music, moods and weather.">
-<meta name="twitter:image" content="https://arushgiri.vercel.app/og.png">
+<meta name="twitter:image" content="https://arushgiri.xyz/og.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23000'/%3E%3Cg fill='%23f2c25a'%3E%3Ccircle cx='32' cy='18' r='8'/%3E%3Ccircle cx='46' cy='29' r='8'/%3E%3Ccircle cx='40' cy='45' r='8'/%3E%3Ccircle cx='24' cy='45' r='8'/%3E%3Ccircle cx='18' cy='29' r='8'/%3E%3C/g%3E%3Ccircle cx='32' cy='32' r='7' fill='%237a3b12'/%3E%3C/svg%3E">
 <style>
   :root {
@@ -270,8 +270,41 @@
   .lite .tag, .lite .pill:not(.gold), .lite .share, .lite .ic, .lite .toast { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(14,12,10,.9); }
   .lite .aurora, .lite .mist { filter: blur(10px); animation: none; }
 
+
+  /* weather and occasion layers */
+  .clouds { left: -10%; right: -10%; top: -6%; height: 58%; }
+  .clouds i {
+    position: absolute; display: block; border-radius: 50%; filter: blur(26px);
+    background: radial-gradient(closest-side, rgba(205,212,226,.38), rgba(205,212,226,0));
+    animation: drift 70s linear infinite;
+  }
+  .clouds i:nth-child(1) { width: 46%; height: 34%; left: -10%; top: 6%; animation-duration: 90s; }
+  .clouds i:nth-child(2) { width: 38%; height: 28%; left: 30%; top: 0%; animation-duration: 75s; animation-delay: -30s; }
+  .clouds i:nth-child(3) { width: 52%; height: 36%; left: 60%; top: 14%; animation-duration: 110s; animation-delay: -60s; }
+  .clouds i:nth-child(4) { width: 30%; height: 22%; left: 10%; top: 30%; animation-duration: 85s; animation-delay: -10s; }
+  .clouds i:nth-child(5) { width: 40%; height: 26%; left: 70%; top: 38%; animation-duration: 95s; animation-delay: -45s; }
+  @keyframes drift { from { transform: translateX(-25vw); } to { transform: translateX(25vw); } }
+  .rays {
+    inset: -20% -20% auto -20%; height: 120%;
+    background: repeating-conic-gradient(from 200deg at 20% 0%, rgba(255,236,190,.10) 0deg 4deg, rgba(255,236,190,0) 4deg 11deg);
+    -webkit-mask-image: radial-gradient(80% 70% at 20% 0%, #000, transparent 75%); mask-image: radial-gradient(80% 70% at 20% 0%, #000, transparent 75%);
+    animation: rays 40s ease-in-out infinite alternate;
+  }
+  @keyframes rays { from { transform: rotate(-2deg); } to { transform: rotate(2deg); } }
+  .stage #fx { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; opacity: 1; -webkit-mask-image: none; mask-image: none; }
+  .flash { position: fixed; inset: 0; background: #dfe9ff; opacity: 0; pointer-events: none; z-index: 3; mix-blend-mode: screen; }
+  .pill.blow { position: absolute; left: 0; top: 0; z-index: 4; padding: 9px 14px; font-size: 12.5px; transition: opacity .4s; }
+  .field select {
+    width: 100%; box-sizing: border-box; padding: 11px 13px; border-radius: 12px; border: 1px solid var(--line);
+    background: rgba(255,255,255,.03); color: var(--ink); font: 16px var(--serif);
+  }
+  .field select option { background: #0d0b09; }
+  .ic.live { border-color: rgba(255,90,80,.7); }
+  .ic.live .dot { width: 7px; height: 7px; border-radius: 50%; background: #ff5a50; box-shadow: 0 0 8px #ff5a50; display: inline-block; }
+
   @keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
   @media (prefers-reduced-motion: reduce) {
+    .clouds i, .rays,
     .aurora, .mist, .ic .bars i { animation: none !important; }
     header { animation: none; } .stage canvas { transition: none; } .grain { animation: none; }
   }
@@ -282,8 +315,11 @@
 <div class="grain" aria-hidden="true"></div>
 <div class="layer aurora" id="aurora" aria-hidden="true"></div>
 <div class="layer mist" id="mist" aria-hidden="true"></div>
+<div class="layer clouds" id="clouds" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+<div class="layer rays" id="rays" aria-hidden="true"></div>
 <div class="ctrl">
   <button class="ic" id="soundBtn" type="button" aria-pressed="false" title="Music"><span class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="lbl">Music</span></button>
+  <button class="ic" id="waveBtn" type="button" aria-pressed="false" title="Wave at your camera to blow the flowers"><span aria-hidden="true">✋</span><span class="lbl">Wave</span></button>
   <button class="ic" id="rerollBtn" type="button" title="New bouquet, new mood" aria-label="New bouquet, new mood"><span aria-hidden="true">↻</span></button>
 </div>
 <main>
@@ -294,6 +330,9 @@
   </header>
   <div class="stage" id="stage" role="img" aria-label="An animated bouquet of peonies, sunflowers, orchids, gladiolus, marigolds, bells of Ireland and eucalyptus, tied with a gold ribbon and drawn from points of light">
     <canvas id="gl"></canvas>
+    <canvas id="fx" aria-hidden="true"></canvas>
+    <div class="flash" id="flash" aria-hidden="true"></div>
+    <button class="pill blow" id="blowBtn" type="button" hidden>🎤 Blow out the candles</button>
     <div class="tag" id="tag" aria-hidden="true"><b></b><span></span></div>
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
     <div class="hold" id="hold" hidden aria-hidden="true"><svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="24"/></svg></div>
@@ -301,6 +340,7 @@
     <div class="dock" id="dock">
       <button class="pill" id="sendBtn" type="button"><span class="spark">✦</span> Send someone a bouquet</button>
       <button class="pill" type="button" data-postcard>Save postcard</button>
+      <a class="pill" href="garden.html"><span class="spark">✿</span> Leave your trace</a>
     </div>
     <div class="dock" id="recvDock" hidden>
       <button class="pill gold" id="backBtn" type="button">Send one back</button>
@@ -346,6 +386,7 @@
       <label class="field"><span>To</span><input name="to" maxlength="24" placeholder="Their name" autocomplete="off"></label>
       <label class="field"><span>From</span><input name="from" maxlength="24" placeholder="Your name" autocomplete="off"></label>
     </div>
+    <label class="field"><span>Occasion</span><select name="occ" id="occ"></select></label>
     <label class="field"><span>Note</span><textarea name="note" maxlength="160" rows="3" placeholder="A few words to go with it"></textarea></label>
     <p class="err" id="err"></p>
     <div class="actions">
@@ -964,6 +1005,24 @@ const Music = (() => {
     rain:   { bpm: 68, root: 57, dens: 0.32, scale: [0, 3, 5, 7, 10], prog: [[0, 3, 7, 10], [-4, 0, 3, 7], [-9, -5, -2, 2], [-2, 2, 5, 7]] },
     warm:   { bpm: 76, root: 63, dens: 0.38, scale: [0, 2, 4, 7, 9],  prog: [[0, 4, 7, 11], [-3, 0, 4, 7], [-7, -3, 0, 4], [-5, 0, 2, 7]] },
   };
+  // festival tunes: [semitones from the key, beats]. Happy Birthday, Jingle Bells and Auld Lang Syne are public domain;
+  // the rest are short motifs written for this site.
+  const TUNES = {
+    birthday: [[-5,.75],[-5,.25],[-3,1],[-5,1],[0,1],[-1,2],[-5,.75],[-5,.25],[-3,1],[-5,1],[2,1],[0,2],[-5,.75],[-5,.25],[7,1],[4,1],[0,1],[-1,1],[-3,2],[5,.75],[5,.25],[4,1],[0,1],[2,1],[0,2]],
+    jingle:   [[4,1],[4,1],[4,2],[4,1],[4,1],[4,2],[4,1],[7,1],[0,1.5],[2,.5],[4,4],[5,1],[5,1],[5,1.5],[5,.5],[5,1],[4,1],[4,1],[4,.5],[4,.5],[4,1],[2,1],[2,1],[4,1],[2,2],[7,2]],
+    auld:     [[-5,1],[0,1.5],[0,.5],[0,1],[4,1],[2,1.5],[0,.5],[2,1],[4,1],[0,1.5],[0,.5],[4,1],[7,1],[9,3]],
+    diwali:   [[0,.5],[4,.5],[7,.5],[12,.5],[16,1],[14,.5],[12,.5],[16,2]],
+    holi:     [[7,.5],[4,.5],[7,.5],[9,.5],[7,.5],[4,.5],[2,1],[4,1],[0,1.5]],
+    eid:      [[0,.5],[4,.5],[7,.5],[9,1],[7,.5],[4,.5],[7,1.5],[12,2]],
+    lunar:    [[0,.5],[2,.5],[4,.5],[7,1],[9,.5],[7,.5],[4,1],[2,.5],[0,1.5]],
+    harvest:  [[7,.5],[9,.5],[12,1],[9,.5],[7,.5],[4,1],[7,2]],
+    rakhi:    [[0,1],[4,1],[7,1],[12,2],[11,1],[7,1],[9,2]],
+    garba:    [[0,.5],[0,.5],[4,.5],[7,.5],[4,.5],[7,.5],[9,1],[7,.5],[4,.5],[2,.5],[0,1]],
+    valentine:[[0,1],[4,1],[7,1],[5,1],[4,2]],
+    fanfare:  [[0,.5],[4,.5],[7,.5],[12,1.5],[7,.5],[12,2]],
+    lullaby:  [[4,1],[2,1],[0,2],[4,1],[7,1],[4,2]],
+  };
+  let busyUntil = 0;
   let ctx = null, master, lp, bus, revSend, dlySend, on = false, mode = 'bright', timer = 0, nextT = 0, step = 0;
   let mel = 6, rest = 0, rainGain = null, noiseBuf = null, voices = 0, last = {};
   const MAX_VOICES = 36, FX_VOICES = 20;
@@ -1114,6 +1173,38 @@ const Music = (() => {
         cleanup(o, [o, g]);
       }
     },
+    motif(name) {                                           // a festival tune on bells, in the key of the current music
+      const T = TUNES[name]; if (!on || !T || ctx.currentTime < busyUntil) return;
+      const M = MODES[mode], minor = M.scale.includes(3), root = M.root + (minor ? 3 : 0) + 12, beat = 60 / M.bpm * 0.72;
+      let t = ctx.currentTime + 0.15;
+      for (const [n, d] of T) {
+        pluck(root + n, t, 0.13, Math.max(0.9, d * beat * 1.8), 3.5);
+        if (d >= 1) pluck(root + n - 12, t, 0.05, d * beat * 2, 2);
+        t += d * beat;
+      }
+      busyUntil = t + 0.5;
+    },
+    thunder(delay = 0.8, strength = 0.8) {                  // a low rumble, with a crack when the strike is close
+      if (!on) return; const t = ctx.currentTime + delay;
+      const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), f2 = ctx.createBiquadFilter(), g = ctx.createGain();
+      s.buffer = noiseBuf; s.loop = true; f.type = 'lowpass'; f.frequency.value = 220; f2.type = 'lowpass'; f2.frequency.value = 140;
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.5 * strength, t + 0.12);
+      g.gain.setTargetAtTime(0.25 * strength, t + 0.4, 0.4); g.gain.exponentialRampToValueAtTime(0.0001, t + 4.2);
+      s.connect(f); f.connect(f2); f2.connect(g); g.connect(master); s.start(t); s.stop(t + 4.4);
+      cleanup(s, [s, f, f2, g]);
+      if (delay < 0.9) {
+        const c = ctx.createBufferSource(), h = ctx.createBiquadFilter(), cg = ctx.createGain();
+        c.buffer = noiseBuf; h.type = 'bandpass'; h.frequency.value = 1600; h.Q.value = 0.7;
+        cg.gain.setValueAtTime(0.0001, t); cg.gain.exponentialRampToValueAtTime(0.12 * strength, t + 0.01); cg.gain.exponentialRampToValueAtTime(0.0001, t + 0.3);
+        c.connect(h); h.connect(cg); cg.connect(master); cg.connect(revSend); c.start(t); c.stop(t + 0.35); cleanup(c, [c, h, cg]);
+      }
+    },
+    puff() {                                                // blowing out a candle
+      if (!on) return; const t = ctx.currentTime, s = ctx.createBufferSource(), h = ctx.createBiquadFilter(), g = ctx.createGain();
+      s.buffer = noiseBuf; h.type = 'highpass'; h.frequency.value = 900;
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.06, t + 0.03); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.3);
+      s.connect(h); h.connect(g); g.connect(master); s.start(t); s.stop(t + 0.32); cleanup(s, [s, h, g]);
+    },
     shimmer() {
       if (!on || !ready('shimmer', 1.5)) return; const M = MODES[mode], N = notesOf(M), t = ctx.currentTime;
       for (let k = 0; k < 14; k++) pluck(N[k % N.length] + (k >= N.length ? 12 : 0), t + k * 0.07, 0.09, 2.6, 4);
@@ -1143,6 +1234,18 @@ const INFO = {
 const MEANINGS = { l: 'good luck', p: 'prosperity', s: 'success', b: 'new beginnings', h: 'healing', r: 'love',
   j: 'joy', c: 'calm', g: 'gratitude', u: 'peace', k: 'blessings', f: 'friendship' };
 const WISHES = 'lpsbhrjcgukf';
+// occasions a sender can pick; each brings that day's effects to the bouquet
+const OCCASIONS = [
+  ['', 'Just because'], ['birthday', 'Birthday'], ['congrats', 'Congratulations'], ['getwell', 'Get well soon'],
+  ['diwali', 'Diwali'], ['holi', 'Holi'], ['eid', 'Eid'], ['christmas', 'Christmas'], ['newyear', 'New Year'],
+  ['lunarny', 'Lunar New Year'], ['rakhi', 'Raksha Bandhan'], ['navratri', 'Navratri'], ['dussehra', 'Dussehra'],
+  ['sankranti', 'Makar Sankranti and Pongal'], ['valentine', 'Valentine’s Day'],
+];
+const OCC_PHRASE = {
+  birthday: 'a birthday bouquet', congrats: 'a bouquet to say congratulations', getwell: 'a get-well bouquet', diwali: 'a Diwali bouquet',
+  holi: 'a Holi bouquet', eid: 'an Eid bouquet', christmas: 'a Christmas bouquet', newyear: 'a New Year bouquet', lunarny: 'a Lunar New Year bouquet',
+  rakhi: 'a Raksha Bandhan bouquet', navratri: 'a Navratri bouquet', dussehra: 'a Dussehra bouquet', sankranti: 'a Sankranti bouquet', valentine: 'a Valentine’s bouquet',
+};
 const FL = [null];                 // FL[id] = { kind, c, rx, ry, k: [x, y, z, wiltType] }
 function begin(kind, c, rx, ry, kc, kt) { FL.push({ kind, c, rx, ry, k: [kc[0], kc[1], kc[2], kt] }); CUR = FL.length - 1; }
 function end() { CUR = 0; }
@@ -1302,6 +1405,8 @@ function buildScene(cfg) {
 }
 
 /* ---------- Sky layer: stars, fireflies, snow ---------- */
+const CAKE = [-1.5, -1.8, 0.5];
+const CANDLES = [-0.08, -0.04, 0, 0.04, 0.08].map((dx, k) => [CAKE[0] + dx, CAKE[1] + 0.315 + (k % 2) * 0.01, CAKE[2] + (k % 2 ? 0.03 : -0.02)]);
 function buildSky() {
   const S = [], r = Math.random;
   const push = (p, s, ty) => S.push(p[0], p[1], p[2], s, ty);
@@ -1327,6 +1432,40 @@ function buildSky() {
     push([x, y, -0.3], (i % 4 + r() * 0.9) / 4, 9);
   }
   for (let i = 0; i < 26; i++) push([(r() - 0.5) * 5, -1.8 + r() * 3.8, -1.2 + r() * 0.6], r(), 10);   // Holi colour clouds
+  [-2.2, -1.55, -0.95, -0.35, 0.35, 0.95, 1.55, 2.2].forEach((x, k) => {      // lanterns (Eid, Lunar New Year)
+    const y = 1.72 + (k % 2) * 0.32 + r() * 0.08, z = -0.8;
+    for (let i = 0; i < 150; i++) {
+      const th = r() * TAU, v = r() * 2 - 1, rad = 0.085 * Math.sqrt(1 - v * v) * (0.86 + 0.14 * Math.cos(th * 6));
+      push([x + rad * Math.cos(th), y + v * 0.12, z + rad * Math.sin(th)], (k + r() * 0.999) / 8, 11);
+    }
+    push([x, y, z + 0.01], (k + 0.5) / 8, 12);
+  });
+  for (let i = 0; i < 900; i++) {                                         // crescent moon (Eid)
+    const a = r() * TAU, d = 0.34 * Math.sqrt(r()), x = d * Math.cos(a), y = d * Math.sin(a);
+    if (Math.hypot(x - 0.14, y - 0.09) < 0.31) continue;
+    push([2.05 + x, 1.85 + y, -1.2], r(), 13);
+  }
+  push([2.02, 1.85, -1.22], 0.5, 14);
+  [[-1.9, 1.5], [-0.9, 2.05], [0.2, 1.75], [1.2, 2.1], [2.0, 1.45]].forEach(([cx, cy], k) => {   // kites (Makar Sankranti)
+    for (let i = 0; i < 170; i++) { const u = r() * 2 - 1, v = r() * 2 - 1; if (Math.abs(u) + Math.abs(v) > 1) continue; push([cx + u * 0.13, cy + v * 0.18, -0.9], (k + r() * 0.49) / 5, 15); }
+    for (let i = 0; i < 60; i++) { const t = i / 59; push([cx + 0.03 * Math.sin(t * 12), cy - 0.18 - t * 0.45, -0.9], (k + 0.5 + r() * 0.49) / 5, 15); }
+  });
+  for (let k = 0; k < 3; k++) for (let b = 0; b < 29; b++) {               // marigold garlands (Navratri, Dussehra)
+    const x = -2.5 + 5 * b / 28, y = [2.28, 2.02, 1.8][k] - [0.3, 0.38, 0.26][k] * (1 - (x / 2.5) ** 2);
+    for (let i = 0; i < 22; i++) { const d = norm([r() - 0.5, r() - 0.5, r() - 0.5]); push([x + d[0] * 0.035, y + d[1] * 0.035, -0.5 + d[2] * 0.035], (b % 2 ? 0.75 : 0.25) + r() * 0.2, 16); }
+  }
+  const C = CAKE;                                                         // birthday cake with five candles
+  for (let i = 0; i < 1700; i++) {
+    const top = i % 3 === 0, rad = top ? 0.13 : 0.2, h = top ? 0.1 : 0.14, y0 = top ? C[1] + 0.14 : C[1];
+    const th = r() * TAU, side = r() < 0.75, y = side ? y0 + r() * h : y0 + h, rr = side ? rad : rad * Math.sqrt(r());
+    const drip = side && y > y0 + h - 0.03 - 0.03 * Math.max(0, Math.sin(th * 9));
+    push([C[0] + rr * Math.cos(th), y, C[2] + rr * Math.sin(th) * 0.6], drip || !side ? 0.6 + r() * 0.24 : r() < 0.06 ? 0.9 + r() * 0.099 : r() * 0.59, 17);
+  }
+  CANDLES.forEach((c, k) => {
+    for (let i = 0; i < 40; i++) push([c[0] + (r() - 0.5) * 0.012, c[1] - 0.075 + r() * 0.07, c[2]], 0.85 + r() * 0.049, 17);
+    push(c, (k + 0.5) / 5, 18);
+  });
+  for (let i = 0; i < 320; i++) push([(r() - 0.5) * 6, -2.9 + r() * 5.8, -0.6 + r() * 1.6], r(), 19);   // confetti
   return S;
 }
 
@@ -1382,7 +1521,8 @@ function b64d(s) {
     const m = [...new Set(String(o.m || '').replace(/[^lpsbhrjcgukf]/g, ''))].join('');
     if (!m) return null;
     const str = (v, n) => typeof v === 'string' ? v.slice(0, n) : '';
-    return { s: (Number(o.s) >>> 0) || 1, m, t: str(o.t, 24), f: str(o.f, 24), n: str(o.n, 160) };
+    const occ = OCCASIONS.some(([k]) => k && k === o.o) ? o.o : '';
+    return { s: (Number(o.s) >>> 0) || 1, m, t: str(o.t, 24), f: str(o.f, 24), n: str(o.n, 160), o: occ };
   } catch (e) { return null; }
 }
 const newSeed = () => crypto.getRandomValues(new Uint32Array(1))[0] || 7;
@@ -1475,7 +1615,8 @@ function setHeader(meta, wrapped) {
   } else if (!meta) {
     hiEl.textContent = 'Hi!'; nameText = 'I’m Arush'; noteEl.hidden = true; document.title = 'Arush';
   } else {
-    hiEl.textContent = meta.f ? `${meta.f} sent you a bouquet` : 'Someone sent you a bouquet';
+    const what = OCC_PHRASE[meta.o] || 'a bouquet';
+    hiEl.textContent = meta.f ? `${meta.f} sent you ${what}` : `Someone sent you ${what}`;
     nameText = meta.t ? `Hi ${meta.t}!` : 'For you';
     noteEl.textContent = meta.n ? `“${meta.n}”` : '';
     const sm = document.createElement('small');
@@ -1503,7 +1644,7 @@ if (!gl) {
   const VS = `
   attribute vec3 aPos, aCol, aVec, aSFI;
   uniform mat3 uR; uniform float uT, uF, uAsp, uPs, uAlpha, uBias, uHair, uCy;
-  uniform float uHi, uWilt, uGold, uWaterT, uGrow; uniform vec3 uTie, uTint;
+  uniform float uHi, uWilt, uGold, uWaterT, uGrow, uFlash, uRakhi, uRibbonId; uniform vec3 uTie, uTint;
   uniform vec4 uK[32]; uniform vec4 uG[8]; uniform vec4 uGd[8]; uniform float uGustOn; uniform vec4 uGc[8]; uniform float uHoliOn;
   varying vec4 vC;
   vec3 flow(vec3 p, float t){
@@ -1566,6 +1707,11 @@ if (!gl) {
     hv += length(aVec) * 0.4 * vec3(sin(uT*2.1 + s*61.0), cos(uT*1.7 + s*47.0), sin(uT*1.3 + s*29.0));
     p += tip * hv;
     col *= uTint;
+    if (uRakhi > 0.5 && abs(id - uRibbonId) < 0.5) {      // Raksha Bandhan: a woven red-and-gold thread
+      float l = dot(col, vec3(0.33));
+      col = mix(vec3(0.85, 0.06, 0.12), vec3(1.0, 0.76, 0.25), step(0.55, fract(s*6.0 + aPos.y*20.0))) * (0.55 + 0.9*l);
+    }
+    col += uFlash * 0.55 * vec3(0.75, 0.82, 1.0) * (0.35 + dot(col, vec3(0.33)));
     float hi = (uHi > 0.5 && abs(id - uHi) < 0.5) ? 1.0 : 0.0;
     p.z += hi * 0.05;
     col *= ((uHi > 0.5) ? mix(0.5, 1.0, hi) : 1.0) * (1.0 + 0.28*hi);
@@ -1589,12 +1735,50 @@ if (!gl) {
   const SKY_VS = `
   attribute vec3 aPos; attribute vec2 aST;
   uniform mat3 uR; uniform float uT, uF, uAsp, uCy, uPs, uFire, uSnow, uStars, uGold, uRain, uPetal, uFw, uDiya, uLights, uHoli;
+  uniform float uLeaf, uWind, uLantern, uMoon, uKites, uGarland, uCake, uCandles, uConfetti, uNameFw; uniform vec3 uLanternCol;
   uniform vec3 uPetalCol;
   varying vec4 vC; varying float vGlow, vRot;
   void main(){
     float s = aST.x, ty = aST.y; vec3 p = aPos; vec3 c; float a; float size;
     vGlow = 0.0; vRot = 0.0;
-    if (ty > 5.5) {
+    if (ty > 10.5) {
+      if (ty < 11.5) {                                    // lantern body
+        float k = floor(s*8.0); p.y += 0.04*sin(uT*0.7 + k*1.9); p.x += 0.02*sin(uT*0.5 + k*2.3);
+        c = uLanternCol * (0.75 + 0.35*fract(s*97.0)); a = uLantern; size = 2.2;
+      } else if (ty < 12.5) {                             // lantern glow
+        float k = floor(s*8.0); p.y += 0.04*sin(uT*0.7 + k*1.9); p.x += 0.02*sin(uT*0.5 + k*2.3);
+        c = mix(uLanternCol, vec3(1.0, 0.9, 0.6), 0.5); a = uLantern * (0.8 + 0.2*sin(uT*3.0 + k)); size = 26.0; vGlow = 1.0;
+      } else if (ty < 13.5) { c = vec3(1.0, 0.94, 0.72); a = uMoon; size = 2.0; }                     // crescent moon
+      else if (ty < 14.5) { c = vec3(1.0, 0.92, 0.7); a = uMoon * 0.35; size = 70.0; vGlow = 1.0; }   // moon glow
+      else if (ty < 15.5) {                               // kites with tails
+        float k = floor(s*5.0), tail = step(0.5, fract(s*5.0));
+        vec3 kc = vec3(-1.9 + 0.98*k, 1.7, -0.9);
+        p += vec3(0.12*sin(uT*0.6 + k*1.7), 0.08*sin(uT*0.9 + k*2.9), 0.0);
+        p.x += tail * 0.06 * sin(uT*2.2 + p.y*9.0 + k);
+        c = k < 1.0 ? vec3(1.0, 0.3, 0.3) : k < 2.0 ? vec3(1.0, 0.8, 0.2) : k < 3.0 ? vec3(0.3, 0.8, 1.0) : k < 4.0 ? vec3(0.95, 0.4, 0.9) : vec3(0.4, 1.0, 0.5);
+        c = mix(c, vec3(1.0), tail*0.3); a = uKites; size = 2.2;
+      } else if (ty < 16.5) {                             // marigold garlands
+        p.y += 0.015*sin(uT*0.8 + p.x*2.0);
+        c = s > 0.5 ? vec3(1.0, 0.55, 0.05) : vec3(1.0, 0.82, 0.1); c *= 0.75 + 0.4*fract(s*53.0); a = uGarland; size = 2.2;
+      } else if (ty < 17.5) {                             // cake
+        c = s < 0.6 ? vec3(1.0, 0.93, 0.8) * (0.75 + 0.35*fract(s*41.0)) : s < 0.85 ? vec3(1.0, 0.62, 0.78) : s < 0.9 ? mix(vec3(1.0), vec3(0.95, 0.45, 0.6), step(0.5, fract(s*300.0))) : 0.6 + 0.4*cos(6.2831*(fract(s*37.0) + vec3(0.0, 0.33, 0.67)));
+        a = uCake; size = 2.0;
+      } else if (ty < 18.5) {                             // candle flames
+        float k = floor(s*5.0), off = mod(floor(uCandles / pow(2.0, k)), 2.0);
+        float fl = 0.8 + 0.2*sin(uT*19.0 + k*3.0)*sin(uT*7.0 + k);
+        p.x += 0.004*sin(uT*11.0 + k*5.0); c = vec3(1.0, 0.72, 0.3); a = uCake * (1.0 - off) * fl * 1.2; size = 12.0*fl; vGlow = 1.0;
+      } else if (ty < 19.5) {                             // confetti
+        p.y = mod(p.y - uT*(0.35 + 0.3*s) + 2.9 - uCy, 5.8) - 2.9 + uCy;
+        p.x += 0.2*sin(uT*1.3 + s*40.0);
+        c = 0.55 + 0.45*cos(6.2831*(fract(s*13.0) + vec3(0.0, 0.33, 0.67)));
+        a = uConfetti; size = 3.0 + 2.0*abs(sin(uT*4.0 + s*30.0)); vGlow = 3.0; vRot = uT*(2.0 + 3.0*s) + s*20.0;
+      } else {                                            // a word written in fireworks
+        float age = mod(uT + 3.0, 9.0), e = smoothstep(0.0, 0.9, age);
+        p = mix(vec3(0.0, 1.5, 0.9), aPos, e) - vec3(0.0, 0.25*max(age - 4.3, 0.0)*max(age - 4.3, 0.0), 0.0);
+        c = mix(vec3(1.0, 0.82, 0.4), vec3(1.0, 0.97, 0.9), fract(s*17.0)) * (0.8 + 0.4*sin(uT*9.0 + s*60.0));
+        a = uNameFw * step(0.05, age) * (1.0 - smoothstep(4.3, 5.7, age)) * 1.3; size = 3.2; vGlow = 1.0;
+      }
+    } else if (ty > 5.5) {
       if (ty < 6.5) {                                     // fireworks
         float sh = floor(s*10.0), fr = fract(s*10.0), cyc = uT/3.2 + sh*0.37, k = floor(cyc), age = fract(cyc)*3.2;
         float h1 = fract(sin((k + sh*13.0)*12.9898)*43758.5453), h2 = fract(sin((k + sh*7.0)*78.233)*12345.678), h3 = fract(sin((k*3.0 + sh)*39.425)*9876.54);
@@ -1619,12 +1803,14 @@ if (!gl) {
       }
     } else if (ty > 3.5 && ty < 4.5) {                           // rain
       p.y = mod(p.y - uT*(3.0 + 1.4*s) + 2.9 - uCy, 5.8) - 2.9 + uCy;
-      c = vec3(0.74, 0.82, 0.96); a = uRain * (0.22 + 0.3*s); size = 11.0 + 7.0*s; vGlow = 2.0;
+      p.x = mod(p.x + uT*uWind*1.1 + 4.0, 8.0) - 4.0;
+      c = vec3(0.74, 0.82, 0.96); a = min(1.0, uRain * (0.22 + 0.3*s)); size = 11.0 + 7.0*s; vGlow = 2.0; vRot = uWind;
     } else if (ty > 4.5) {                                // drifting petals
       p.y = mod(p.y - uT*(0.16 + 0.16*s) + 2.9 - uCy, 5.8) - 2.9 + uCy;
-      p.x = mod(p.x + uT*(0.07 + 0.05*s) + 0.35*sin(uT*0.45 + s*20.0) + 4.0, 8.0) - 4.0;
+      p.x = mod(p.x + uT*(0.07 + 0.05*s)*(1.0 + 3.5*uWind) + 0.35*sin(uT*0.45 + s*20.0) + 4.0, 8.0) - 4.0;
       p.z += 0.2*sin(uT*0.3 + s*11.0);
-      c = mix(uPetalCol * (0.75 + 0.35*s), vec3(1.0, 0.8, 0.36), uGold);
+      c = mix(uPetalCol * (0.75 + 0.35*s), mix(vec3(0.42, 0.6, 0.18), vec3(0.88, 0.58, 0.14), fract(s*7.0)), uLeaf);
+      c = mix(c, vec3(1.0, 0.8, 0.36), uGold);
       a = uPetal * 0.9; size = 3.6 + 3.4*s; vGlow = 3.0; vRot = uT*(0.7 + s) + s*40.0;
     } else if (ty < 1.5) {
       p += 0.28*vec3(sin(uT*0.31 + s*20.0), sin(uT*0.23 + s*13.0), sin(uT*0.27 + s*7.0))
@@ -1654,7 +1840,7 @@ if (!gl) {
       vec2 e = vec2(d.x*cr - d.y*sr, d.x*sr + d.y*cr) / vec2(0.5, 0.5*(0.32 + 0.45*abs(sin(vRot*1.3))));
       m = 1.0 - smoothstep(0.55, 1.0, dot(e, e));
     } else if (vGlow > 1.5) {
-      float x = d.x + d.y*0.22;
+      float x = d.x + d.y*(0.22 + 0.45*vRot);
       m = exp(-x*x*1400.0) * (1.0 - smoothstep(0.25, 0.5, abs(d.y)));
     } else if (vGlow > 0.5) m = exp(-r*14.0)*1.4 + 0.3*exp(-r*3.0);
     else m = 1.0 - smoothstep(0.25, 1.0, r);
@@ -1704,8 +1890,9 @@ if (!gl) {
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(d), gl.STATIC_DRAW); wrapN = d.length / 8;
   }
   const MAIN = program(VS, FS, ['aPos', 'aCol', 'aVec', 'aSFI'],
-    ['uR', 'uT', 'uF', 'uAsp', 'uPs', 'uAlpha', 'uBias', 'uHair', 'uCy', 'uHi', 'uWilt', 'uGold', 'uWaterT', 'uGrow', 'uTie', 'uTint', 'uK[0]', 'uG[0]', 'uGd[0]', 'uGustOn', 'uGc[0]', 'uHoliOn']);
-  const SKY = program(SKY_VS, SKY_FS, ['aPos', 'aST'], ['uR', 'uT', 'uF', 'uAsp', 'uCy', 'uPs', 'uFire', 'uSnow', 'uStars', 'uGold', 'uRain', 'uPetal', 'uPetalCol', 'uFw', 'uDiya', 'uLights', 'uHoli']);
+    ['uR', 'uT', 'uF', 'uAsp', 'uPs', 'uAlpha', 'uBias', 'uHair', 'uCy', 'uHi', 'uWilt', 'uGold', 'uWaterT', 'uGrow', 'uTie', 'uTint', 'uFlash', 'uRakhi', 'uRibbonId', 'uK[0]', 'uG[0]', 'uGd[0]', 'uGustOn', 'uGc[0]', 'uHoliOn']);
+  const SKY = program(SKY_VS, SKY_FS, ['aPos', 'aST'], ['uR', 'uT', 'uF', 'uAsp', 'uCy', 'uPs', 'uFire', 'uSnow', 'uStars', 'uGold', 'uRain', 'uPetal', 'uPetalCol', 'uFw', 'uDiya', 'uLights', 'uHoli',
+    'uLeaf', 'uWind', 'uLantern', 'uMoon', 'uKites', 'uGarland', 'uCake', 'uCandles', 'uConfetti', 'uNameFw', 'uLanternCol']);
 
   let B = null;
   const K = new Float32Array(128);
@@ -1721,6 +1908,17 @@ if (!gl) {
   const skyData = buildSky(), skyBuf = gl.createBuffer();
   gl.bindBuffer(gl.ARRAY_BUFFER, skyBuf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(skyData), gl.STATIC_DRAW);
   const skyN = skyData.length / 5;
+  const fwBuf = gl.createBuffer(); let fwN = 0;
+  function setFwText(text) {
+    fwN = 0; if (!text) return;
+    const o = document.createElement('canvas'), W = 900, H = 200; o.width = W; o.height = H;
+    const c = o.getContext('2d', { willReadFrequently: true }); let fs = 150;
+    c.font = `600 ${fs}px Georgia, serif`; const mw = c.measureText(text).width; if (mw > W * 0.95) { fs *= W * 0.95 / mw; c.font = `600 ${fs}px Georgia, serif`; }
+    c.fillStyle = '#fff'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(text, W / 2, H / 2);
+    const d = c.getImageData(0, 0, W, H).data, out = [];
+    for (let y = 0; y < H; y += 5) for (let x = 0; x < W; x += 5) if (d[(y * W + x) * 4 + 3] > 128) out.push(-1.6 + 3.2 * x / W, 2.08 - 0.62 * y / H, 0.9, Math.random(), 20);
+    gl.bindBuffer(gl.ARRAY_BUFFER, fwBuf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(out), gl.STATIC_DRAW); fwN = out.length / 5;
+  }
 
   function bind(o) {
     const L = MAIN.loc, S = 48;
@@ -1742,6 +1940,9 @@ if (!gl) {
     wilt: 0, wiltTarget: 0, gold: 0, goldTarget: 0, waterT: -100, spinT: -100,
     hi: 0, ptr: null, tapShow: 0, R: [1, 0, 0, 0, 1, 0, 0, 0, 1], F: 2.3, cy: -0.16,
     fire: 0, stars: 0, snow: 0, rain: 0, petal: 0, tint: [1, 1, 1], tintT: [1, 1, 1], petalCol: [1, 0.8, 0.86],
+    leaf: 0, wind: 0, windT: 0, storm: false, boltT: 3, flash: 0, flashT: -100, lantern: 0, lanternT: 0, lanternCol: [1, 0.8, 0.4],
+    moon: 0, moonT: 0, kites: 0, kitesT: 0, garland: 0, garlandT: 0, cake: 0, cakeT: 0, candles: 0, confetti: 0, confettiT: 0, confettiUntil: 0,
+    nameFw: 0, nameFwT: 0, rakhi: 0, tuneT: 1e9, relightT: 0,
     fw: 0, fwT: 0, diya: 0, diyaT: 0, lights: 0, lightsT: 0, holi: 0, holiT: 0, day: null, hold: null, tipAcc: 0, tipN: 0,
     growT: -100, breezeT: 4, mood: null, sky: 'night', wrapped: false, openT: -100, lastActive: performance.now(), thirstyShown: false, cfg: DEFAULT, recv: null,
   };
@@ -1755,33 +1956,63 @@ if (!gl) {
 
   /* --- special days ---
      Set BIRTHDAY to your birthday as 'MM-DD' (for example '07-21') and the site celebrates it.
-     Diwali and Holi follow the lunar calendar, so their dates are listed by year; each runs for the day before and the day itself. */
+     Festivals on lunar calendars are listed by year. Each runs for the day before and the day itself
+     (Eid also the day after, since it depends on the moon being sighted). */
   const BIRTHDAY = null;
   const DIWALI = ['2026-11-08', '2027-10-29', '2028-10-17', '2029-11-05', '2030-10-26'];
   const HOLI = ['2027-03-22', '2028-03-11', '2029-03-01', '2030-03-20'];
+  const EID = ['2027-03-09', '2028-02-26', '2029-02-14', '2030-02-04'];
+  const LUNAR_NY = ['2027-02-06', '2028-01-26', '2029-02-13', '2030-02-03'];
+  const RAKHI = ['2027-08-17', '2028-08-05', '2029-08-23', '2030-08-13'];
+  const NAVRATRI = [['2027-09-30', '2027-10-09'], ['2028-09-19', '2028-09-27'], ['2029-10-08', '2029-10-16'], ['2030-09-28', '2030-10-06']];   // first night, Dussehra
+  const nextYear = () => { const d = new Date(); return String(d.getMonth() === 11 ? d.getFullYear() + 1 : d.getFullYear()); };
   const DAYS = {
-    birthday:  { name: 'It’s Arush’s birthday today!', mood: 'golden', fw: 1, adds: 'rj' },
-    diwali:    { name: 'Happy Diwali', mood: 'fireflies', diya: 1, fw: 0.7, adds: 'bk' },
-    holi:      { name: 'Happy Holi! Click the flowers to throw colour', mood: 'breeze', holi: 1, adds: 'jf', petal: [1, 0.45, 0.7] },
-    newyear:   { name: 'Happy New Year!', mood: 'fireflies', fw: 1, adds: 'b' },
-    christmas: { name: 'Merry Christmas', mood: 'snow', lights: 1, adds: 'uh' },
-    valentine: { name: 'Happy Valentine’s Day', mood: 'golden', adds: 'rj', petal: [1, 0.3, 0.45] },
+    birthday:  { name: 'It’s Arush’s birthday today!', mood: 'golden', fw: 0.5, cake: 1, confetti: 0.35, fwText: m => m ? (m.t || 'Happy birthday') : 'Arush', adds: 'rjb', tune: 'birthday' },
+    diwali:    { name: 'Happy Diwali', mood: 'fireflies', diya: 1, fw: 0.7, adds: 'bk', tune: 'diwali' },
+    holi:      { name: 'Happy Holi! Click the flowers to throw colour', mood: 'breeze', holi: 1, adds: 'jf', petal: [1, 0.45, 0.7], tune: 'holi' },
+    eid:       { name: 'Eid Mubarak', mood: 'fireflies', moon: 1, lantern: 1, lanternCol: [1, 0.78, 0.4], adds: 'pk', tune: 'eid' },
+    lunarny:   { name: 'Happy Lunar New Year', mood: 'fireflies', lantern: 1, lanternCol: [1, 0.2, 0.12], fw: 0.6, petal: [1, 0.5, 0.62], adds: 'rb', tune: 'lunar' },
+    dussehra:  { name: 'Happy Dussehra', mood: 'fireflies', garland: 1, fw: 0.8, adds: 'bs', tune: 'garba' },
+    navratri:  { name: 'Happy Navratri', mood: 'golden', garland: 1, diya: 0.6, adds: 'bk', tune: 'garba' },
+    rakhi:     { name: 'Happy Raksha Bandhan', mood: 'dawn', rakhi: 1, adds: 'fg', tune: 'rakhi' },
+    sankranti: { name: 'Happy Makar Sankranti and Pongal', mood: 'breeze', kites: 1, adds: 'lb', tune: 'harvest' },
+    newyear:   { name: 'Happy New Year!', mood: 'fireflies', fw: 1, fwText: () => nextYear(), adds: 'b', tune: 'auld' },
+    christmas: { name: 'Merry Christmas', mood: 'snow', lights: 1, adds: 'uh', tune: 'jingle' },
+    valentine: { name: 'Happy Valentine’s Day', mood: 'golden', adds: 'rj', petal: [1, 0.3, 0.45], tune: 'valentine' },
+    congrats:  { name: 'Congratulations!', mood: 'golden', fw: 0.8, confetti: 1, fwText: () => 'Congrats!', tune: 'fanfare' },
+    getwell:   { name: 'Get well soon', mood: 'dawn', rays: 1, tune: 'lullaby' },
   };
   function specialDay() {
     const forced = Q.get('day'); if (forced) return DAYS[forced] ? forced : null;
-    const d = new Date(), two = n => String(n).padStart(2, '0'), md = two(d.getMonth() + 1) + '-' + two(d.getDate());
-    const near = list => list.some(x => { const diff = (new Date(x + 'T12:00') - d) / 864e5; return diff > -0.5 && diff <= 1.5; });
+    const d = new Date(), two = n => String(n).padStart(2, '0'), md = two(d.getMonth() + 1) + '-' + two(d.getDate()), iso = d.getFullYear() + '-' + md;
+    const near = (list, after = -0.5) => list.some(x => { const diff = (new Date(x + 'T12:00') - d) / 864e5; return diff > after && diff <= 1.5; });
     if (BIRTHDAY && md === BIRTHDAY) return 'birthday';
     if (near(DIWALI)) return 'diwali';
     if (near(HOLI)) return 'holi';
+    if (near(EID, -1.5)) return 'eid';
+    if (near(LUNAR_NY)) return 'lunarny';
+    for (const [a, b] of NAVRATRI) { if (iso === b) return 'dussehra'; if (iso >= a && iso < b) return 'navratri'; }
+    if (near(RAKHI)) return 'rakhi';
+    if (['01-13', '01-14', '01-15'].includes(md)) return 'sankranti';
     if (md === '12-31' || md === '01-01') return 'newyear';
     if (md === '12-24' || md === '12-25') return 'christmas';
     if (md === '02-14') return 'valentine';
     return null;
   }
-  const DAY = specialDay(), DAYX = DAY ? DAYS[DAY] : null;
-  st.day = DAY;
-  if (DAYX) { st.fwT = DAYX.fw || 0; st.diyaT = DAYX.diya || 0; st.lightsT = DAYX.lights || 0; st.holiT = DAYX.holi || 0; }
+  let DAY = null, DAYX = null;
+  const blowBtn = $('blowBtn');
+  function setDay(key, meta) {
+    DAY = key && DAYS[key] ? key : null; DAYX = DAY ? DAYS[DAY] : null; st.day = DAY;
+    const x = DAYX || {};
+    st.fwT = x.fw || 0; st.diyaT = x.diya || 0; st.lightsT = x.lights || 0; st.holiT = x.holi || 0;
+    st.lanternT = x.lantern || 0; st.lanternCol = x.lanternCol || [1, 0.8, 0.4]; st.moonT = x.moon || 0; st.kitesT = x.kites || 0;
+    st.garlandT = x.garland || 0; st.cakeT = x.cake || 0; st.confettiT = x.confetti || 0; st.rakhi = x.rakhi ? 1 : 0; st.candles = 0;
+    setFwText(x.fwText ? x.fwText(meta) : ''); st.nameFwT = x.fwText ? 1 : 0;
+    $('rays').style.opacity = x.rays ? 1 : 0;
+    blowBtn.hidden = !x.cake;
+    st.tuneT = Music.on ? st.t + 5 : 1e9;
+  }
+  setDay(specialDay());
 
   /* --- moods: a different sky, weather, light and soundtrack on every visit --- */
   const MOODS = [
@@ -1793,6 +2024,10 @@ if (!gl) {
     { id: 'breeze', name: 'Spring breeze',    sky: 'day',   w: { petal: 1, breeze: 1 },            music: 'bright', tint: [1.03, 1.0, 0.97], petal: [1, 0.76, 0.86] },
     { id: 'golden', name: 'Golden hour',      sky: 'dusk',  w: { petal: 0.7, fire: 0.35 },         music: 'warm',   tint: [1.08, 0.95, 0.83], petal: [1, 0.78, 0.36] },
     { id: 'dawn',   name: 'First light',      sky: 'dawn',  w: { stars: 0.25, petal: 0.4 },        music: 'bright', tint: [1.05, 0.96, 0.92], petal: [1, 0.88, 0.62] },
+    { id: 'storm',  name: 'Thunderstorm',     sky: 'night', w: { rain: 1.6, storm: 1, mist: 0.35, clouds: 0.7, breeze: 0.6 }, music: 'rain', tint: [0.86, 0.9, 1.02] },
+    { id: 'windy',  name: 'Windy day',        sky: 'day',   w: { leaves: 1, breeze: 2, clouds: 0.45 }, music: 'bright', tint: [1.0, 1.0, 0.97] },
+    { id: 'cloudy', name: 'Cloudy afternoon', sky: 'day',   w: { clouds: 1.3, breeze: 0.5 },           music: 'dreamy', tint: [0.95, 0.97, 1.0] },
+    { id: 'drizzle', name: 'Light drizzle',   sky: 'dawn',  w: { rain: 0.45, mist: 0.45, clouds: 0.55 }, music: 'rain', tint: [0.96, 0.96, 1.0] },
   ];
   const clockSky = () => { const h = new Date().getHours(); return h >= 5 && h < 8 ? 'dawn' : h >= 8 && h < 17 ? 'day' : h >= 17 && h < 20 ? 'dusk' : 'night'; };
   function pickMood(avoid) {
@@ -1812,16 +2047,20 @@ if (!gl) {
     let sky = Q.get('sky') || m.sky; if (!['dawn', 'day', 'dusk', 'night'].includes(sky)) sky = m.sky;
     document.body.classList.remove('sky-dawn', 'sky-day', 'sky-dusk', 'sky-night'); document.body.classList.add('sky-' + sky);
     st.sky = sky;
-    st.fireT = w.fire || 0; st.starsT = w.stars || 0; st.rainT = w.rain || 0; st.petalT = w.petal || 0;
-    st.snowT = Q.has('snow') ? (Q.get('snow') === '0' ? 0 : 1) : (w.snow || 0);
+    const vary = k => (w[k] || 0) * (Q.get('mood') ? 1 : 0.75 + 0.5 * Math.random());   // the weather's strength changes every visit
+    st.fireT = vary('fire'); st.starsT = w.stars || 0; st.rainT = vary('rain'); st.petalT = vary('petal') + vary('leaves');
+    st.leaf = w.leaves ? 1 : 0; st.windT = (w.breeze || 0) * 0.5; st.storm = !!w.storm; st.boltT = st.t + 2 + Math.random() * 3;
+    st.snowT = Q.has('snow') ? (Q.get('snow') === '0' ? 0 : 1) : vary('snow');
+    $('clouds').style.opacity = Math.min(1, vary('clouds'));
     st.tintT = m.tint; if (m.petal) st.petalCol = m.petal;
-    $('aurora').style.opacity = w.aurora || 0; $('mist').style.opacity = w.mist || 0;
+    $('aurora').style.opacity = w.aurora || 0; $('mist').style.opacity = Math.min(1, vary('mist'));
     if (DAYX && DAYX.petal) { st.petalCol = DAYX.petal; st.petalT = Math.max(st.petalT, 0.8); }
-    Music.setMode(m.music, w.rain || 0);
+    Music.setMode(m.music, st.rainT);
     try { localStorage.setItem('lastMood', m.id); } catch (e) {}
   }
   let lastMood = null; try { lastMood = localStorage.getItem('lastMood'); } catch (e) {}
   applyMood(DAYX && !Q.get('mood') ? MOODS.find(m => m.id === DAYX.mood) : pickMood(lastMood));
+  const moodFor = key => MOODS.find(m => m.id === Q.get('mood')) || MOODS.find(m => m.id === (DAYS[key] || {}).mood) || st.mood;
 
   /* --- growing a bouquet --- */
   let growing = false, growGen = 0;
@@ -1916,6 +2155,9 @@ if (!gl) {
     if (st.wrapped) { openGift(); return; }
     if (p.moved) return;
     if (st.wilt > 0.25) { water(); return; }
+    if (st.cake > 0.5 && !st.wrapped) {
+      for (let k = 0; k < 5; k++) { const pr = project(CANDLES[k]); if (!(st.candles >> k & 1) && Math.hypot(pr.x - p.x, pr.y - p.y) < 26) { blowCandle(k); return; } }
+    }
     const nowMs = performance.now();
     if (nowMs - (st.lastClick || 0) < 140) return;             // clicking faster than this just stacks gusts
     st.lastClick = nowMs;
@@ -1991,10 +2233,11 @@ if (!gl) {
   /* --- send a bouquet --- */
   const dlg = $('dlg'), form = $('form'), share = $('share'), linkEl = $('link'), dock = $('dock'), recvDock = $('recvDock');
   let draft = null;
+  $('occ').innerHTML = OCCASIONS.map(([k, label]) => `<option value="${k}">${label}</option>`).join('');
   const openDialog = (pre = {}) => {
     form.reset();
     if (pre.m) form.querySelectorAll('input[name=m]').forEach(i => { i.checked = pre.m.includes(i.value); });
-    form.to.value = pre.t || ''; form.from.value = pre.f || ''; form.note.value = pre.n || '';
+    form.to.value = pre.t || ''; form.from.value = pre.f || ''; form.note.value = pre.n || ''; form.occ.value = pre.o || '';
     $('err').textContent = '';
     dlg.showModal(); active();
   };
@@ -2006,13 +2249,14 @@ if (!gl) {
   dlg.addEventListener('close', () => {
     if (dlg.returnValue !== 'ok') return;
     const m = [...form.querySelectorAll('input[name=m]:checked')].map(i => i.value).join('');
-    draft = { s: newSeed(), m, t: form.to.value.trim(), f: form.from.value.trim(), n: form.note.value.trim() };
+    draft = { s: newSeed(), m, t: form.to.value.trim(), f: form.from.value.trim(), n: form.note.value.trim(), o: form.occ.value };
     showDraft();
   });
-  function linkFor(d) { return new URL('bouquet.html', baseURL()).href + '#b=' + b64e({ v: 1, s: d.s, m: d.m, t: d.t, f: d.f, n: d.n }); }
+  function linkFor(d) { return new URL('bouquet.html', baseURL()).href + '#b=' + b64e(Object.assign({ v: 1, s: d.s, m: d.m, t: d.t, f: d.f, n: d.n }, d.o ? { o: d.o } : {})); }
   function showDraft() {
     grow({ s: draft.s, m: draft.m });
     setHeader(draft);
+    setDay(draft.o || specialDay(), draft); if (draft.o) applyMood(moodFor(draft.o));
     linkEl.value = linkFor(draft);
     dock.hidden = true; recvDock.hidden = true; share.hidden = false;
   }
@@ -2028,12 +2272,13 @@ if (!gl) {
     $('nativeShare').hidden = false;
     $('nativeShare').onclick = () => navigator.share({ title: 'A bouquet for you', text: draft.t ? `A bouquet for ${draft.t}` : 'A bouquet for you', url: linkEl.value }).catch(() => {});
   }
-  $('doneBtn').onclick = () => { share.hidden = true; draft = null; applyHash(true); };
+  $('doneBtn').onclick = () => { share.hidden = true; draft = null; setDay(specialDay()); applyHash(true); };
 
   function applyHash(regrow) {
     const m = location.hash.match(/^#b=([\w-]+)$/), d = m && b64d(m[1]);
     st.recv = d;
     st.wrapped = !!d && !Q.has('open') && st.openedHash !== location.hash;
+    if (d && d.o) { setDay(d.o, d); applyMood(moodFor(d.o)); }
     if (d) {
       setHeader(d, st.wrapped); dock.hidden = true; recvDock.hidden = st.wrapped; $('homeLink').href = baseURL();
       if (st.wrapped) { setWrap(d.s); $('giftTo').textContent = d.t ? `For ${d.t}` : 'For you'; gift.hidden = false; gift.classList.remove('gone'); }
@@ -2066,7 +2311,7 @@ if (!gl) {
     extras.map((e, i) => [h(0x100 + i * 31), e]).sort((a, b) => a[0] - b[0]).forEach(([, [ch, pr]]) => {
       if (added < 3 && h(ch.charCodeAt(0) * 7919) < pr) { m += ch; added++; }
     });
-    if (DAYX) for (const ch of DAYX.adds) if (!m.includes(ch)) m += ch;
+    if (DAYX) for (const ch of DAYX.adds || '') if (!m.includes(ch)) m += ch;
     return { s: seed, m };
   }
 
@@ -2292,6 +2537,153 @@ if (!gl) {
     for (const k of ['aPos', 'aCol', 'aSide']) gl.disableVertexAttribArray(BFP.loc[k]);
   }
 
+  /* --- lightning: a flash, a forked bolt and, a moment later, thunder --- */
+  const fx = $('fx'), fxc = fx.getContext('2d');
+  let bolt = null;
+  function lightning() {
+    st.flashT = st.t;
+    const W = stage.clientWidth, H = stage.clientHeight, pts = [[W * (0.15 + 0.7 * Math.random()), -10]];
+    const endY = H * (0.3 + 0.25 * Math.random());
+    while (pts[pts.length - 1][1] < endY) { const [x, y] = pts[pts.length - 1]; pts.push([x + (Math.random() - 0.5) * 60, y + 18 + Math.random() * 26]); }
+    const forks = [1, 2].map(() => { const s = pts[3 + (Math.random() * (pts.length - 4) | 0)], f = [s]; for (let i = 0; i < 5; i++) { const [x, y] = f[f.length - 1]; f.push([x + (Math.random() - 0.3) * 40 * (Math.random() < 0.5 ? -1 : 1), y + 16 + Math.random() * 18]); } return f; });
+    bolt = { pts, forks, t0: st.t };
+    Music.thunder(0.4 + Math.random() * 1.4, 0.6 + 0.4 * Math.random());
+  }
+  function drawFx() {
+    const W = stage.clientWidth, H = stage.clientHeight, dpr = Math.min(devicePixelRatio || 1, 2);
+    if (fx.width !== Math.round(W * dpr)) { fx.width = Math.round(W * dpr); fx.height = Math.round(H * dpr); }
+    fxc.setTransform(dpr, 0, 0, dpr, 0, 0); fxc.clearRect(0, 0, W, H);
+    $('flash').style.opacity = (st.flash * 0.22).toFixed(3);
+    if (bolt) {
+      const a = Math.max(0, 1 - (st.t - bolt.t0) / 0.45);
+      if (a <= 0) bolt = null;
+      else {
+        fxc.save(); fxc.globalAlpha = a; fxc.strokeStyle = '#e8f1ff'; fxc.shadowColor = '#9cc4ff'; fxc.shadowBlur = 16; fxc.lineJoin = 'round';
+        for (const [line, wd] of [[bolt.pts, 2.6], ...bolt.forks.map(f => [f, 1.3])]) { fxc.lineWidth = wd; fxc.beginPath(); line.forEach(([x, y], i) => i ? fxc.lineTo(x, y) : fxc.moveTo(x, y)); fxc.stroke(); }
+        fxc.restore();
+      }
+    }
+    if (typeof Wave !== 'undefined') Wave.draw(fxc);
+  }
+
+  /* --- birthday cake: tap the candles, or blow into the microphone --- */
+  function blowCandle(k) {
+    if (st.candles >> k & 1) return;
+    st.candles |= 1 << k; Music.puff();
+    if (st.candles === 31) {
+      st.confettiUntil = st.t + 8; st.relightT = st.t + 30;
+      toast('✦ Make a wish!', 4000); Music.motif('birthday'); Music.shimmer();
+    }
+  }
+  blowBtn.addEventListener('click', async () => {
+    let stream;
+    try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); }
+    catch (e) { toast('No microphone? Tap the candles instead.'); return; }
+    toast('Blow into your microphone…', 4000);
+    const ac = new (window.AudioContext || window.webkitAudioContext)(), an = ac.createAnalyser(); an.fftSize = 1024;
+    ac.createMediaStreamSource(stream).connect(an);
+    const buf = new Float32Array(an.fftSize), t0 = performance.now(); let blowMs = 0, last = t0;
+    const stop = () => { stream.getTracks().forEach(t => t.stop()); ac.close(); };
+    (function listen(now) {
+      an.getFloatTimeDomainData(buf); let s = 0; for (const v of buf) s += v * v;
+      const rms = Math.sqrt(s / buf.length), dt = now - last; last = now;
+      blowMs = rms > 0.08 ? blowMs + dt : Math.max(0, blowMs - dt * 0.5);
+      if (blowMs > 140) { blowMs = 0; const k = [0, 1, 2, 3, 4].find(i => !(st.candles >> i & 1)); if (k !== undefined) blowCandle(k); }
+      if (st.candles === 31 || now - t0 > 15000) return stop();
+      requestAnimationFrame(listen);
+    })(t0);
+  });
+
+  /* --- wave at your camera to blow the flowers ---
+     Hand tracking (MediaPipe) loads only when the visitor presses Wave. Video stays on the device. */
+  const Wave = (() => {
+    const VER = '1.4.0', CDN = `https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@${VER}`;
+    const MODEL = 'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task';
+    const BONES = [[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[5,9],[9,10],[10,11],[11,12],[9,13],[13,14],[14,15],[15,16],[13,17],[17,18],[18,19],[19,20],[0,17]];
+    const btn = $('waveBtn');
+    let on = false, starting = false, lm = null, video = null, stream = null, lastVid = -1;
+    let pts = null, palm = null, vel = [0, 0], lastT = 0, seen = 0, lastGust = 0, stillSince = 0, lastBreeze = 0, pinchSince = 0, fade = 0;
+    const ui = () => {
+      btn.setAttribute('aria-pressed', on); btn.classList.toggle('live', on);
+      btn.querySelector('span').className = on ? 'dot' : ''; btn.querySelector('span').textContent = on ? '' : '✋';
+      btn.querySelector('.lbl').textContent = on ? 'Wave on' : starting ? 'Starting…' : 'Wave';
+    };
+    async function start() {
+      if (on || starting) return; starting = true; ui();
+      try {
+        if (!lm) {
+          const { FilesetResolver, HandLandmarker } = await import(`${CDN}/vision_bundle.mjs`);
+          const files = await FilesetResolver.forVisionTasks(`${CDN}/wasm`);
+          lm = await HandLandmarker.createFromOptions(files, { baseOptions: { modelAssetPath: MODEL, delegate: 'GPU' }, runningMode: 'VIDEO', numHands: 1 });
+        }
+      } catch (e) { starting = false; ui(); toast('Couldn’t load hand tracking. Check your connection and try again.'); return; }
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: 640, height: 480 } });
+      } catch (e) { starting = false; ui(); toast('Camera not available. Wave needs permission to use your camera.'); return; }
+      video = document.createElement('video'); video.playsInline = true; video.muted = true; video.srcObject = stream; await video.play();
+      starting = false; on = true; seen = performance.now(); ui();
+      toast('✋ Wave your hand to blow the flowers. Hold an open palm for a breeze.', 5000);
+      requestAnimationFrame(loop);
+    }
+    function stop(msg) {
+      on = false; starting = false; if (stream) stream.getTracks().forEach(t => t.stop()); stream = null; video = null; pts = null; ui();
+      if (msg) toast(msg);
+    }
+    function loop() {
+      if (!on) return;
+      if (video && video.readyState >= 2 && video.currentTime !== lastVid) {
+        lastVid = video.currentTime;
+        const r = lm.detectForVideo(video, performance.now());
+        feed(r.landmarks && r.landmarks[0]);
+      }
+      if (performance.now() - seen > 20000) return stop('Wave turned off. No hand seen for a while.');
+      requestAnimationFrame(loop);
+    }
+    // landmarks in camera space (0..1) -> gestures; split out so it can be tested without a camera
+    function feed(L, now = performance.now()) {
+      if (!L) { pts = null; palm = null; return; }
+      seen = now;
+      const W = stage.clientWidth, H = stage.clientHeight;
+      pts = L.map(q => [(1 - q.x) * W, q.y * H]);                       // mirrored, like a selfie
+      const P = [0, 5, 9, 13, 17].reduce((a, i) => [a[0] + pts[i][0] / 5, a[1] + pts[i][1] / 5], [0, 0]);
+      const dt = Math.max(1, now - lastT) / 1000; lastT = now;
+      if (palm) { const k = Math.min(1, dt * 12); vel = [vel[0] + ((P[0] - palm[0]) / dt - vel[0]) * k, vel[1] + ((P[1] - palm[1]) / dt - vel[1]) * k]; }
+      palm = P;
+      const speed = Math.hypot(vel[0], vel[1]) / W;                        // screen widths per second
+      for (const b of BF) { const pr = project(b.pos); if (Math.hypot(pr.x - P[0], pr.y - P[1]) < 80) scareBF(b, unproject(P[0], P[1])); }
+      if (st.wrapped) { if (speed > 1.5) openGift(); return; }
+      if (speed > 1.1 && now - lastGust > 140) {                           // a wave: a gust in the direction of the hand
+        lastGust = now; const l = Math.hypot(vel[0], vel[1]) || 1;
+        gust(unproject(P[0], P[1]), [vel[0] / l, -vel[1] / l, 0.1], Math.min(0.42, 0.12 + speed * 0.1)); Music.whoosh(false); active();
+      }
+      const wrist = L[0], mid = L[9], reach = Math.hypot(mid.x - wrist.x, mid.y - wrist.y);
+      const open = [8, 12, 16, 20].every(i => Math.hypot(L[i].x - wrist.x, L[i].y - wrist.y) > reach * 1.55);
+      if (open && speed < 0.25) { if (!stillSince) stillSince = now; } else stillSince = 0;
+      if (stillSince && now - stillSince > 600 && now - lastBreeze > 450) {   // an open palm held still: a steady breeze
+        lastBreeze = now; const c = project([0, 0.2, 0]), dx = c.x - P[0], dy = c.y - P[1], l = Math.hypot(dx, dy) || 1;
+        gust(unproject(P[0], P[1]), [dx / l, -dy / l, 0.1], 0.14); active();
+      }
+      const pinch = Math.hypot(L[4].x - L[8].x, L[4].y - L[8].y) < 0.045;
+      if (pinch) {                                                          // pinch the ribbon for Midas
+        const x = (pts[4][0] + pts[8][0]) / 2, y = (pts[4][1] + pts[8][1]) / 2, id = pickAt(x, y);
+        if (id && FL[id].kind === 'ribbon') { if (!pinchSince) { pinchSince = now; startHold(x, y); } else if (now - pinchSince > 1200) { pinchSince = 0; cancelHold(); midas(); } }
+        else if (pinchSince) { pinchSince = 0; cancelHold(); }
+      } else if (pinchSince) { pinchSince = 0; cancelHold(); }
+      if (st.wilt > 0.25 && speed > 0.8) water();
+    }
+    function draw(c) {                                                      // the hand, drawn in points
+      fade = pts ? Math.min(1, fade + 0.15) : Math.max(0, fade - 0.05);
+      if (!fade || !pts) return;
+      c.save(); c.globalAlpha = 0.55 * fade; c.strokeStyle = 'rgba(255,236,200,.5)'; c.lineWidth = 1.2;
+      c.beginPath(); for (const [a, b] of BONES) { c.moveTo(...pts[a]); c.lineTo(...pts[b]); } c.stroke();
+      c.globalAlpha = 0.9 * fade; c.fillStyle = '#ffe3a3'; c.shadowColor = '#f2c25a'; c.shadowBlur = 10;
+      for (const [x, y] of pts) { c.beginPath(); c.arc(x, y, 3.2, 0, TAU); c.fill(); }
+      c.restore();
+    }
+    btn.addEventListener('click', () => on ? stop('Wave turned off. The camera is off.') : start());
+    return { start, stop, feed, draw, get on() { return on; } };
+  })();
+
   /* --- a tip about the secret, once the visitor has been here a while --- */
   const TIPS_AT = [75, 240];
   function tips(dt) {
@@ -2328,7 +2720,8 @@ if (!gl) {
       gl.uniform1f(U.uT, time); gl.uniform1f(U.uAsp, asp); gl.uniform1f(U.uCy, st.cy); gl.uniform1f(U.uF, st.F); gl.uniform1f(U.uPs, ps);
       gl.uniform1f(U.uHair, 1.0 + 0.45 * Math.sin(time * 0.55));
       gl.uniform1f(U.uHi, st.hi); gl.uniform1f(U.uWilt, st.wilt); gl.uniform1f(U.uGold, st.gold); gl.uniform1f(U.uWaterT, st.waterT);
-      gl.uniform1f(U.uGrow, time - st.growT); gl.uniform3f(U.uTie, 0.02, -1.42, 0.12); gl.uniform3fv(U.uTint, st.tint);
+      gl.uniform1f(U.uGrow, time - st.growT); gl.uniform1f(U.uFlash, st.flash); gl.uniform1f(U.uRakhi, st.rakhi);
+      gl.uniform1f(U.uRibbonId, FL.findIndex(f => f && f.kind === 'ribbon')); gl.uniform3f(U.uTie, 0.02, -1.42, 0.12); gl.uniform3fv(U.uTint, st.tint);
       gl.uniform4fv(U['uK[0]'], K); gl.uniform4fv(U['uG[0]'], G); gl.uniform4fv(U['uGd[0]'], GD);
       let gOn = 0; for (let i = 0; i < 8; i++) if (GD[i * 4 + 3] > 0 && time - G[i * 4 + 3] < 3.5 && time >= G[i * 4 + 3]) gOn = 1;
       gl.uniform1f(U.uGustOn, gOn); gl.uniform4fv(U['uGc[0]'], GC); gl.uniform1f(U.uHoliOn, st.holi > 0.5 ? 1 : 0);
@@ -2365,7 +2758,11 @@ if (!gl) {
     gl.bindBuffer(gl.ARRAY_BUFFER, skyBuf);
     gl.enableVertexAttribArray(SKY.loc.aPos); gl.vertexAttribPointer(SKY.loc.aPos, 3, gl.FLOAT, false, 20, 0);
     gl.enableVertexAttribArray(SKY.loc.aST); gl.vertexAttribPointer(SKY.loc.aST, 2, gl.FLOAT, false, 20, 12);
+    gl.uniform1f(SU.uLeaf, st.leaf); gl.uniform1f(SU.uWind, st.wind); gl.uniform1f(SU.uLantern, st.lantern); gl.uniform1f(SU.uMoon, st.moon);
+    gl.uniform1f(SU.uKites, st.kites); gl.uniform1f(SU.uGarland, st.garland); gl.uniform1f(SU.uCake, st.wrapped ? 0 : st.cake); gl.uniform1f(SU.uCandles, st.candles);
+    gl.uniform1f(SU.uConfetti, st.confetti); gl.uniform1f(SU.uNameFw, st.wrapped ? 0 : st.nameFw); gl.uniform3fv(SU.uLanternCol, st.lanternCol);
     gl.drawArrays(gl.POINTS, 0, skyN);
+    if (fwN) { gl.bindBuffer(gl.ARRAY_BUFFER, fwBuf); gl.vertexAttribPointer(SKY.loc.aPos, 3, gl.FLOAT, false, 20, 0); gl.vertexAttribPointer(SKY.loc.aST, 2, gl.FLOAT, false, 20, 12); gl.drawArrays(gl.POINTS, 0, fwN); }
     gl.disableVertexAttribArray(SKY.loc.aPos); gl.disableVertexAttribArray(SKY.loc.aST);
   }
 
@@ -2379,11 +2776,15 @@ if (!gl) {
     st.gold = ease(st.gold, st.goldTarget, 1.4);
     st.fire = ease(st.fire, st.fireT, 0.8); st.stars = ease(st.stars, st.starsT, 0.8); st.snow = ease(st.snow, st.snowT, 0.8);
     st.rain = ease(st.rain, st.rainT, 0.8); st.petal = ease(st.petal, st.petalT, 0.8);
-    st.fw = ease(st.fw, st.fwT, 0.8); st.diya = ease(st.diya, st.diyaT, 0.8); st.lights = ease(st.lights, st.lightsT, 0.8); st.holi = ease(st.holi, st.holiT, 0.8);
+    st.lantern = ease(st.lantern, st.lanternT, 0.8); st.moon = ease(st.moon, st.moonT, 0.8); st.kites = ease(st.kites, st.kitesT, 0.8);
+    st.garland = ease(st.garland, st.garlandT, 0.8); st.cake = ease(st.cake, st.cakeT, 1.5); st.nameFw = ease(st.nameFw, st.nameFwT, 0.8);
+    st.confetti = ease(st.confetti, st.t < st.confettiUntil ? 1 : st.confettiT, 1.2); st.wind = ease(st.wind, st.windT, 0.6);
+    st.fw = ease(st.fw, st.t < st.confettiUntil ? 1 : st.fwT, 0.8); st.diya = ease(st.diya, st.diyaT, 0.8); st.lights = ease(st.lights, st.lightsT, 0.8); st.holi = ease(st.holi, st.holiT, 0.8);
     st.tint = st.tint.map((v, k) => ease(v, st.tintT[k], 0.8));
     if (st.mood && st.mood.w.breeze && st.t > st.breezeT) {      // spring breeze: soft gusts from the left
-      st.breezeT = st.t + 2.5 + Math.random() * 4;
-      gust([-0.6 + Math.random() * 1.4, -0.6 + Math.random() * 2.2, 0.2], [1, 0.12, 0.1], 0.09 + Math.random() * 0.06);
+      const bz = st.mood.w.breeze;
+      st.breezeT = st.t + (2.5 + Math.random() * 4) / bz;
+      gust([-0.6 + Math.random() * 1.4, -0.6 + Math.random() * 2.2, 0.2], [1, 0.12, 0.1], (0.09 + Math.random() * 0.06) * Math.min(bz, 1.6));
     }
     if (Math.abs(st.wilt - (st.sentWilt ?? -1)) > 0.01) { st.sentWilt = st.wilt; Music.thirsty(st.wilt); }
     // hover label
@@ -2393,7 +2794,21 @@ if (!gl) {
       showTag(st.hi);
     } else showTag(st.hi);
     stage.style.cursor = st.wilt > 0.25 || st.wrapped ? 'pointer' : '';
-    if (st.revealPending && st.t - st.openT > 0.7) { st.revealPending = false; gift.hidden = true; setHeader(st.recv); recvDock.hidden = false; }
+    if (st.storm && st.t > st.boltT) { st.boltT = st.t + 4 + Math.random() * 8; lightning(); }
+    { const d = st.t - st.flashT; st.flash = d < 0 ? 0 : Math.exp(-d * 10) + (d > 0.13 ? 0.7 * Math.exp(-(d - 0.13) * 8) : 0); }
+    drawFx();
+    if (Music.on && st.tuneT > 1e8 && DAYX && DAYX.tune) st.tuneT = st.t + 5;
+    if (Music.on && DAYX && DAYX.tune && st.t > st.tuneT) { Music.motif(DAYX.tune); st.tuneT = st.t + 50 + Math.random() * 25; }
+    if (st.relightT && st.t > st.relightT) { st.relightT = 0; st.candles = 0; }
+    if (!blowBtn.hidden) {
+      if (st.wrapped || st.cake < 0.5) blowBtn.style.opacity = 0;
+      else { const pr = project([CAKE[0], CAKE[1] + 0.42, CAKE[2]]); blowBtn.style.opacity = 1; blowBtn.style.transform = `translate(${Math.round(Math.max(8, pr.x - blowBtn.offsetWidth / 2))}px, ${Math.round(pr.y - blowBtn.offsetHeight)}px)`; }
+    }
+    if (st.revealPending && st.t - st.openT > 0.7) {
+      st.revealPending = false; gift.hidden = true; setHeader(st.recv); recvDock.hidden = false;
+      const o = st.recv && st.recv.o;
+      if (o) setTimeout(() => toast(o === 'birthday' ? `Happy birthday${st.recv.t ? ', ' + st.recv.t : ''}!` : DAYS[o].name, 5000), 900);
+    }
     if (st.wrapped) {
       const pr = project([0.02, 0.05, 1.0]), sway = Math.sin(st.t * 1.6) * 3;
       gift.style.transform = `translate(${Math.round(pr.x - gift.offsetWidth * 0.35)}px, ${Math.round(pr.y - gift.offsetHeight / 2)}px) rotate(${-5 + sway}deg)`;
@@ -2411,7 +2826,7 @@ if (!gl) {
   }
 
   // test hooks
-  window.__bouquet = { st, BF, updateBF, makeCard, snapshot, openGift, savePostcard, grow, draw, update, gust, midas, water, buildName, stepName, setHeader, applyHash, project, pickAt, showTag, FL };
+  window.__bouquet = { st, BF, Wave, setDay, lightning, blowCandle, DAYS, updateBF, makeCard, snapshot, openGift, savePostcard, grow, draw, update, gust, midas, water, buildName, stepName, setHeader, applyHash, project, pickAt, showTag, FL };
 
   buildName(true);
   applyHash('now');

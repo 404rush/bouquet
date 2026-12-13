@@ -1,0 +1,7 @@
+{
+  "name": "arush-bouquet",
+  "private": true,
+  "type": "module",
+  "description": "A bouquet drawn from points of light, plus a shared garden. No build step.",
+  "engines": { "node": ">=18" }
+}

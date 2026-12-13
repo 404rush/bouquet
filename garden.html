@@ -1,0 +1,1243 @@
+<!DOCTYPE html>
+<!--
+  The garden. Every flower here was planted by someone who visited.
+  Same recipe as the bouquet: thousands of points, plain WebGL, no libraries.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>The garden · Arush</title>
+<meta name="description" content="A meadow of point-light flowers, each one left by a visitor. Leave your trace.">
+<meta name="author" content="rush">
+<meta name="theme-color" content="#000000">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Arush">
+<meta property="og:title" content="The garden · leave your trace">
+<meta property="og:description" content="A meadow of point-light flowers, each one left by a visitor.">
+<meta property="og:image" content="https://arushgiri.xyz/og-garden.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌱</text></svg>">
+<style>
+  :root {
+    color-scheme: dark;
+    --ink: #f4efe8;
+    --muted: #b9b0a4;
+    --gold: #f2c25a;
+    --glass: rgba(18, 16, 14, .62);
+    --line: rgba(255, 236, 205, .14);
+    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+    --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  [hidden] { display: none !important; }
+  html, body { margin: 0; height: 100%; color: var(--ink); overflow: hidden; }
+  body {
+    font-family: var(--serif); -webkit-font-smoothing: antialiased;
+    background:
+      radial-gradient(120% 60% at 50% 0%, rgba(40,56,110,.32), transparent 70%),
+      radial-gradient(90% 45% at 50% 100%, rgba(40,90,50,.16), transparent 75%),
+      #020408;
+    -webkit-touch-callout: none;
+  }
+  .grain {
+    position: fixed; inset: -50%; pointer-events: none; z-index: 5; opacity: .07; mix-blend-mode: screen;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .55 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+    animation: grain 1.2s steps(6) infinite;
+  }
+  @keyframes grain {
+    0% { transform: translate(0,0) } 20% { transform: translate(-3%,2%) } 40% { transform: translate(2%,-3%) }
+    60% { transform: translate(-2%,-1%) } 80% { transform: translate(3%,3%) } 100% { transform: translate(0,0) }
+  }
+  @keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+  #gl { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: pan-y; cursor: grab; }
+  #gl.drag { cursor: grabbing; }
+  #gl.over { cursor: pointer; }
+  header {
+    position: relative; z-index: 2; text-align: center; pointer-events: none;
+    padding: max(clamp(30px, 6vh, 70px), env(safe-area-inset-top)) 20px 0;
+    animation: rise 1.4s cubic-bezier(.2,.7,.2,1) both;
+  }
+  header .hi { margin: 0 auto; max-width: none; font: 500 12px var(--sans); letter-spacing: .32em; text-transform: uppercase; color: var(--muted); }
+  header h1 { margin: 10px 0 8px; font-weight: 400; font-size: clamp(38px, 7vw, 64px); letter-spacing: .01em; }
+  header p { margin: 0 auto; max-width: 30em; font-size: clamp(15px, 2.2vw, 17px); color: var(--muted); line-height: 1.5; }
+  header .count { margin-top: 10px; font: 13px var(--sans); color: var(--gold); opacity: .85; min-height: 1.3em; }
+
+  .dock {
+    position: fixed; left: 0; right: 0; bottom: max(22px, env(safe-area-inset-bottom)); z-index: 4;
+    display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; padding: 0 16px;
+  }
+  .pill {
+    appearance: none; border: 1px solid rgba(242,194,90,.45); color: var(--ink); cursor: pointer;
+    background: rgba(20,16,10,.55); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+    font: 500 14px/1 var(--sans); letter-spacing: .03em; padding: 13px 20px; border-radius: 999px;
+    transition: border-color .2s, background .2s, transform .2s; text-decoration: none; display: inline-flex; align-items: center; gap: 8px;
+  }
+  .pill:hover { border-color: var(--gold); background: rgba(48,36,16,.7); transform: translateY(-1px); }
+  .pill:focus-visible, .ghost:focus-visible, .chip input:focus-visible + span { outline: 2px solid var(--gold); outline-offset: 2px; }
+  .pill.gold { background: linear-gradient(180deg, #f6d27a, #d9a23c); color: #1b1305; border-color: transparent; font-weight: 600; }
+  .pill.gold:hover { background: linear-gradient(180deg, #fadc8e, #e2ad48); }
+  .pill[disabled] { opacity: .5; cursor: default; transform: none; }
+  .ghost { appearance: none; background: none; border: 0; color: var(--muted); font: 500 14px var(--sans); cursor: pointer; padding: 12px 14px; border-radius: 999px; }
+  .ghost:hover { color: var(--ink); }
+  .spark { color: var(--gold); }
+  .pill.gold .spark { color: inherit; }
+
+  .toast {
+    position: fixed; left: 50%; top: 14px; transform: translate(-50%, -8px); z-index: 8; pointer-events: none;
+    padding: 10px 16px; border-radius: 999px; background: var(--glass); border: 1px solid var(--line);
+    -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+    font: 13.5px var(--sans); color: var(--ink); opacity: 0; transition: opacity .35s, transform .35s; max-width: calc(100% - 40px); text-align: center;
+  }
+  .toast.on { opacity: 1; transform: translate(-50%, 0); }
+  .banner {
+    position: fixed; left: 50%; bottom: calc(max(22px, env(safe-area-inset-bottom)) + 58px); transform: translateX(-50%); z-index: 4;
+    width: max-content; max-width: calc(100% - 32px); box-sizing: border-box; text-align: center;
+    padding: 8px 14px; border-radius: 12px; background: rgba(18,16,14,.55); border: 1px dashed rgba(242,194,90,.35);
+    font: 12.5px/1.4 var(--sans); color: var(--muted);
+  }
+
+  /* the little card that shows who left a flower */
+  .tag {
+    position: fixed; left: 0; top: 0; z-index: 6; pointer-events: none; opacity: 0; transition: opacity .2s;
+    transform: translate(-50%, calc(-100% - 14px)); min-width: 150px; max-width: 240px; box-sizing: border-box;
+    padding: 11px 14px 12px; border-radius: 14px; background: rgba(13,11,9,.86); border: 1px solid var(--line);
+    -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); box-shadow: 0 12px 34px rgba(0,0,0,.5);
+  }
+  .tag.on { opacity: 1; }
+  .tag.pinned { pointer-events: auto; }
+  .tag .k { font: 600 11px var(--sans); letter-spacing: .16em; text-transform: uppercase; color: var(--gold); }
+  .tag .k em { font-style: normal; font-weight: 400; letter-spacing: .04em; text-transform: none; color: var(--muted); }
+  .tag .l { margin: 6px 0 6px; font-size: 16px; font-style: italic; line-height: 1.35; }
+  .tag .w { font: 12px var(--sans); color: var(--muted); }
+  .tag .w b { color: var(--ink); font-weight: 600; }
+  .tag .rm { margin-top: 8px; appearance: none; border: 1px solid rgba(255,120,100,.5); background: none; color: #ffb4a6; font: 12px var(--sans); padding: 6px 10px; border-radius: 999px; cursor: pointer; }
+
+  dialog {
+    width: min(560px, calc(100% - 28px)); box-sizing: border-box; padding: 0; border-radius: 22px;
+    background: #0d0b09; color: var(--ink); border: 1px solid var(--line);
+    box-shadow: 0 30px 80px rgba(0,0,0,.6), 0 0 0 1px rgba(242,194,90,.08);
+  }
+  dialog::backdrop { background: rgba(0,0,0,.55); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
+  dialog form { padding: 26px 24px 20px; max-height: calc(100vh - 40px); max-height: calc(100svh - 40px); overflow-y: auto; box-sizing: border-box; }
+  dialog h2 { margin: 0; font-weight: 400; font-size: 30px; }
+  dialog .sub { margin: 6px 0 20px; font-family: var(--sans); font-size: 14px; color: var(--muted); line-height: 1.45; }
+  fieldset { border: 0; margin: 0 0 18px; padding: 0; }
+  legend, .field > span { font-family: var(--sans); font-size: 11.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin-bottom: 10px; padding: 0; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chips legend { width: 100%; }
+  .chip { position: relative; }
+  .chip input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+  .chip span {
+    display: inline-flex; align-items: center; gap: 7px; padding: 8px 12px; border-radius: 14px; cursor: pointer;
+    border: 1px solid var(--line); background: rgba(255,255,255,.02); font: 500 13.5px var(--sans); transition: all .18s;
+  }
+  .chip span i { width: 10px; height: 10px; border-radius: 50%; flex: none; box-shadow: 0 0 8px currentColor; }
+  .chip input:checked + span { border-color: var(--gold); background: rgba(242,194,90,.12); }
+  .field { display: block; margin-bottom: 14px; }
+  .field > span { display: block; margin-bottom: 7px; }
+  .field input, .field select {
+    width: 100%; box-sizing: border-box; padding: 11px 13px; border-radius: 12px; border: 1px solid var(--line);
+    background: rgba(255,255,255,.03); color: var(--ink); font: 16px var(--serif);
+  }
+  .field select option { background: #0d0b09; }
+  .field input:focus, .field select:focus { outline: none; border-color: rgba(242,194,90,.7); }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 480px) { .two { grid-template-columns: 1fr; gap: 0; } }
+  .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+  .err { min-height: 18px; margin: -4px 0 10px; font: 13px var(--sans); color: #ff9a8a; }
+  .note { margin: 0 0 14px; font: 12.5px/1.45 var(--sans); color: var(--muted); }
+  .actions { display: flex; justify-content: flex-end; gap: 8px; align-items: center; }
+
+  .sig {
+    position: fixed; left: 14px; bottom: max(10px, env(safe-area-inset-bottom)); z-index: 6;
+    font: 15px var(--sans); color: var(--gold); opacity: .22; text-decoration: none; transition: opacity .3s;
+  }
+  .sig:hover, .sig:focus-visible { opacity: .9; }
+  .hint { position: fixed; right: 16px; bottom: max(14px, env(safe-area-inset-bottom)); z-index: 3; font: 12px var(--sans); color: var(--muted); opacity: .55; pointer-events: none; }
+  @media (max-width: 640px) { .hint { display: none; } .sig { display: none; } }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  @media (prefers-reduced-motion: reduce) { .grain { animation: none; } header { animation: none; } }
+</style>
+</head>
+<body>
+<div class="grain" aria-hidden="true"></div>
+<canvas id="gl" aria-label="A meadow of flowers made of points of light, each planted by a visitor"></canvas>
+<header>
+  <p class="hi">Leave your trace</p>
+  <h1>The garden</h1>
+  <p>Every flower here was planted by someone who stopped by. Hover or tap one to see who left it.</p>
+  <div class="count" id="count" aria-live="polite"></div>
+</header>
+
+<div class="tag" id="tag" role="status" aria-live="polite"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="banner" id="banner" hidden></div>
+<div class="hint" id="hint" hidden>Drag to walk along the garden</div>
+
+<div class="dock">
+  <button class="pill gold" id="plantBtn" type="button"><span class="spark">✿</span> Plant a flower</button>
+  <button class="pill" id="mineBtn" type="button" hidden>Find my flower</button>
+  <a class="pill" href="./">← Back to the bouquet</a>
+</div>
+
+<dialog id="dlg" aria-labelledby="dlgTitle">
+  <form method="dialog" id="plantForm" novalidate>
+    <h2 id="dlgTitle">Plant a flower</h2>
+    <p class="sub">Pick a flower and a line to leave with it. It will grow in the garden for everyone who visits.</p>
+    <fieldset class="chips" id="kinds"><legend>Flower</legend></fieldset>
+    <fieldset class="chips" id="shades"><legend>Colour</legend></fieldset>
+    <div class="two">
+      <label class="field"><span>Your first name (optional)</span><input name="n" id="fName" maxlength="20" autocomplete="given-name" placeholder="Leave blank to stay anonymous"></label>
+      <label class="field"><span>A line to leave</span><select name="l" id="fLine"></select></label>
+    </div>
+    <label class="hp" aria-hidden="true">Website <input name="website" tabindex="-1" autocomplete="off"></label>
+    <p class="note">Only your first name (if you give one), the flower and the line are kept. No email, no location.</p>
+    <p class="err" id="err" role="alert"></p>
+    <div class="actions">
+      <button class="ghost" type="button" id="cancel">Cancel</button>
+      <button class="pill gold" type="submit" id="go"><span class="spark">✿</span> Plant it</button>
+    </div>
+  </form>
+</dialog>
+
+<a class="sig" href="./" title="made by rush">﹏𓊝﹏</a>
+<script>
+/* Bouquet for good luck, success and prosperity.
+   Every flower is thousands of points plus thin lines, drawn with plain WebGL. */
+const TAU = Math.PI * 2;
+const cv = document.getElementById('gl');
+const QP = new URLSearchParams(location.search);
+// lighter version for older devices: fewer points, no antialiasing, lower resolution
+let LITE = QP.has('lite') ? QP.get('lite') !== '0'
+  : !!((navigator.deviceMemory && navigator.deviceMemory <= 2) || (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 2) || (navigator.connection && navigator.connection.saveData));
+if (LITE) document.body.classList.add('lite');
+const gl = cv.getContext('webgl', { antialias: !LITE, alpha: true, premultipliedAlpha: true });
+/* ﹏𓊝﹏ */
+
+let _s = 20261212;
+function rand() { _s = (_s * 1664525 + 1013904223) >>> 0; return _s / 4294967296; }
+const rnd = (a, b) => a + rand() * (b - a);
+const clamp = (x, a = 0, b = 1) => x < a ? a : x > b ? b : x;
+const smooth = (a, b, x) => { x = clamp((x - a) / (b - a)); return x * x * (3 - 2 * x); };
+const mix3 = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+const norm = v => { const l = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0] / l, v[1] / l, v[2] / l]; };
+const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+const add = (a, b, k = 1) => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k];
+const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+const scale = (a, k) => [a[0] * k, a[1] * k, a[2] * k];
+const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+const bez = (a, c, b, t) => { const m = 1 - t; return [0, 1, 2].map(q => m * m * a[q] + 2 * m * t * c[q] + t * t * b[q]); };
+const bezT = (a, c, b, t) => norm([0, 1, 2].map(q => 2 * (1 - t) * (c[q] - a[q]) + 2 * t * (b[q] - c[q])));
+const LIGHT = norm([-0.35, 0.55, 0.78]);
+const HALF = norm([LIGHT[0], LIGHT[1], LIGHT[2] + 1]);
+const Z3 = [0, 0, 0];
+
+// every point carries the id of the flower it belongs to (0 = stems, leaves, threads)
+const PTS = [], HAIR = [], CONN = [], surfSamples = [];
+let CUR = 0;
+function put(arr, p, c, v, seed, flag) { arr.push(p[0], p[1], p[2], c[0], c[1], c[2], v[0], v[1], v[2], seed, flag, CUR); }
+function hair(W, V, c0, c1) { const s = rand(); put(HAIR, W, c0, V, s, 0); put(HAIR, W, c1, V, s, 1); }
+function frame(center, axis) {
+  const Z = norm(axis);
+  let X = cross([0, 1, 0], Z); if (Math.hypot(...X) < 1e-3) X = [1, 0, 0]; X = norm(X);
+  const Y = cross(Z, X);
+  return {
+    pt: p => [center[0] + X[0] * p[0] + Y[0] * p[1] + Z[0] * p[2], center[1] + X[1] * p[0] + Y[1] * p[1] + Z[1] * p[2], center[2] + X[2] * p[0] + Y[2] * p[1] + Z[2] * p[2]],
+    dir: p => [X[0] * p[0] + Y[0] * p[1] + Z[0] * p[2], X[1] * p[0] + Y[1] * p[1] + Z[1] * p[2], X[2] * p[0] + Y[2] * p[1] + Z[2] * p[2]],
+  };
+}
+const ID = { pt: p => p, dir: p => p };
+
+function shade(c, n, gloss = 0) {
+  const d = Math.abs(dot(n, LIGHT));
+  let s = (0.42 + 0.75 * d) * (0.86 + 0.28 * rand());
+  if (gloss) s += gloss * Math.pow(Math.abs(dot(n, HALF)), 18);
+  if (rand() < 0.04) s *= 1.45;                       // sparkle grains
+  return [Math.min(1, c[0] * s), Math.min(1, c[1] * s), Math.min(1, c[2] * s)];
+}
+
+// samples a parametric surface pos(u,v), u in [0,1], v in [-1,1]
+function addSurf(fr, pos, N, uExp, colFn, every = 14) {
+  const e = 0.004;
+  for (let i = 0; i < N; i++) {
+    const u = Math.pow(rand(), uExp), v = rnd(-1, 1);
+    const P = pos(u, v), Pu = pos(u > 0.99 ? u - e : u + e, v), Pv = pos(u, v > 0.99 ? v - e : v + e);
+    const n = norm(cross(sub(Pu, P), sub(Pv, P)));
+    const W = fr.pt(P);
+    put(PTS, W, shade(colFn(u, v), fr.dir(n)), Z3, rand(), 0);
+    if (i % every === 0) surfSamples.push(W);
+  }
+}
+
+/* A petal leaves the flower's axis at azimuth az. Its midline starts at angle `tilt`
+   above the flower's base plane and bends by `curl` along its length. */
+const P = o => Object.assign({ r0: 0, z0: 0, curl: 0, cup: 0.3, ruf: 0, rf: 8, ph: 0, bend: 0, we: 0.7, wp: 0.7, W: 0.3, tilt: 0 }, o);
+function arcPetal(fr, o, N, colFn, fuzz = 0, fuzzCol = [1, 0.95, 0.92]) {
+  const ca = Math.cos(o.az), sa = Math.sin(o.az), p0 = o.tilt;
+  const arc = u => {
+    const p1 = p0 + o.curl * u;
+    if (Math.abs(o.curl) < 1e-4) return [o.r0 + u * o.L * Math.cos(p0), o.z0 + u * o.L * Math.sin(p0), p0];
+    return [o.r0 + o.L * (Math.sin(p1) - Math.sin(p0)) / o.curl, o.z0 - o.L * (Math.cos(p1) - Math.cos(p0)) / o.curl, p1];
+  };
+  const wid = u => o.W * o.L * Math.pow(Math.sin(Math.PI * Math.pow(clamp(u), o.we)), o.wp);
+  const pos = (u, v) => {
+    const A = arc(clamp(u)), w = wid(u);
+    const ru = o.ruf * Math.sin(v * o.rf * 0.5 + u * o.rf + o.ph) * smooth(0.3, 1, u) * (0.35 + 0.65 * v * v);
+    const off = w * (o.cup * v * v + ru);
+    const a = v * w + o.bend * u * u * o.L;
+    const R = A[0] - Math.sin(A[2]) * off, Z = A[1] + Math.cos(A[2]) * off;
+    return [ca * R - sa * a, sa * R + ca * a, Z];
+  };
+  addSurf(fr, pos, N, o.ue || 0.9, colFn);
+  for (let i = 0; i < fuzz; i++) {
+    const u = 0.15 + 0.85 * rand(), v = rand() < 0.5 ? -1 : 1, Pp = pos(u, v);
+    const d = norm([rnd(-1, 1), rnd(-1, 1), rnd(-0.2, 1)]);
+    hair(fr.pt(Pp), scale(fr.dir(d), o.L * rnd(0.03, 0.07)), fuzzCol, [1, 1, 1]);
+  }
+  return pos;
+}
+
+/* ---------- Peony: wealth, honour, good fortune ---------- */
+const PEONY_RINGS = [ // n, L, W, tilt, curl, cup, ruffle, points
+  [6, 1.00, 0.62, 0.08, 0.60, 0.55, 0.10, 1900],
+  [8, 0.88, 0.58, 0.42, 0.70, 0.65, 0.14, 1600],
+  [10, 0.72, 0.55, 0.80, 0.70, 0.75, 0.18, 1250],
+  [12, 0.56, 0.52, 1.10, 0.60, 0.85, 0.24, 900],
+  [12, 0.40, 0.50, 1.35, 0.40, 0.90, 0.30, 600],
+  [9, 0.26, 0.50, 1.52, 0.20, 0.90, 0.34, 380],
+];
+const ROSE_RINGS = [ // n, L, W, tilt, curl, cup, ruffle, points
+  [5, 1.00, 0.58, 0.30, 0.80, 0.40, 0.05, 1500],
+  [5, 0.86, 0.58, 0.75, 0.65, 0.55, 0.05, 1250],
+  [5, 0.72, 0.62, 1.10, 0.45, 0.75, 0.04, 1000],
+  [6, 0.58, 0.66, 1.35, 0.30, 0.95, 0.03, 800],
+  [6, 0.44, 0.72, 1.52, 0.20, 1.10, 0.03, 600],
+  [5, 0.30, 0.80, 1.62, 0.10, 1.20, 0.02, 420],
+];
+const ROSE = {
+  red:     { base: [0.55, 0.02, 0.10], mid: [0.84, 0.06, 0.16], edge: [0.97, 0.30, 0.36], deep: [0.38, 0.00, 0.06] },
+  crimson: { base: [0.48, 0.02, 0.16], mid: [0.74, 0.05, 0.26], edge: [0.92, 0.28, 0.44], deep: [0.30, 0.00, 0.10] },
+};
+const PEONY = {
+  pink:  { base: [0.84, 0.30, 0.50], mid: [0.97, 0.58, 0.72], edge: [1.0, 0.86, 0.91], deep: [0.70, 0.10, 0.34] },
+  coral: { base: [0.90, 0.34, 0.30], mid: [0.99, 0.60, 0.50], edge: [1.0, 0.87, 0.78], deep: [0.78, 0.18, 0.20] },
+};
+function addPeony(cen, axis, R, pal, q = 1, rings = PEONY_RINGS) {
+  const fr = frame(cen, axis), rot = rnd(0, TAU);
+  for (let k = 0; k < 5; k++)                                   // sepals behind
+    arcPetal(fr, P({ az: rot + k * TAU / 5, L: R * 0.4, W: 0.35, r0: R * 0.05, z0: -R * 0.06, tilt: -0.35, curl: -0.3, cup: 0.3, we: 0.6, wp: 0.8 }),
+      260 * q | 0, u => mix3([0.16, 0.32, 0.08], [0.34, 0.52, 0.16], u));
+  rings.forEach(([n, Lr, W, tilt, curl, cup, ruf, pts], ri) => {
+    const depth = ri / (rings.length - 1);
+    const col = (u, v) => {
+      const av = Math.abs(v);
+      let c = mix3(pal.base, pal.mid, smooth(0, 0.45, u));
+      c = mix3(c, pal.edge, Math.min(1, smooth(0.6, 1, u) * 0.7 + smooth(0.75, 1, av) * 0.3));
+      c = mix3(c, pal.deep, depth * 0.4 * (1 - smooth(0.3, 1, u)));
+      const vein = Math.pow(0.5 + 0.5 * Math.cos(v * Math.PI * 7), 8) * smooth(0.1, 0.6, u) * 0.09;
+      return scale(c, 1 - vein);
+    };
+    for (let k = 0; k < n; k++) {
+      arcPetal(fr, P({
+        az: rot + k * TAU / n + ri * 0.41 + rnd(-0.16, 0.16), L: R * Lr * rnd(0.9, 1.08), W: W * rnd(0.9, 1.1),
+        r0: R * (0.02 + 0.04 * (1 - depth)), z0: -R * 0.06 * (1 - depth), tilt: tilt + rnd(-0.08, 0.08), curl, cup,
+        ruf, rf: rnd(9, 15), ph: rnd(0, TAU), bend: rnd(-0.08, 0.08), we: 0.55, wp: 0.5,
+      }), pts * q | 0, col, ri < 3 ? 12 : 4, pal.edge);
+    }
+  });
+  for (let i = 0; i < 450 * q; i++) {                         // golden stamens peeking out
+    const r = R * 0.1 * Math.sqrt(rand()), th = rnd(0, TAU);
+    put(PTS, fr.pt([r * Math.cos(th), r * Math.sin(th), R * rnd(0.05, 0.17)]), mix3([0.95, 0.72, 0.15], [1, 0.9, 0.4], rand()), Z3, rand(), 0);
+  }
+}
+
+/* ---------- Sunflower: positivity, loyalty, good luck ---------- */
+function addSunflower(cen, axis, R) {
+  const fr = frame(cen, axis), GA = Math.PI * (3 - Math.sqrt(5)), rot = rnd(0, TAU), sc = R / 0.21;
+  for (let i = 0; i < 1800 * sc; i++) {                        // back of the head
+    const f = rand(), th = rnd(0, TAU), r = R * Math.sqrt(f);
+    const n = fr.dir(norm([Math.cos(th) * f, Math.sin(th) * f, -1]));
+    put(PTS, fr.pt([r * Math.cos(th), r * Math.sin(th), -R * 0.1 - R * 0.3 * (1 - f)]), shade([0.2, 0.36, 0.1], n), Z3, rand(), 0);
+  }
+  for (let k = 0; k < 16; k++)                                  // green bracts
+    arcPetal(fr, P({ az: rot + k * TAU / 16, L: R * rnd(0.5, 0.65), W: 0.24, r0: R * 0.78, z0: -R * 0.14, tilt: -0.35, curl: 0.3, cup: 0.3, we: 0.45, wp: 1.1 }),
+      220 * sc | 0, u => mix3([0.18, 0.34, 0.08], [0.38, 0.58, 0.18], u));
+  const n = Math.round(R * 100), Lp = R * 1.25;
+  for (let ring = 1; ring >= 0; ring--) {
+    const col = (u, v) => {
+      let c = mix3([0.93, 0.48, 0.04], [1, 0.76, 0.09], smooth(0, 0.35, u));
+      c = mix3(c, [1, 0.86, 0.3], smooth(0.7, 1, u) * 0.6);
+      const rib = Math.exp(-(v * v) / 0.01) * 0.12 + Math.pow(0.5 + 0.5 * Math.cos(v * Math.PI * 4), 8) * 0.08;
+      return scale(c, (1 - rib) * (ring ? 0.82 : 1));
+    };
+    for (let i = 0; i < n; i++) {
+      arcPetal(fr, P({
+        az: rot + i * TAU / n + ring * TAU / (2 * n) + rnd(-0.04, 0.04), L: Lp * rnd(0.88, 1.08), W: 0.16,
+        r0: R * 0.92, z0: ring ? -R * 0.07 : -R * 0.01, tilt: ring ? -0.22 : rnd(-0.05, 0.12), curl: rnd(-0.6, -0.15),
+        cup: 0.35, ruf: 0.08, rf: 5, ph: rnd(0, TAU), bend: rnd(-0.08, 0.08), we: 0.5, wp: 1.0,
+      }), 620 * sc | 0, col, 3, [1, 0.9, 0.5]);
+    }
+  }
+  const N = Math.round(14000 * sc * sc);                        // seed disc on a golden-angle spiral
+  for (let i = 0; i < N; i++) {
+    const f = (i + 0.5) / N, r = R * Math.sqrt(f), th = i * GA;
+    const z = R * 0.16 * (1 - f) - R * 0.05 * f * f + rnd(-1, 1) * R * 0.008;
+    let c;
+    if (f < 0.1) c = mix3([0.42, 0.40, 0.10], [0.30, 0.20, 0.05], f / 0.1);
+    else if (f < 0.72) c = mix3([0.22, 0.11, 0.035], [0.32, 0.16, 0.045], rand());
+    else c = mix3([0.30, 0.15, 0.04], [0.88, 0.52, 0.08], smooth(0.72, 0.95, f));
+    if (rand() < 0.06) c = mix3(c, [0.95, 0.75, 0.25], 0.55);  // pollen
+    const p = fr.pt([r * Math.cos(th), r * Math.sin(th), z]);
+    put(PTS, p, shade(c, fr.dir(norm([Math.cos(th) * 0.35 * f, Math.sin(th) * 0.35 * f, 1]))), Z3, rand(), 0);
+    if (i % 14 === 0) surfSamples.push(p);
+  }
+}
+
+/* ---------- Marigold: auspicious beginnings ---------- */
+const MARI = {
+  orange: { base: [0.90, 0.32, 0.02], mid: [1, 0.52, 0.04], edge: [1, 0.70, 0.16] },
+  gold:   { base: [0.95, 0.55, 0.03], mid: [1, 0.74, 0.06], edge: [1, 0.88, 0.30] },
+};
+function addMarigold(cen, axis, R, pal) {
+  const fr = frame(cen, axis), rot = rnd(0, TAU);
+  for (let k = 0; k < 6; k++)
+    arcPetal(fr, P({ az: rot + k * TAU / 6, L: R * 0.45, W: 0.3, r0: R * 0.05, z0: -R * 0.1, tilt: -0.5, curl: 0, cup: 0.4, we: 0.5, wp: 1 }),
+      80, u => mix3([0.15, 0.3, 0.08], [0.3, 0.48, 0.14], u));
+  const rings = [[16, 1.0, 0.0, 0.4, 240], [18, 0.85, 0.45, 0.45, 200], [18, 0.7, 0.85, 0.4, 170], [16, 0.52, 1.15, 0.3, 140], [12, 0.34, 1.4, 0.2, 110]];
+  rings.forEach(([n, Lr, tilt, curl, pts], ri) => {
+    const dk = 1 - ri * 0.06;
+    const col = (u, v) => {
+      let c = mix3(pal.base, pal.mid, smooth(0, 0.5, u));
+      c = mix3(c, pal.edge, smooth(0.65, 1, u) * 0.7);
+      return scale(c, dk);
+    };
+    for (let k = 0; k < n; k++)
+      arcPetal(fr, P({
+        az: rot + k * TAU / n + ri * 0.31 + rnd(-0.1, 0.1), L: R * Lr * rnd(0.85, 1.1), W: 0.42, r0: R * 0.05,
+        tilt: tilt + rnd(-0.1, 0.1), curl, cup: 0.4, ruf: 0.45, rf: rnd(14, 22), ph: rnd(0, TAU), we: 0.6, wp: 0.45,
+      }), pts, col, 2, pal.edge);
+  });
+}
+
+/* ---------- Orchid: luxury, refinement, abundance ---------- */
+const OR = { white: [0.98, 0.9, 0.96], body: [0.78, 0.22, 0.62], deep: [0.48, 0.04, 0.36], edge: [0.93, 0.62, 0.87] };
+function orchCol(u, v) {
+  const av = Math.abs(v);
+  let c = mix3(OR.white, OR.body, smooth(0.0, 0.35, u));
+  c = mix3(c, OR.edge, smooth(0.7, 1, av) * 0.5);
+  const vein = Math.pow(0.5 + 0.5 * Math.cos(v * Math.PI * 5), 6) * smooth(0.05, 0.5, u) * (1 - smooth(0.8, 1, u));
+  return mix3(c, OR.deep, vein * 0.45);
+}
+function addOrchid(cen, axis, S) {
+  const fr = frame(cen, axis), roll = rnd(-0.12, 0.12), d2r = Math.PI / 180;
+  const part = (az, L, W, pts, col, o = {}) => arcPetal(fr, P(Object.assign({
+    az: az * d2r + roll, L, W, r0: S * 0.03, tilt: 0.12, curl: -0.35, cup: 0.18, ruf: 0.03, rf: 6, ph: rnd(0, TAU), we: 0.75, wp: 0.6,
+  }, o)), pts, col, 4, OR.edge);
+  part(90, S * 0.5, 0.2, 1300, orchCol);                          // dorsal sepal
+  part(215, S * 0.48, 0.2, 1200, orchCol);                        // lateral sepals
+  part(325, S * 0.48, 0.2, 1200, orchCol);
+  part(14, S * 0.5, 0.55, 2000, orchCol, { we: 0.85, wp: 0.45 }); // broad petals
+  part(166, S * 0.5, 0.55, 2000, orchCol, { we: 0.85, wp: 0.45 });
+  const lipCol = (u, v) => {
+    let c = mix3([1, 0.78, 0.2], [0.62, 0.04, 0.32], smooth(0.12, 0.4, u));
+    if (u < 0.35 && Math.abs(Math.sin(u * 60 + v * 9)) > 0.93) c = mix3(c, [0.75, 0.1, 0.1], 0.7);
+    return c;
+  };
+  part(270, S * 0.3, 0.33, 1000, lipCol, { tilt: 0.55, curl: -0.6, cup: 0.9 });     // lip
+  part(240, S * 0.2, 0.4, 450, lipCol, { tilt: 0.9, curl: 0.5, cup: 0.5 });         // lip side lobes
+  part(300, S * 0.2, 0.4, 450, lipCol, { tilt: 0.9, curl: 0.5, cup: 0.5 });
+  for (let i = 0; i < 320; i++) {                               // column
+    const p = [rnd(-1, 1) * S * 0.03, rnd(-1, 1) * S * 0.05 - S * 0.02, S * (0.04 + 0.05 * rand())];
+    put(PTS, fr.pt(p), mix3([0.98, 0.95, 0.9], [1, 0.85, 0.4], p[1] < -S * 0.05 ? 0.8 : 0.1), Z3, rand(), 0);
+  }
+  const lipTip = fr.pt([Math.cos(270 * d2r + roll) * S * 0.28, Math.sin(270 * d2r + roll) * S * 0.28, S * 0.1]);
+  for (const sg of [-1, 1]) hair(lipTip, fr.dir([sg * S * 0.08, -S * 0.07, S * 0.03]), [0.9, 0.7, 0.3], [1, 0.9, 0.6]);
+}
+function addOrchidBud(cen, r) {
+  for (let i = 0; i < 600; i++) {
+    const th = rnd(0, TAU), ph = Math.acos(rnd(-1, 1));
+    const n = [Math.sin(ph) * Math.cos(th), Math.cos(ph), Math.sin(ph) * Math.sin(th)];
+    const p = [cen[0] + n[0] * r, cen[1] + n[1] * r * 1.25, cen[2] + n[2] * r];
+    put(PTS, p, shade(mix3([0.45, 0.55, 0.25], [0.8, 0.4, 0.66], smooth(-0.6, 0.4, -n[1])), n), Z3, rand(), 0);
+  }
+}
+
+/* ---------- Gladiolus: strength, integrity, victory ---------- */
+const GLAD = {
+  orange: { throat: [1, 0.86, 0.38], body: [0.98, 0.46, 0.14], edge: [1, 0.66, 0.38], blotch: [0.82, 0.12, 0.08] },
+  red:    { throat: [1, 0.82, 0.55], body: [0.86, 0.08, 0.16], edge: [0.98, 0.36, 0.36], blotch: [0.98, 0.9, 0.6] },
+};
+function addGladFloret(cen, axis, L, pal) {
+  const fr = frame(cen, axis), rot = rnd(0, TAU);
+  for (let k = 0; k < 6; k++) {
+    const inner = k % 2, blotch = k === 3;
+    const col = (u, v) => {
+      let c = mix3(pal.throat, pal.body, smooth(0.08, 0.4, u));
+      c = mix3(c, pal.edge, smooth(0.75, 1, Math.abs(v)) * 0.45 * smooth(0.3, 1, u));
+      if (blotch) c = mix3(c, pal.blotch, Math.exp(-((u - 0.38) ** 2) / 0.01 - v * v / 0.12) * 0.8);
+      return mix3(c, pal.blotch, (1 - smooth(0.1, 0.35, u)) * Math.pow(0.5 + 0.5 * Math.cos(v * Math.PI * 5), 10) * 0.6);
+    };
+    arcPetal(fr, P({
+      az: rot + k * TAU / 6 + rnd(-0.08, 0.08), L: L * (inner ? 1 : 0.92) * rnd(0.92, 1.05), W: inner ? 0.36 : 0.3,
+      r0: L * 0.06, tilt: 1.15, curl: rnd(-1.2, -0.8), cup: 0.3, ruf: 0.35, rf: rnd(12, 18), ph: rnd(0, TAU), bend: rnd(-0.1, 0.1),
+    }), 640, col, 4, pal.edge);
+  }
+  for (let j = 0; j < 3; j++) {                                // stamens
+    const d = fr.dir([rnd(-0.15, 0.15), rnd(-0.3, -0.1), 1]);
+    hair(fr.pt([0, 0, L * 0.1]), scale(d, L * 0.55), [0.95, 0.9, 0.8], [0.55, 0.3, 0.6]);
+  }
+}
+function addGladBud(cen, axis, L, pal) {
+  const fr = frame(cen, axis);
+  for (let i = 0; i < 450; i++) {
+    const s = rand(), th = rnd(0, TAU), rad = L * 0.16 * Math.pow(Math.sin(Math.PI * Math.pow(s, 0.6)), 0.9);
+    const c = mix3([0.35, 0.55, 0.2], pal.body, smooth(0.45, 0.95, s) * 0.8);
+    const p = fr.pt([rad * Math.cos(th), rad * Math.sin(th), s * L]);
+    put(PTS, p, shade(c, fr.dir(norm([Math.cos(th), Math.sin(th), 0.3]))), Z3, rand(), 0);
+    if (i % 14 === 0) surfSamples.push(p);
+  }
+}
+function addGladiolus(base, top, pal) {
+  const ctrl = add(scale(add(base, top), 0.5), [rnd(-0.08, 0.08), 0, 0.05]);
+  addStem(base, ctrl, top, 0.02);
+  for (let i = 0; i < 7; i++) {
+    const t = 0.1 + i * 0.1, p = bez(base, ctrl, top, t), tan = bezT(base, ctrl, top, t);
+    const perp = norm(cross(tan, [0, 0, 1])), sg = i % 2 ? 1 : -1;
+    const face = norm(add(add([0, 0, 1], perp, sg * 0.42), tan, 0.3));
+    addGladFloret(add(add(p, perp, sg * 0.045), [0, 0, 1], 0.05), face, 0.27 * (1 - 0.4 * i / 6), pal);
+    hair(p, scale(norm(add(tan, perp, -sg * 0.6)), 0.09), [0.3, 0.5, 0.18], [0.55, 0.7, 0.35]);
+  }
+  for (let j = 0; j < 5; j++) {
+    const t = 0.78 + j * 0.05, p = bez(base, ctrl, top, t), tan = bezT(base, ctrl, top, t);
+    const perp = norm(cross(tan, [0, 0, 1])), sg = j % 2 ? 1 : -1;
+    addGladBud(add(p, perp, sg * 0.02), norm(add(tan, perp, sg * 0.35)), 0.16 * (1 - j * 0.14), pal);
+  }
+}
+
+/* ---------- Bells of Ireland: good luck ---------- */
+function addBell(cen, axis, s) {
+  const fr = frame(cen, axis);
+  for (let i = 0; i < 360; i++) {
+    const u = rand(), th = rnd(0, TAU), lobe = Math.cos(5 * th);
+    const rad = s * (0.12 + 0.55 * Math.pow(u, 0.7)) * (1 + 0.08 * lobe * u);
+    let c = mix3([0.5, 0.75, 0.32], [0.78, 0.95, 0.55], smooth(0.3, 1, u));
+    if (lobe > 0.93) c = mix3(c, [0.92, 1, 0.85], 0.5);
+    const p = fr.pt([rad * Math.cos(th), rad * Math.sin(th), u * s * 0.9]);
+    put(PTS, p, shade(c, fr.dir(norm([Math.cos(th), Math.sin(th), -0.4]))), Z3, rand(), 0);
+    if (i % 20 === 0) surfSamples.push(p);
+  }
+  for (let i = 0; i < 25; i++) put(PTS, fr.pt([rnd(-1, 1) * s * 0.06, rnd(-1, 1) * s * 0.06, s * rnd(0.15, 0.3)]), [1, 0.98, 0.95], Z3, rand(), 0);
+}
+function addBellsSpike(base, top, nodes) {
+  const ctrl = add(scale(add(base, top), 0.5), [rnd(-0.1, 0.1), 0, 0.04]);
+  addStem(base, ctrl, top, 0.016);
+  for (let i = 0; i < nodes; i++) {
+    const t = 0.12 + i * (0.86 / nodes), p = bez(base, ctrl, top, t), tan = bezT(base, ctrl, top, t);
+    const a1 = norm(cross(tan, [0, 0, 1])), a2 = norm(cross(tan, a1)), size = 0.115 * (1 - 0.5 * t);
+    for (let j = 0; j < 3; j++) {
+      const ang = i * 1.1 + j * TAU / 3;
+      const out = norm(add(add(scale(a1, Math.cos(ang)), a2, Math.sin(ang)), tan, 0.55));
+      addBell(add(p, out, 0.012), out, size);
+    }
+  }
+}
+
+/* ---------- Eucalyptus, leaves, stems ---------- */
+function addDisc(c, n, rad, N) {
+  n = norm(n);
+  let e1 = cross(n, [0, 1, 0]); if (Math.hypot(...e1) < 1e-3) e1 = [1, 0, 0]; e1 = norm(e1);
+  const e2 = cross(n, e1), cup = rnd(-0.25, 0.35);
+  for (let i = 0; i < N; i++) {
+    const r = rad * Math.sqrt(rand()), th = rnd(0, TAU), radial = add(scale(e1, Math.cos(th)), e2, Math.sin(th));
+    const p = add(add(c, radial, r), n, cup * r * r / rad);
+    const col = mix3([0.34, 0.5, 0.48], [0.64, 0.75, 0.73], rand() * 0.45 + 0.25 * r / rad);
+    put(PTS, p, shade(col, norm(sub(n, scale(radial, 2 * cup * r / rad)))), Z3, rand(), 0);
+    if (i % 20 === 0) surfSamples.push(p);
+  }
+}
+function addEucalyptus(a, c, b) {
+  addStem(a, c, b, 0.01, [0.42, 0.48, 0.4]);
+  for (let j = 0; j < 7; j++) {
+    const t = 0.12 + j * 0.13, p = bez(a, c, b, t), tan = bezT(a, c, b, t), perp = norm(cross(tan, [0, 0, 1]));
+    for (const sg of [-1, 1]) {
+      const dir = norm(add(add(scale(perp, sg), tan, 0.25), [0, 0, rnd(0, 0.25)])), rad = 0.1 * (1 - 0.4 * t);
+      addDisc(add(p, dir, rad * 1.05), [rnd(-0.35, 0.35), rnd(-0.2, 0.35), 1], rad, 420);
+    }
+  }
+}
+function addBlade(p, d, len, wid, N) {
+  d = norm(d);
+  let sv = cross(d, [0, 0, 1]); if (Math.hypot(...sv) < 1e-3) sv = [1, 0, 0]; sv = norm(sv);
+  const nv = cross(sv, d), droop = rnd(-0.15, 0.25), fold = rnd(0.2, 0.5);
+  const pos = (u, v) => {
+    const w = wid * Math.pow(Math.sin(Math.PI * Math.pow(clamp(u), 0.62)), 0.85);
+    const o = fold * w * v * v - droop * u * u * len * 0.4;
+    return [0, 1, 2].map(q => p[q] + d[q] * u * len + sv[q] * v * w + nv[q] * o);
+  };
+  addSurf(ID, pos, N, 0.9, (u, v) => {
+    let c = mix3([0.07, 0.24, 0.09], [0.26, 0.5, 0.2], 0.2 + 0.5 * rand() * smooth(0, 1, u));
+    if (Math.abs(v) < 0.07) c = mix3(c, [0.55, 0.7, 0.35], 0.6);
+    return c;
+  });
+}
+function addStem(a, c, b, rad, col = [0.22, 0.4, 0.13]) {
+  const N = Math.round((dist(a, c) + dist(c, b)) * 1500 * Math.sqrt(rad / 0.02));
+  for (let i = 0; i < N; i++) {
+    const t = rand(), p = bez(a, c, b, t), tn = bezT(a, c, b, t);
+    const rv = norm(cross(tn, [rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)]));
+    const q = add(p, rv, rad);
+    put(PTS, q, shade(col, rv), Z3, rand(), 0);
+    if (i % 40 === 0) surfSamples.push(q);
+  }
+}
+
+/* ---------- Gold ribbon ---------- */
+function addRibbon(T) {
+  const gold = [0.96, 0.75, 0.30], dark = [0.70, 0.46, 0.14];
+  const g = (n) => shade(mix3(dark, gold, 0.45 + 0.55 * rand()), n, 0.9);
+  for (let i = 0; i < 1800; i++) {                              // band around the stems
+    const th = rnd(0, TAU), n = [Math.cos(th), 0, Math.sin(th)];
+    put(PTS, [T[0] + 0.08 * n[0], T[1] + rnd(-0.05, 0.05), T[2] + 0.07 * n[2]], g(n), Z3, rand(), 0);
+  }
+  const K = [T[0], T[1], T[2] + 0.085];
+  for (const side of [-1, 1]) {                                 // bow loops
+    for (let i = 0; i < 2400; i++) {
+      const th = rand() * TAU, v = rnd(-1, 1);
+      const cx = side * 0.12 * (1 - Math.cos(th)), cy = 0.08 * Math.sin(th) + 0.03 * (1 - Math.cos(th));
+      const t = norm([side * 0.12 * Math.sin(th), 0.08 * Math.cos(th) + 0.03 * Math.sin(th), 0.015 * Math.sin(th)]);
+      const w = norm(add([0, 0, 0.75], [-t[1], t[0], 0], 0.65));
+      const p = add([K[0] + cx, K[1] + cy, K[2] + 0.015 * (1 - Math.cos(th))], w, v * 0.032);
+      put(PTS, p, g(norm(cross(t, w))), Z3, rand(), 0);
+    }
+    const d = norm([side * 0.42, -1, 0.18]), w0 = norm(cross(d, [0, 0, 1]));
+    for (let i = 0; i < 1500; i++) {                            // tails with a slanted cut
+      const s = rand(), v = rnd(-1, 1);
+      if (s > 1 - 0.09 * (0.5 + 0.5 * v * side)) continue;
+      const tw = 0.7 * Math.sin(s * 3.2 + side), w = add(scale(w0, Math.cos(tw)), cross(d, w0), Math.sin(tw));
+      const p = add(add(add(K, d, s * 0.36), w, v * 0.03), [side * 0.02 * Math.sin(s * 5), 0, 0]);
+      put(PTS, p, g(norm(cross(d, w))), Z3, rand(), 0);
+    }
+  }
+  for (let i = 0; i < 600; i++) {                               // knot
+    const th = rnd(0, TAU), ph = Math.acos(rnd(-1, 1));
+    const n = [Math.sin(ph) * Math.cos(th), Math.cos(ph), Math.sin(ph) * Math.sin(th)];
+    put(PTS, [K[0] + n[0] * 0.04, K[1] + n[1] * 0.035, K[2] + n[2] * 0.03], g(n), Z3, rand(), 0);
+  }
+}
+
+
+/* ---------- More flowers ---------- */
+
+/* Tulip: joy and cheerful thoughts. Six cupped petals curving inward. */
+const TULIP = {
+  red:    { base: [0.50, 0.05, 0.05], mid: [0.86, 0.10, 0.12], edge: [0.98, 0.34, 0.30] },
+  yellow: { base: [0.80, 0.55, 0.05], mid: [1.00, 0.82, 0.14], edge: [1.00, 0.93, 0.48] },
+  pink:   { base: [0.78, 0.28, 0.44], mid: [0.98, 0.56, 0.70], edge: [1.00, 0.84, 0.90] },
+  purple: { base: [0.30, 0.08, 0.40], mid: [0.54, 0.22, 0.68], edge: [0.76, 0.52, 0.88] },
+};
+function addTulip(cen, axis, R, pal) {
+  const fr = frame(cen, axis), rot = rnd(0, TAU);
+  for (let ring = 0; ring < 2; ring++) for (let k = 0; k < 3; k++) {
+    const col = (u, v) => {
+      let c = mix3(pal.base, pal.mid, smooth(0.02, 0.4, u));
+      c = mix3(c, pal.edge, smooth(0.72, 1, u) * 0.6);
+      if (u < 0.08) c = mix3(c, [0.3, 0.45, 0.15], 0.5);
+      return scale(c, (1 - Math.pow(0.5 + 0.5 * Math.cos(v * Math.PI * 6), 10) * 0.08) * (ring ? 1 : 0.86));
+    };
+    arcPetal(fr, P({
+      az: rot + k * TAU / 3 + ring * TAU / 6 + rnd(-0.06, 0.06), L: R * (ring ? 1 : 0.96) * rnd(0.95, 1.05), W: ring ? 0.5 : 0.46,
+      r0: R * 0.04, z0: -R * 0.05, tilt: 1.22 - ring * 0.08 + rnd(-0.05, 0.05), curl: rnd(0.05, 0.25), cup: ring ? 0.75 : 0.65,
+      ruf: 0.02, rf: 5, ph: rnd(0, TAU), we: 0.62, wp: 0.5,
+    }), 1500, col, 3, pal.edge);
+  }
+}
+
+/* Lavender: calm, devotion and serenity. Thin stems topped with whorls of tiny purple buds. */
+function addLavender(base, top) {
+  const ctrl = add(scale(add(base, top), 0.5), [rnd(-0.06, 0.06), 0, 0.03]);
+  addStem(base, ctrl, top, 0.008, [0.38, 0.48, 0.32]);
+  const n = 16;
+  for (let i = 0; i < n; i++) {
+    const t = 0.55 + 0.45 * i / (n - 1), p = bez(base, ctrl, top, t), tan = bezT(base, ctrl, top, t);
+    const sz = 0.03 * (1 - 0.45 * (t - 0.55) / 0.45), a1 = norm(cross(tan, [0, 0, 1])), a2 = norm(cross(tan, a1));
+    for (let j = 0; j < 6; j++) {
+      const ang = j * TAU / 6 + i * 0.5, out = add(scale(a1, Math.cos(ang)), a2, Math.sin(ang)), c = add(p, out, sz * 0.9);
+      for (let k = 0; k < 36; k++) {
+        const d = norm([rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)]);
+        const q = add(add(c, d, sz * 0.45), tan, rnd(-1, 1) * sz * 0.35);
+        put(PTS, q, shade(mix3([0.44, 0.32, 0.74], [0.68, 0.58, 0.92], rand() * 0.8), d), Z3, rand(), 0);
+      }
+      if (j === 0 && i % 3 === 0) surfSamples.push(c);
+    }
+  }
+}
+
+/* Carnation: gratitude and admiration. A dense ball of frilly, serrated petals on a green tube. */
+const CARN = {
+  pink:  { base: [0.84, 0.34, 0.50], mid: [0.98, 0.60, 0.72], edge: [1.00, 0.85, 0.90] },
+  red:   { base: [0.55, 0.03, 0.10], mid: [0.85, 0.08, 0.16], edge: [0.98, 0.36, 0.40] },
+  white: { base: [0.86, 0.84, 0.76], mid: [0.98, 0.96, 0.93], edge: [1.00, 1.00, 1.00] },
+  coral: { base: [0.90, 0.36, 0.28], mid: [1.00, 0.56, 0.46], edge: [1.00, 0.80, 0.72] },
+};
+function addCarnation(cen, axis, R, pal) {
+  const fr = frame(cen, axis), rot = rnd(0, TAU);
+  for (let i = 0; i < 900; i++) {                                // calyx tube
+    const s = rand(), th = rnd(0, TAU), rad = R * 0.22 * (0.65 + 0.35 * s);
+    put(PTS, fr.pt([rad * Math.cos(th), rad * Math.sin(th), -R * 0.6 * (1 - s) - R * 0.04]), shade(mix3([0.25, 0.42, 0.2], [0.45, 0.62, 0.36], s), fr.dir([Math.cos(th), Math.sin(th), 0])), Z3, rand(), 0);
+  }
+  const rings = [[14, 1.0, 0.2, 0.55, 240], [16, 0.85, 0.6, 0.5, 210], [16, 0.7, 0.95, 0.4, 180], [14, 0.52, 1.2, 0.3, 150], [10, 0.36, 1.42, 0.2, 110]];
+  rings.forEach(([n, Lr, tilt, curl, pts], ri) => {
+    const col = (u, v) => {
+      let c = mix3(pal.base, pal.mid, smooth(0, 0.55, u));
+      c = mix3(c, pal.edge, smooth(0.7, 1, u) * 0.75);
+      return scale(c, 1 - ri * 0.05);
+    };
+    for (let k = 0; k < n; k++)
+      arcPetal(fr, P({
+        az: rot + k * TAU / n + ri * 0.37 + rnd(-0.1, 0.1), L: R * Lr * rnd(0.85, 1.1), W: 0.5, r0: R * 0.04,
+        tilt: tilt + rnd(-0.1, 0.1), curl, cup: 0.35, ruf: 0.75, rf: rnd(26, 36), ph: rnd(0, TAU), we: 0.55, wp: 0.4,
+      }), pts, col, 2, pal.edge);
+  });
+}
+
+/* Lily: purity, renewal and abundance. Six recurved, spotted petals and long stamens,
+   in the crimson-and-pink colours of the first lily this site grew from. */
+function addLily(cen, axis, R) {
+  const fr = frame(cen, axis), rot = rnd(0, TAU);
+  const C = { crimson: [0.82, 0.07, 0.27], pink: [0.95, 0.33, 0.52], pale: [1.0, 0.86, 0.91], deep: [0.46, 0.01, 0.14], nectar: [0.9, 0.82, 0.22] };
+  for (let k = 0; k < 6; k++) {
+    const inner = k % 2, spots = [];
+    for (let i = 0; i < 26; i++) spots.push([0.08 + 0.55 * Math.pow(rand(), 1.2), rnd(-0.75, 0.75), rnd(0.02, 0.05)]);
+    const col = (u, v) => {
+      const av = Math.abs(v);
+      let c = mix3(C.crimson, C.pink, smooth(0.3, 0.85, av));
+      if (av < 0.12 && u > 0.25) c = mix3(c, C.deep, 0.35 * (1 - av / 0.12));
+      c = mix3(c, C.pale, Math.max(smooth(0.8, 1, av), smooth(0.86, 1, u) * 0.6));
+      c = mix3(c, C.nectar, (1 - smooth(0.12, 0.45, u)) * (1 - smooth(0.08, 0.4, av)));
+      for (const s of spots) { const du = u - s[0], dv = (v - s[1]) * 0.35; if (du * du + dv * dv < s[2] * s[2]) return mix3(c, C.deep, 0.85); }
+      return c;
+    };
+    arcPetal(fr, P({
+      az: rot + k * TAU / 6 + rnd(-0.08, 0.08), L: R * (inner ? 1 : 0.95) * rnd(0.95, 1.05), W: inner ? 0.24 : 0.19, r0: R * 0.03,
+      tilt: rnd(0.85, 1.0), curl: rnd(-1.6, -1.2), cup: 0.4, ruf: inner ? 0.18 : 0.08, rf: rnd(16, 24), ph: rnd(0, TAU),
+      bend: rnd(-0.1, 0.1), we: 0.75, wp: 0.7,
+    }), 1700, col, 8, C.pale);
+  }
+  for (let j = 0; j < 7; j++) {                                  // six stamens and a pistil
+    const pist = j === 6, a = rot + j * TAU / 6 + rnd(-0.2, 0.2), len = R * (pist ? 0.78 : rnd(0.55, 0.68)), spread = pist ? 0.12 : rnd(0.28, 0.42);
+    const tip = [Math.cos(a) * spread * len, Math.sin(a) * spread * len, len * 0.85];
+    for (let i = 0; i < 160; i++) {
+      const t = rand(), p = [tip[0] * t * t, tip[1] * t * t, tip[2] * t];
+      put(PTS, fr.pt(p), mix3([0.8, 0.86, 0.36], [0.97, 0.8, 0.2], t), Z3, rand(), 0);
+    }
+    for (let i = 0; i < (pist ? 70 : 120); i++) {
+      const d = norm([rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)]);
+      put(PTS, fr.pt(add(tip, d, R * 0.025)), pist ? [0.45, 0.5, 0.22] : mix3([0.55, 0.2, 0.05], [0.9, 0.5, 0.15], rand()), Z3, rand(), 0);
+    }
+  }
+}
+
+/* Lotus: prosperity, purity and blessings. Broad pointed petals, white at the base and pink at the tip,
+   around a golden seed pod. */
+function addLotus(cen, axis, R) {
+  const fr = frame(cen, axis), rot = rnd(0, TAU);
+  const rings = [[8, 1.0, 0.44, 0.3, 0.55, 1300], [8, 0.9, 0.44, 0.75, 0.4, 1200], [6, 0.74, 0.44, 1.1, 0.25, 1000]];
+  rings.forEach(([n, Lr, W, tilt, curl, pts], ri) => {
+    const col = (u, v) => {
+      let c = mix3([0.99, 0.95, 0.9], [0.98, 0.76, 0.85], smooth(0.15, 0.6, u));
+      c = mix3(c, [0.9, 0.34, 0.6], smooth(0.62, 1, u) * 0.85);
+      const vein = Math.pow(0.5 + 0.5 * Math.cos(v * Math.PI * 7), 12) * smooth(0.1, 0.7, u) * 0.1;
+      return scale(c, (1 - vein) * (1 - ri * 0.04));
+    };
+    for (let k = 0; k < n; k++)
+      arcPetal(fr, P({
+        az: rot + k * TAU / n + ri * 0.39 + rnd(-0.06, 0.06), L: R * Lr * rnd(0.94, 1.05), W, r0: R * 0.12,
+        tilt: tilt + rnd(-0.06, 0.06), curl, cup: 0.6, ruf: 0.03, rf: 5, ph: rnd(0, TAU), we: 0.7, wp: 0.9,
+      }), pts, col, 3, [1, 0.9, 0.95]);
+  });
+  for (let i = 0; i < 1100; i++) {                               // seed pod with its little holes
+    const r = R * 0.2 * Math.sqrt(rand()), th = rnd(0, TAU), x = r * Math.cos(th), y = r * Math.sin(th);
+    let c = mix3([0.86, 0.82, 0.3], [0.7, 0.72, 0.22], r / (R * 0.2));
+    for (let h = 0; h < 9; h++) { const ha = h * TAU / 8, hr = h === 8 ? 0 : R * 0.12; if (Math.hypot(x - hr * Math.cos(ha), y - hr * Math.sin(ha)) < R * 0.028) c = [0.35, 0.36, 0.1]; }
+    put(PTS, fr.pt([x, y, R * 0.14]), shade(c, fr.dir([0, 0, 1])), Z3, rand(), 0);
+  }
+  for (let i = 0; i < 36; i++) {                                 // ring of golden stamens
+    const th = rnd(0, TAU), p = fr.pt([R * 0.22 * Math.cos(th), R * 0.22 * Math.sin(th), R * 0.06]);
+    hair(p, scale(fr.dir([Math.cos(th) * 0.6, Math.sin(th) * 0.6, 0.8]), R * 0.16), [1, 0.82, 0.25], [1, 0.95, 0.5]);
+  }
+}
+
+/* Daisy: friendship, innocence and cheer. White rays around a golden dome. */
+function addDaisy(cen, axis, R) {
+  const fr = frame(cen, axis), rot = rnd(0, TAU), n = 21, GA = Math.PI * (3 - Math.sqrt(5));
+  for (let i = 0; i < n; i++)
+    arcPetal(fr, P({
+      az: rot + i * TAU / n + rnd(-0.03, 0.03), L: R * rnd(0.9, 1.05), W: 0.13, r0: R * 0.26, z0: -R * 0.02,
+      tilt: rnd(-0.05, 0.15), curl: rnd(-0.4, 0), cup: 0.3, we: 0.4, wp: 0.6,
+    }), 260, u => mix3([0.9, 0.9, 0.84], [1, 1, 0.98], smooth(0, 0.5, u)), 1);
+  for (let i = 0; i < 900; i++) {
+    const f = (i + 0.5) / 900, r = R * 0.26 * Math.sqrt(f), th = i * GA;
+    const p = fr.pt([r * Math.cos(th), r * Math.sin(th), R * 0.1 * (1 - f)]);
+    put(PTS, p, shade(mix3([0.95, 0.55, 0.05], [1, 0.82, 0.15], f), fr.dir([0, 0, 1])), Z3, rand(), 0);
+    if (i % 30 === 0) surfSamples.push(p);
+  }
+}
+
+/* Baby's breath: everlasting love and purity. Thin branching twigs ending in clouds of tiny white florets. */
+function addBabysBreath(a, c, b) {
+  addStem(a, c, b, 0.006, [0.42, 0.55, 0.36]);
+  for (let j = 0; j < 16; j++) {
+    const p = bez(a, c, b, 0.3 + 0.7 * rand()), tip = add(p, norm([rnd(-1, 1), rnd(-0.2, 1), rnd(-0.3, 0.6)]), rnd(0.08, 0.24));
+    for (let i = 0; i < 60; i++) { const t = rand(); put(PTS, add(scale(p, 1 - t), tip, t), [0.4, 0.55, 0.34], Z3, rand(), 0); }
+    for (let f = 0; f < 7; f++) {
+      const fc = add(tip, [rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)], 0.05);
+      for (let i = 0; i < 24; i++) {
+        const d = norm([rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)]);
+        put(PTS, add(fc, d, 0.012 * Math.sqrt(rand())), shade(mix3([0.97, 0.97, 0.95], [1, 0.9, 0.93], rand() * 0.4), d), Z3, rand(), 0);
+      }
+      surfSamples.push(fc);
+    }
+  }
+}
+
+/* =====================================================================
+   The garden. Visitors plant small flowers that everyone else can see.
+   Each kind of flower is generated once (same generators as the bouquet),
+   then stamped into the meadow as many small, swaying copies.
+   ===================================================================== */
+const $ = id => document.getElementById(id);
+const API = '/api/garden';
+const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// The order of LINES matters: the server stores the index. Only ever add new lines at the end.
+const LINES = [
+  'I was here.', 'Keep blooming.', 'Wishing you luck.', 'Sending love from far away.', 'This made my day.',
+  'Happy birthday!', 'Thank you.', 'Good luck with everything.', 'Stay curious.', 'Hello, stranger.',
+  'May your days be bright.', 'Congratulations!',
+];
+// Kinds and colours. The server keeps the same list (api/garden.js).
+const KINDS = [
+  { k: 'peony', name: 'Peony', mean: 'prosperity', vars: [['Pink', PEONY.pink], ['Coral', PEONY.coral]] },
+  { k: 'rose', name: 'Rose', mean: 'love', vars: [['Red', ROSE.red], ['Crimson', ROSE.crimson]] },
+  { k: 'sunflower', name: 'Sunflower', mean: 'warmth', dot: '#f7c21c' },
+  { k: 'marigold', name: 'Marigold', mean: 'good beginnings', vars: [['Orange', MARI.orange], ['Gold', MARI.gold]] },
+  { k: 'orchid', name: 'Orchid', mean: 'luxury', dot: '#e04aa8' },
+  { k: 'glad', name: 'Gladiolus', mean: 'strength', vars: [['Red', GLAD.red, 'body'], ['Orange', GLAD.orange, 'body']] },
+  { k: 'bells', name: 'Bells of Ireland', mean: 'luck', dot: '#9fd36a' },
+  { k: 'tulip', name: 'Tulip', mean: 'joy', vars: [['Red', TULIP.red], ['Yellow', TULIP.yellow], ['Pink', TULIP.pink], ['Purple', TULIP.purple]] },
+  { k: 'lavender', name: 'Lavender', mean: 'calm', dot: '#9b7be0' },
+  { k: 'carnation', name: 'Carnation', mean: 'gratitude', vars: [['Pink', CARN.pink], ['Red', CARN.red], ['White', CARN.white], ['Coral', CARN.coral]] },
+  { k: 'lily', name: 'Lily', mean: 'renewal', dot: '#e8456a' },
+  { k: 'lotus', name: 'Lotus', mean: 'new starts', dot: '#f3a2c4' },
+  { k: 'daisy', name: 'Daisy', mean: 'cheer', dot: '#fff4d8' },
+  { k: 'breath', name: 'Baby’s breath', mean: 'pure heart', dot: '#ffffff' },
+  { k: 'euc', name: 'Eucalyptus', mean: 'protection', dot: '#8fb7a0' },
+];
+const KIND = Object.fromEntries(KINDS.map(o => [o.k, o]));
+const css = c => `rgb(${c.map(v => Math.round(v * 255)).join(',')})`;
+const dotOf = (o, v) => o.vars ? css(o.vars[v][1][o.vars[v][2] || 'mid']) : o.dot;
+
+// a few example flowers for when the shared garden is not connected
+const DAY = 864e5, NOW = Date.now();
+const EXAMPLES = [
+  ['peony', 0, 'Example', 1], ['sunflower', 0, '', 4], ['tulip', 2, 'Example', 2], ['lavender', 0, '', 8],
+  ['rose', 0, 'Example', 6], ['daisy', 0, '', 9], ['marigold', 1, 'Example', 10], ['lily', 0, '', 0], ['carnation', 2, '', 3],
+].map(([k, c, n, l], i) => ({ id: 'ex' + i, k, c, n, l, t: NOW - (i + 1) * DAY * 1.7, example: true }));
+
+/* ---------- templates: one point cloud per kind and colour ---------- */
+const TPL = {};
+function hashStr(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+function template(k, v) {
+  const key = k + v; if (TPL[key]) return TPL[key];
+  PTS.length = HAIR.length = CONN.length = surfSamples.length = 0; CUR = 0;
+  _s = hashStr(key) || 1;
+  const o = KIND[k], pal = o.vars ? o.vars[v][1] : null;
+  const H = [0, 1.6, 0], ax = [0, 0.55, 1], green = [0.22, 0.4, 0.13];
+  const stem = (top, col = green, r = 0.018) => addStem([0, 0, 0], [rnd(-0.1, 0.1), top[1] * 0.5, 0.03], top, r, col);
+  const leaves = (h = 0.45) => { addBlade([0, h, 0.02], [0.75, 0.62, 0.1], 0.5, 0.09, 420); addBlade([0, h * 0.6, 0.02], [-0.7, 0.7, 0.05], 0.42, 0.08, 360); };
+  switch (k) {
+    case 'peony': stem(H); leaves(); addPeony(H, ax, 0.34, pal, 0.8); break;
+    case 'rose': stem(H); leaves(); addPeony(H, ax, 0.32, pal, 0.8, ROSE_RINGS); break;
+    case 'sunflower': stem(H, [0.25, 0.42, 0.14], 0.024); leaves(0.6); addSunflower(H, ax, 0.29); break;
+    case 'marigold': stem(H); leaves(); addMarigold(H, ax, 0.26, pal); break;
+    case 'orchid': {
+      const a = [0, 0, 0], c = [0.05, 1.5, 0], b = [0.55, 1.62, 0.1];
+      addStem(a, c, b, 0.012, [0.3, 0.38, 0.15]); addBlade([0, 0.1, 0.05], [0.9, 0.35, 0.2], 0.5, 0.12, 420);
+      [0.55, 0.78, 0.97].forEach((t, i) => addOrchid(add(bez(a, c, b, t), [0, -0.07, 0.1]), [0.15 + 0.1 * i, 0.05, 1], 0.38 - i * 0.03));
+      break;
+    }
+    case 'glad': stem([0, 0.55, 0]); addBlade([0, 0.1, 0], [0.2, 1, 0], 0.9, 0.05, 500); addGladiolus([0, 0.5, 0], [0.08, 2.0, -0.05], pal); break;
+    case 'bells': stem([0, 0.45, 0]); addBellsSpike([0, 0.4, 0], [0.05, 1.95, 0], 9); break;
+    case 'tulip': stem(H); addBlade([0, 0.15, 0.02], [0.35, 1, 0.1], 0.85, 0.11, 520); addTulip(H, norm(add(ax, [0, 1.1, -0.2])), 0.3, pal); break;
+    case 'lavender': for (let i = -1; i <= 1; i++) addLavender([i * 0.03, 0, 0], [i * 0.24, 1.85 - Math.abs(i) * 0.18, i * 0.05]); break;
+    case 'carnation': stem(H, [0.38, 0.52, 0.36]); leaves(); addCarnation(H, ax, 0.28, pal); break;
+    case 'lily': stem(H); leaves(0.55); addLily(H, ax, 0.34); break;
+    case 'lotus': stem([0, 1.3, 0], [0.3, 0.45, 0.2]); addBlade([0, 0.25, 0.05], [0.9, 0.25, 0.3], 0.55, 0.2, 520); addLotus([0, 1.3, 0], norm(add(ax, [0, 0.6, 0])), 0.36); break;
+    case 'daisy':
+      [[0, 1.55, 0], [-0.3, 1.25, 0.05], [0.28, 1.1, -0.04]].forEach((h, i) => { stem(h, green, 0.012); addDaisy(h, ax, [0.24, 0.2, 0.19][i]); });
+      addBlade([0, 0.1, 0.02], [0.6, 0.6, 0.1], 0.4, 0.07, 320); break;
+    case 'breath': addBabysBreath([0, 0, 0], [0.1, 1, 0.05], [0.25, 1.8, 0]); break;
+    case 'euc': addEucalyptus([0, 0, 0], [0.3, 0.9, 0.05], [0.45, 1.8, 0]); break;
+  }
+  // fine hairs (stamens, fuzz) become a couple of points each
+  for (let i = 0; i + 23 < HAIR.length; i += 24) {
+    const W = [HAIR[i], HAIR[i + 1], HAIR[i + 2]], V = [HAIR[i + 6], HAIR[i + 7], HAIR[i + 8]], c = [HAIR[i + 15], HAIR[i + 16], HAIR[i + 17]];
+    PTS.push(W[0] + V[0], W[1] + V[1], W[2] + V[2], c[0], c[1], c[2], 0, 0, 0, 0, 0, 0);
+  }
+  const n = PTS.length / 12; let top = 0;
+  for (let i = 0; i < n; i++) top = Math.max(top, PTS[i * 12 + 1]);
+  // shuffle so any prefix of the template is an even sample of the whole flower
+  const idx = Array.from({ length: n }, (_, i) => i);
+  for (let i = n - 1; i > 0; i--) { const j = (rand() * (i + 1)) | 0; [idx[i], idx[j]] = [idx[j], idx[i]]; }
+  const d = new Float32Array(n * 7); let hx = 0, hy = 0, hz = 0, hn = 0;
+  idx.forEach((s, i) => {
+    const o2 = s * 12;
+    d.set([PTS[o2], PTS[o2 + 1], PTS[o2 + 2], PTS[o2 + 3], PTS[o2 + 4], PTS[o2 + 5], Math.max(0, PTS[o2 + 1]) / top], i * 7);
+    if (PTS[o2 + 1] > top * 0.8) { hx += PTS[o2]; hy += PTS[o2 + 1]; hz += PTS[o2 + 2]; hn++; }
+  });
+  PTS.length = HAIR.length = CONN.length = surfSamples.length = 0;
+  return (TPL[key] = { d, n, top, head: [hx / hn, hy / hn, hz / hn] });
+}
+
+/* ---------- the meadow ---------- */
+const GROUND = -1.0;                     // ground height
+let items = [], mode = 'live', span = 2, zBack = -1.5, placed = [], mine = new Set(), newId = null, newT = 0;
+try { (JSON.parse(localStorage.getItem('gardenMine') || '[]')).forEach(id => mine.add(id)); } catch (e) {}
+const saveMine = () => { try { localStorage.setItem('gardenMine', JSON.stringify([...mine].slice(-20))); } catch (e) {} };
+
+function layout() {
+  const list = items.slice().sort((a, b) => a.t - b.t);  // oldest first, so older flowers keep their spot
+  const n = list.length;
+  span = clamp(1.1 + n * 0.022, 1.5, 7.5); zBack = -clamp(0.8 + n * 0.03, 1.2, 3.2);
+  const S = clamp(0.42 - n * 0.0012, 0.3, 0.42);   // fewer flowers, bigger flowers
+  const minD = 0.3, out = [];
+  for (const it of list) {
+    let seed = hashStr(it.id) || 7, best = null, bestD = -1;
+    const r = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+    for (let tries = 0; tries < 40; tries++) {
+      // newer flowers lean toward the front, so the latest traces are easy to find
+      const x = (r() * 2 - 1) * span, z = zBack + (0.85 - zBack) * Math.pow(r(), 0.8);
+      let d = 9; for (const p of out) d = Math.min(d, Math.hypot(p.x - x, (p.z - z) * 1.3));
+      if (d > bestD) { bestD = d; best = { x, z }; }
+      if (d >= minD) break;
+    }
+    out.push({ it, x: best.x, z: best.z, rot: (r() - 0.5) * 0.7, lean: (r() - 0.5) * 0.18, s: S * (0.85 + r() * 0.3), ph: r() * TAU });
+  }
+  out.sort((a, b) => a.z - b.z);                        // draw far to near
+  placed = out;
+}
+
+// GL setup
+const prog = (() => {
+  const vs = `
+  attribute vec3 aPos, aCol; attribute vec4 aInfo;   // h (0 at ground, 1 at top), phase, item index, point size
+  uniform mat4 uMVP; uniform float uT, uHi, uNew, uNewT, uDpr, uSway, uH;
+  varying vec3 vCol; varying float vA;
+  void main() {
+    vec3 p = aPos; float h = aInfo.x, ph = aInfo.y, id = aInfo.z;
+    float a = 1.0;
+    if (id < -1.5) {                                   // fireflies drift and blink
+      p += vec3(sin(uT * 0.21 + ph) * 0.9, sin(uT * 0.33 + ph * 1.7) * 0.25, cos(uT * 0.17 + ph * 0.6) * 0.6);
+      a = 0.35 + 0.65 * pow(0.5 + 0.5 * sin(uT * 1.6 + ph * 3.0), 3.0);
+    } else {
+      float w = sin(uT * 1.05 + ph + p.x * 0.6) * 0.07 + sin(uT * 0.43 + ph * 2.1 + p.x * 0.3) * 0.05;
+      p.x += w * h * h * uSway * (id < -0.5 ? 0.6 : 1.0);
+      p.z += cos(uT * 0.8 + ph) * 0.02 * h * h * uSway;
+    }
+    float hi = (id > -0.5 && abs(id - uHi) < 0.5) ? 1.0 : 0.0;
+    if (id > -0.5 && abs(id - uNew) < 0.5) a *= step(h, uNewT * 1.15);  // a new flower grows up from the ground
+    vec4 c = uMVP * vec4(p, 1.0);
+    gl_Position = c;
+    vCol = aCol * (1.0 + 0.55 * hi);
+    float fog = 1.0 - smoothstep(4.5, 9.5, c.w);
+    vA = a * mix(0.3, 1.0, fog);
+    gl_PointSize = clamp(aInfo.w * uDpr * uH * (1.0 + 0.5 * hi) / c.w, 1.0, 14.0);
+  }`;
+  const fs = `
+  precision mediump float; varying vec3 vCol; varying float vA;
+  void main() { vec2 q = gl_PointCoord - 0.5; float d = dot(q, q) * 4.0; if (d > 1.0) discard; float a = vA * (1.0 - d * d); gl_FragColor = vec4(vCol * a, a); }`;
+  const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(o)); return o; };
+  const p = gl.createProgram(); gl.attachShader(p, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(p);
+  const u = {}; ['uMVP', 'uT', 'uHi', 'uNew', 'uNewT', 'uDpr', 'uSway', 'uH'].forEach(n => u[n] = gl.getUniformLocation(p, n));
+  return { p, u, aPos: gl.getAttribLocation(p, 'aPos'), aCol: gl.getAttribLocation(p, 'aCol'), aInfo: gl.getAttribLocation(p, 'aInfo') };
+})();
+const buf = gl.createBuffer(); let count = 0;
+
+function buildBuffer() {
+  layout();
+  const n = placed.length;
+  const per = Math.round(clamp((LITE ? 260000 : 600000) / Math.max(1, n), LITE ? 480 : 900, LITE ? 4000 : 9000));
+  const ptSize = clamp(3 * Math.sqrt(9000 / per), 3, 7);
+  const grassN = LITE ? 12000 : 30000, fliesN = 70;
+  let total = grassN + fliesN;
+  const tpls = placed.map(p => template(p.it.k, p.it.c | 0));
+  tpls.forEach(t => total += Math.min(per, t.n));
+  const out = new Float32Array(total * 10); let o = 0;
+  const push = (x, y, z, r, g, b, h, ph, id, s) => { out[o++] = x; out[o++] = y; out[o++] = z; out[o++] = r; out[o++] = g; out[o++] = b; out[o++] = h; out[o++] = ph; out[o++] = id; out[o++] = s; };
+  _s = 99173;
+  // grass: short curved blades of dim green points across the ground
+  const gx = span + 3, gz0 = zBack - 1.5;
+  for (let i = 0; i < grassN;) {
+    const x = rnd(-gx, gx), z = rnd(gz0, 1.9), hgt = rnd(0.05, 0.2), bend = rnd(-0.05, 0.05), ph = rand() * TAU;
+    const g = [rnd(0.12, 0.22), rnd(0.32, 0.5), rnd(0.1, 0.2)], k = 4;
+    for (let j = 0; j < k && i < grassN; j++, i++) {
+      const t = j / (k - 1);
+      push(x + bend * t * t, GROUND + hgt * t, z, g[0] * (0.6 + t * 0.6), g[1] * (0.6 + t * 0.6), g[2] * (0.6 + t * 0.6), t * 0.5, ph, -1, 2.4);
+    }
+  }
+  for (let i = 0; i < fliesN; i++) push(rnd(-gx, gx), GROUND + rnd(0.15, 1.1), rnd(gz0, 1.4), 0.75, 0.95, 0.42, 0, rand() * TAU * 3, -2, 2.4);
+  placed.forEach((p, i) => {
+    const t = tpls[i], m = Math.min(per, t.n), cr = Math.cos(p.rot), sr = Math.sin(p.rot);
+    p.head = [p.x + (t.head[0] * cr + t.head[2] * sr) * p.s + t.head[1] * p.lean * p.s, GROUND + t.head[1] * p.s, p.z + (-t.head[0] * sr + t.head[2] * cr) * p.s];
+    p.idx = i;
+    for (let j = 0; j < m; j++) {
+      const q = j * 7, X = t.d[q], Y = t.d[q + 1], Z = t.d[q + 2];
+      push(p.x + (X * cr + Z * sr) * p.s + Y * p.lean * p.s, GROUND + Y * p.s, p.z + (-X * sr + Z * cr) * p.s, t.d[q + 3], t.d[q + 4], t.d[q + 5], t.d[q + 6], p.ph, i, ptSize);
+    }
+  });
+  gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, out, gl.STATIC_DRAW);
+  count = total;
+  camMax = Math.max(0, span - halfWidth() * 0.75);
+  $('hint').hidden = camMax < 0.3;
+  setCount();
+}
+
+/* ---------- camera ---------- */
+let camX = 0, camXT = 0, camMax = 0, DPR = 1, W = 1, H = 1;
+const FOV = 38 * Math.PI / 180, EYE_Y = 1.15, LOOK_Y = -0.62, LOOK_Z = -0.6;
+let EYE_Z = 5.0;                         // steps back on tall, narrow screens
+function halfWidth() { return Math.tan(FOV / 2) * (EYE_Z + 0.2) * (W / H); }
+function mvp() {
+  const f = 1 / Math.tan(FOV / 2), asp = W / H, nr = 0.1, fr = 40;
+  const P = [f / asp, 0, 0, 0, 0, f, 0, 0, 0, 0, (fr + nr) / (nr - fr), -1, 0, 0, 2 * fr * nr / (nr - fr), 0];
+  const e = [camX, EYE_Y, EYE_Z], c = [camX, LOOK_Y, LOOK_Z];
+  const z = norm(sub(e, c)), x = norm(cross([0, 1, 0], z)), y = cross(z, x);
+  const V = [x[0], y[0], z[0], 0, x[1], y[1], z[1], 0, x[2], y[2], z[2], 0, -dot(x, e), -dot(y, e), -dot(z, e), 1];
+  const M = new Float32Array(16);
+  for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { let s = 0; for (let k = 0; k < 4; k++) s += P[k * 4 + j] * V[i * 4 + k]; M[i * 4 + j] = s; }
+  return M;
+}
+let MVP = mvp();
+function project(p) {
+  const M = MVP, x = M[0] * p[0] + M[4] * p[1] + M[8] * p[2] + M[12], y = M[1] * p[0] + M[5] * p[1] + M[9] * p[2] + M[13], w = M[3] * p[0] + M[7] * p[1] + M[11] * p[2] + M[15];
+  return { x: (x / w * 0.5 + 0.5) * W, y: (0.5 - y / w * 0.5) * H, w };
+}
+function resize() {
+  DPR = LITE ? 1 : Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight;
+  EYE_Z = 5 + clamp((1 - W / H) * 3.2, 0, 2.2);
+  cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
+  camMax = Math.max(0, span - halfWidth() * 0.75); $('hint').hidden = camMax < 0.3;
+}
+addEventListener('resize', resize); resize();
+
+/* ---------- hover, tap and drag ---------- */
+const tagEl = $('tag'), toastEl = $('toast');
+let hi = -1, pinned = -1, toastTimer = 0;
+function toast(msg, ms = 3400) { toastEl.textContent = msg; toastEl.classList.add('on'); clearTimeout(toastTimer); toastTimer = setTimeout(() => toastEl.classList.remove('on'), ms); }
+function pick(x, y) {
+  let best = -1, bd = 1e9;
+  for (const p of placed) {
+    const s = project(p.head); if (s.w <= 0) continue;
+    const r = clamp(60 * p.s / s.w * 5, 22, 60), d = Math.hypot(s.x - x, s.y - y);
+    if (d < r && d < bd) { bd = d; best = p.idx; }
+  }
+  return best;
+}
+const fmtDate = t => new Date(t).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
+const ADMIN = (() => {
+  const q = new URLSearchParams(location.search).get('admin');
+  try { if (q) { sessionStorage.setItem('gardenAdmin', q); history.replaceState(null, '', location.pathname); } return sessionStorage.getItem('gardenAdmin') || ''; } catch (e) { return q || ''; }
+})();
+function showTag(i, pin) {
+  hi = i; if (pin) pinned = i;
+  if (i < 0) { tagEl.classList.remove('on', 'pinned'); return; }
+  const p = placed[i], it = p.it, o = KIND[it.k];
+  tagEl.replaceChildren();
+  const k = document.createElement('div'); k.className = 'k'; k.textContent = o.name + ' ';
+  const em = document.createElement('em'); em.textContent = '· ' + o.mean; k.append(em); tagEl.append(k);
+  if (LINES[it.l]) { const l = document.createElement('div'); l.className = 'l'; l.textContent = '“' + LINES[it.l] + '”'; tagEl.append(l); }
+  const w = document.createElement('div'); w.className = 'w';
+  const who = document.createElement('b');
+  who.textContent = it.example ? 'Example flower' : mine.has(it.id) ? 'You' : (it.n || 'A visitor');
+  w.append(who, document.createTextNode(it.example ? '' : ' · ' + fmtDate(it.t))); tagEl.append(w);
+  if ((ADMIN || mode === 'local') && !it.example && (ADMIN || mine.has(it.id))) {
+    const b = document.createElement('button'); b.className = 'rm'; b.type = 'button'; b.textContent = 'Remove this flower';
+    b.onclick = () => removeItem(it); tagEl.append(b);
+  }
+  tagEl.classList.add('on'); tagEl.classList.toggle('pinned', pinned === i);
+  placeTag();
+}
+function placeTag() {
+  if (hi < 0 || !placed[hi]) return;
+  const s = project(placed[hi].head);
+  const x = clamp(s.x, 130, W - 130), y = Math.max(s.y - 8, tagEl.offsetHeight + 24);
+  tagEl.style.left = x + 'px'; tagEl.style.top = y + 'px';
+}
+let drag = null;
+cv.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY, cam: camXT, moved: false, id: e.pointerId }; });
+addEventListener('pointermove', e => {
+  if (drag && e.pointerId === drag.id) {
+    const dx = e.clientX - drag.x;
+    if (Math.abs(dx) > 6) { drag.moved = true; cv.classList.add('drag'); }
+    if (drag.moved) { camXT = clamp(drag.cam - dx / W * halfWidth() * 2, -camMax, camMax); if (pinned < 0) showTag(-1); return; }
+  }
+  if (e.pointerType === 'mouse' && pinned < 0 && e.target === cv) {
+    const i = pick(e.clientX, e.clientY); cv.classList.toggle('over', i >= 0);
+    if (i !== hi) showTag(i);
+  }
+});
+addEventListener('pointerup', e => {
+  if (!drag || e.pointerId !== drag.id) return;
+  const was = drag; drag = null; cv.classList.remove('drag');
+  if (was.moved || e.target !== cv) return;
+  const i = pick(e.clientX, e.clientY);
+  pinned = -1; showTag(i, i >= 0);
+});
+addEventListener('pointercancel', () => { drag = null; cv.classList.remove('drag'); });
+cv.addEventListener('wheel', e => { if (camMax <= 0 || Math.abs(e.deltaX) < Math.abs(e.deltaY) * 0.5 && !e.shiftKey) return; camXT = clamp(camXT + (e.deltaX || e.deltaY) * 0.004, -camMax, camMax); e.preventDefault(); }, { passive: false });
+addEventListener('keydown', e => {
+  if (e.target.closest && e.target.closest('dialog')) return;
+  if (e.key === 'ArrowLeft') camXT = clamp(camXT - 0.5, -camMax, camMax);
+  if (e.key === 'ArrowRight') camXT = clamp(camXT + 0.5, -camMax, camMax);
+  if (e.key === 'Escape') { pinned = -1; showTag(-1); }
+});
+cv.addEventListener('contextmenu', e => e.preventDefault());
+
+function focusItem(id) {
+  const p = placed.find(q => q.it.id === id); if (!p) return;
+  camXT = clamp(p.x, -camMax, camMax);
+  setTimeout(() => { pinned = -1; showTag(p.idx, true); }, 700);
+}
+
+/* ---------- loading and saving ---------- */
+function setCount() {
+  const real = items.filter(i => !i.example).length;
+  $('count').textContent = mode === 'local' ? (real ? `${real} planted on this device` : '') : real === 1 ? '1 flower so far' : `${real} flowers so far`;
+  $('mineBtn').hidden = !placed.some(p => mine.has(p.it.id));
+}
+function readLocal() { try { return JSON.parse(localStorage.getItem('gardenLocal') || '[]'); } catch (e) { return []; } }
+function writeLocal(list) { try { localStorage.setItem('gardenLocal', JSON.stringify(list.slice(0, 60))); } catch (e) {} }
+async function load() {
+  try {
+    const r = await fetch(API, { headers: { accept: 'application/json' } });
+    const j = r.ok && (r.headers.get('content-type') || '').includes('json') ? await r.json() : null;
+    if (!j || !Array.isArray(j.items)) throw new Error('offline');
+    mode = 'live'; items = j.items.filter(it => KIND[it.k]);
+  } catch (e) {
+    mode = 'local'; items = readLocal().concat(EXAMPLES);
+    const b = $('banner'); b.hidden = false;
+    b.textContent = 'This garden isn’t connected to the shared list yet, so flowers planted here stay on this device. The ones marked “Example” are only examples.';
+  }
+  buildBuffer();
+}
+async function removeItem(it) {
+  if (!confirmRemove(it)) return;
+  if (mode === 'local') { writeLocal(readLocal().filter(x => x.id !== it.id)); }
+  else {
+    const r = await fetch(`${API}?id=${encodeURIComponent(it.id)}`, { method: 'DELETE', headers: { 'x-admin-key': ADMIN } }).catch(() => null);
+    if (!r || !r.ok) { toast(r && r.status === 401 ? 'That admin key isn’t right.' : 'Couldn’t remove it. Try again.'); return; }
+  }
+  items = items.filter(x => x.id !== it.id); mine.delete(it.id); saveMine();
+  pinned = -1; showTag(-1); buildBuffer(); toast('Removed.');
+}
+let armed = null;
+function confirmRemove(it) { if (armed === it.id) { armed = null; return true; } armed = it.id; toast('Press “Remove” again to confirm.'); setTimeout(() => { if (armed === it.id) armed = null; }, 4000); return false; }
+
+/* ---------- planting ---------- */
+const dlg = $('dlg'), form = $('plantForm'), kindsEl = $('kinds'), shadesEl = $('shades'), errEl = $('err');
+KINDS.forEach((o, i) => {
+  const l = document.createElement('label'); l.className = 'chip';
+  l.innerHTML = `<input type="radio" name="k" value="${o.k}"${i === 0 ? ' checked' : ''}><span><i style="color:${dotOf(o, 0)};background:${dotOf(o, 0)}"></i>${o.name}</span>`;
+  kindsEl.append(l);
+});
+LINES.forEach((t, i) => { const op = document.createElement('option'); op.value = i; op.textContent = t; $('fLine').append(op); });
+function shades() {
+  const o = KIND[form.k.value]; shadesEl.querySelectorAll('.chip').forEach(c => c.remove());
+  shadesEl.hidden = !o.vars;
+  (o.vars || []).forEach(([name], v) => {
+    const l = document.createElement('label'); l.className = 'chip';
+    l.innerHTML = `<input type="radio" name="c" value="${v}"${v === 0 ? ' checked' : ''}><span><i style="color:${dotOf(o, v)};background:${dotOf(o, v)}"></i>${name}</span>`;
+    shadesEl.append(l);
+  });
+}
+kindsEl.addEventListener('change', shades); shades();
+$('plantBtn').onclick = () => {
+  errEl.textContent = ''; $('fLine').value = String((Math.random() * LINES.length) | 0);
+  pinned = -1; showTag(-1);
+  if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', '');
+};
+$('cancel').onclick = () => dlg.close();
+$('mineBtn').onclick = () => { const p = placed.filter(q => mine.has(q.it.id)).sort((a, b) => b.it.t - a.it.t)[0]; if (p) focusItem(p.it.id); };
+const NAME_RE = /^[\p{L}\p{M}]+(?:[ '’\-][\p{L}\p{M}]+)*$/u;
+form.addEventListener('submit', async e => {
+  e.preventDefault();
+  const name = $('fName').value.trim().replace(/\s+/g, ' ');
+  if (name && (name.length > 20 || !NAME_RE.test(name))) { errEl.textContent = 'Use letters only for your name (up to 20).'; return; }
+  const body = { k: form.k.value, c: KIND[form.k.value].vars ? +form.c.value : 0, n: name, l: +$('fLine').value, website: form.website.value };
+  const go = $('go'); go.disabled = true;
+  let item = null;
+  if (mode === 'local') {
+    item = { id: 'local' + Date.now().toString(36), k: body.k, c: body.c, n: body.n, l: body.l, t: Date.now() };
+    writeLocal([item].concat(readLocal()));
+  } else {
+    const r = await fetch(API, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }).catch(() => null);
+    const j = r ? await r.json().catch(() => ({})) : {};
+    if (!r || !r.ok) {
+      go.disabled = false;
+      errEl.textContent = r && r.status === 429 ? 'You’ve planted a few already today. Come back tomorrow.' : (j.error || 'Couldn’t plant it just now. Try again in a moment.');
+      return;
+    }
+    item = j.item;
+  }
+  go.disabled = false; dlg.close();
+  mine.add(item.id); saveMine();
+  items = [item].concat(items); newId = item.id; newT = 0;
+  buildBuffer(); focusItem(item.id); chime();
+  toast(mode === 'local' ? 'Planted. It’s saved on this device.' : 'Planted. Your flower is in the garden now.');
+});
+
+// a small bell when something is planted
+function chime() {
+  try {
+    const A = new (window.AudioContext || window.webkitAudioContext)(), t = A.currentTime + 0.02, out = A.createGain();
+    out.gain.value = 0.18; out.connect(A.destination);
+    [784, 1175, 1568].forEach((f, i) => {
+      const o = A.createOscillator(), g = A.createGain(); o.type = 'sine'; o.frequency.value = f;
+      g.gain.setValueAtTime(0, t + i * 0.09); g.gain.linearRampToValueAtTime(0.5, t + i * 0.09 + 0.01); g.gain.exponentialRampToValueAtTime(0.001, t + i * 0.09 + 1.6);
+      o.connect(g); g.connect(out); o.start(t + i * 0.09); o.stop(t + i * 0.09 + 1.7);
+    });
+    setTimeout(() => A.close(), 2500);
+  } catch (e) {}
+}
+
+/* ---------- draw ---------- */
+gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+let last = performance.now(), T = 0;
+function tick(now) {
+  const dt = Math.min(0.05, (now - last) / 1000); last = now; T += dt;
+  camX += (camXT - camX) * Math.min(1, dt * 5);
+  if (newId) newT = Math.min(1.2, newT + dt * 0.45);
+  MVP = mvp();
+  gl.viewport(0, 0, cv.width, cv.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+  if (count) {
+    gl.useProgram(prog.p); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+    gl.enableVertexAttribArray(prog.aPos); gl.vertexAttribPointer(prog.aPos, 3, gl.FLOAT, false, 40, 0);
+    gl.enableVertexAttribArray(prog.aCol); gl.vertexAttribPointer(prog.aCol, 3, gl.FLOAT, false, 40, 12);
+    gl.enableVertexAttribArray(prog.aInfo); gl.vertexAttribPointer(prog.aInfo, 4, gl.FLOAT, false, 40, 24);
+    const u = prog.u, np = newId ? placed.find(p => p.it.id === newId) : null;
+    gl.uniformMatrix4fv(u.uMVP, false, MVP); gl.uniform1f(u.uT, T); gl.uniform1f(u.uHi, hi);
+    gl.uniform1f(u.uNew, np ? np.idx : -9); gl.uniform1f(u.uNewT, newT); gl.uniform1f(u.uDpr, DPR);
+    gl.uniform1f(u.uSway, REDUCED ? 0.25 : 1); gl.uniform1f(u.uH, H / 400);
+    gl.drawArrays(gl.POINTS, 0, count);
+  }
+  placeTag();
+  requestAnimationFrame(tick);
+}
+window.__garden = { get items() { return items; }, get placed() { return placed; }, project, pick, showTag, buildBuffer, get mode() { return mode; }, setT: t => { T = t; } };
+load().then(() => requestAnimationFrame(tick));
+</script>
+</body>
+</html>
