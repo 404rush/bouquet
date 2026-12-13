@@ -14,8 +14,23 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Arush</title>
-<meta name="description" content="Hi! I'm Arush.">
+<meta name="description" content="A bouquet drawn from thousands of points of light, with music, moods and weather. Send one to someone.">
+<meta name="author" content="rush">
 <meta name="theme-color" content="#000000">
+<!-- link previews: replace arushgiri.vercel.app with your site's address (see README) -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Arush">
+<meta property="og:title" content="Hi! I'm Arush">
+<meta property="og:description" content="A bouquet drawn from thousands of points of light, with music, moods and weather. Send one to someone.">
+<meta property="og:image" content="https://arushgiri.vercel.app/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A glowing bouquet of point-cloud flowers on a dark sky">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Hi! I'm Arush">
+<meta name="twitter:description" content="A bouquet drawn from thousands of points of light, with music, moods and weather.">
+<meta name="twitter:image" content="https://arushgiri.vercel.app/og.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23000'/%3E%3Cg fill='%23f2c25a'%3E%3Ccircle cx='32' cy='18' r='8'/%3E%3Ccircle cx='46' cy='29' r='8'/%3E%3Ccircle cx='40' cy='45' r='8'/%3E%3Ccircle cx='24' cy='45' r='8'/%3E%3Ccircle cx='18' cy='29' r='8'/%3E%3C/g%3E%3Ccircle cx='32' cy='32' r='7' fill='%237a3b12'/%3E%3C/svg%3E">
 <style>
   :root {
     color-scheme: dark;
@@ -71,7 +86,7 @@
   }
   .note small { display: block; margin-top: .55em; font-style: normal; font-family: var(--sans); font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--gold); opacity: .85; }
 
-  .stage { position: relative; flex: 1 1 auto; min-height: 480px; cursor: crosshair; touch-action: none; user-select: none; -webkit-user-select: none; }
+  .stage { position: relative; flex: 1 1 auto; min-height: clamp(380px, 62vh, 480px); min-height: clamp(380px, 62svh, 480px); cursor: crosshair; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
   .stage::before {
     content: ""; position: absolute; inset: 0; pointer-events: none;
     background: radial-gradient(38% 42% at 50% 44%, rgba(255,196,110,.12), rgba(255,160,90,.04) 55%, transparent 75%);
@@ -147,7 +162,8 @@
     box-shadow: 0 30px 80px rgba(0,0,0,.6), 0 0 0 1px rgba(242,194,90,.08);
   }
   dialog::backdrop { background: rgba(0,0,0,.55); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
-  dialog form { padding: 26px 24px 20px; }
+  dialog form { padding: 26px 24px 20px; max-height: calc(100vh - 40px); overflow-y: auto; box-sizing: border-box; }
+  .chips .chip span { padding: 8px 12px; }
   dialog h2 { margin: 0; font-weight: 400; font-size: 30px; }
   dialog .sub { margin: 6px 0 20px; font-family: var(--sans); font-size: 14px; color: var(--muted); }
   fieldset { border: 0; margin: 0 0 18px; padding: 0; }
@@ -219,6 +235,41 @@
   @keyframes eq { 0%, 100% { height: 3px; } 50% { height: 12px; } }
   @media (max-width: 520px) { .ic .lbl { display: none; } .ic { padding: 0 12px; } }
 
+
+  /* gift tag on a wrapped bouquet */
+  .gift {
+    position: absolute; left: 0; top: 0; z-index: 4; cursor: pointer; border: 0;
+    padding: 13px 20px 13px 32px; border-radius: 6px 16px 16px 6px;
+    background: linear-gradient(180deg, #f7eedc, #eadbbd); color: #3b2a18; text-align: left;
+    box-shadow: 0 10px 30px rgba(0,0,0,.45), inset 0 0 0 1px rgba(120,80,30,.15);
+    transform-origin: 0 50%; transition: opacity .5s ease;
+  }
+  .gift::before { content: ""; position: absolute; left: 12px; top: 50%; width: 9px; height: 9px; margin-top: -4.5px; border-radius: 50%; background: #0a0806; box-shadow: inset 0 0 0 2px #c9a35a; }
+  .gift .g1 { display: block; font: italic 400 22px/1.15 var(--serif); }
+  .gift .g2 { display: block; margin-top: 4px; font: 600 11px var(--sans); letter-spacing: .16em; text-transform: uppercase; color: #8a5a1a; }
+  .gift:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+  .gift.gone { opacity: 0; pointer-events: none; }
+
+  /* press-and-hold ring on the ribbon */
+  .hold { position: absolute; left: 0; top: 0; width: 60px; height: 60px; z-index: 4; pointer-events: none; }
+  .hold svg { width: 100%; height: 100%; transform: rotate(-90deg); filter: drop-shadow(0 0 6px rgba(242,194,90,.8)); }
+  .hold circle { fill: rgba(242,194,90,.08); stroke: var(--gold); stroke-width: 3; stroke-linecap: round; stroke-dasharray: 151; stroke-dashoffset: 151; }
+  .hold.go circle { transition: stroke-dashoffset 1.2s linear; stroke-dashoffset: 0; }
+
+  /* maker's mark */
+  .sig {
+    position: fixed; left: 14px; bottom: max(10px, env(safe-area-inset-bottom)); z-index: 6;
+    font: 15px var(--sans); color: var(--gold); opacity: .22; text-decoration: none; transition: opacity .3s;
+  }
+  .sig:hover, .sig:focus-visible { opacity: .9; }
+  .sig span { margin-left: 8px; font-size: 12px; color: var(--muted); opacity: 0; transition: opacity .3s; }
+  .sig:hover span, .sig:focus-visible span { opacity: 1; }
+
+  /* lighter version for older devices */
+  .lite .grain { display: none; }
+  .lite .tag, .lite .pill:not(.gold), .lite .share, .lite .ic, .lite .toast { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(14,12,10,.9); }
+  .lite .aurora, .lite .mist { filter: blur(10px); animation: none; }
+
   @keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
   @media (prefers-reduced-motion: reduce) {
     .aurora, .mist, .ic .bars i { animation: none !important; }
@@ -245,11 +296,15 @@
     <canvas id="gl"></canvas>
     <div class="tag" id="tag" aria-hidden="true"><b></b><span></span></div>
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <div class="hold" id="hold" hidden aria-hidden="true"><svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="24"/></svg></div>
+    <button class="gift" id="gift" type="button" hidden><span class="g1" id="giftTo">For you</span><span class="g2">Tap to open</span></button>
     <div class="dock" id="dock">
       <button class="pill" id="sendBtn" type="button"><span class="spark">✦</span> Send someone a bouquet</button>
+      <button class="pill" type="button" data-postcard>Save postcard</button>
     </div>
     <div class="dock" id="recvDock" hidden>
       <button class="pill gold" id="backBtn" type="button">Send one back</button>
+      <button class="pill" type="button" data-postcard>Save postcard</button>
       <a class="pill" id="homeLink" href="./">Visit Arush’s page</a>
     </div>
     <div class="share" id="share" hidden>
@@ -260,11 +315,13 @@
         <button class="pill" id="nativeShare" type="button" hidden>Share</button>
         <button class="pill" id="shuffleBtn" type="button">Rearrange</button>
         <button class="pill" id="editBtn" type="button">Edit</button>
+        <button class="pill" type="button" data-postcard>Save postcard</button>
         <button class="ghost" id="doneBtn" type="button">Done</button>
       </div>
     </div>
   </div>
 </main>
+<a class="sig" href="https://github.com/404rush" title="made by rush" aria-label="Made by rush">﹏𓊝﹏<span>made by rush</span></a>
 
 <dialog id="dlg" aria-labelledby="dlgTitle">
   <form method="dialog" id="form">
@@ -278,6 +335,12 @@
       <label class="chip"><input type="checkbox" name="m" value="b"><span>New beginnings<i>marigolds</i></span></label>
       <label class="chip"><input type="checkbox" name="m" value="h"><span>Healing<i>eucalyptus</i></span></label>
       <label class="chip"><input type="checkbox" name="m" value="r"><span>Love<i>roses</i></span></label>
+      <label class="chip"><input type="checkbox" name="m" value="j"><span>Joy<i>tulips</i></span></label>
+      <label class="chip"><input type="checkbox" name="m" value="c"><span>Calm<i>lavender</i></span></label>
+      <label class="chip"><input type="checkbox" name="m" value="g"><span>Thanks<i>carnations</i></span></label>
+      <label class="chip"><input type="checkbox" name="m" value="u"><span>Peace<i>lilies, baby’s breath</i></span></label>
+      <label class="chip"><input type="checkbox" name="m" value="k"><span>Blessings<i>lotus</i></span></label>
+      <label class="chip"><input type="checkbox" name="m" value="f"><span>Friendship<i>daisies</i></span></label>
     </fieldset>
     <div class="two">
       <label class="field"><span>To</span><input name="to" maxlength="24" placeholder="Their name" autocomplete="off"></label>
@@ -296,7 +359,13 @@
    Every flower is thousands of points plus thin lines, drawn with plain WebGL. */
 const TAU = Math.PI * 2;
 const cv = document.getElementById('gl');
-const gl = cv.getContext('webgl', { antialias: true, alpha: true, premultipliedAlpha: true });
+const QP = new URLSearchParams(location.search);
+// lighter version for older devices: fewer points, no antialiasing, lower resolution
+let LITE = QP.has('lite') ? QP.get('lite') !== '0'
+  : !!((navigator.deviceMemory && navigator.deviceMemory <= 2) || (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 2) || (navigator.connection && navigator.connection.saveData));
+if (LITE) document.body.classList.add('lite');
+const gl = cv.getContext('webgl', { antialias: !LITE, alpha: true, premultipliedAlpha: true });
+/* ﹏𓊝﹏ */
 
 let _s = 20261212;
 function rand() { _s = (_s * 1664525 + 1013904223) >>> 0; return _s / 4294967296; }
@@ -711,6 +780,180 @@ function addRibbon(T) {
 }
 
 
+/* ---------- More flowers ---------- */
+
+/* Tulip: joy and cheerful thoughts. Six cupped petals curving inward. */
+const TULIP = {
+  red:    { base: [0.50, 0.05, 0.05], mid: [0.86, 0.10, 0.12], edge: [0.98, 0.34, 0.30] },
+  yellow: { base: [0.80, 0.55, 0.05], mid: [1.00, 0.82, 0.14], edge: [1.00, 0.93, 0.48] },
+  pink:   { base: [0.78, 0.28, 0.44], mid: [0.98, 0.56, 0.70], edge: [1.00, 0.84, 0.90] },
+  purple: { base: [0.30, 0.08, 0.40], mid: [0.54, 0.22, 0.68], edge: [0.76, 0.52, 0.88] },
+};
+function addTulip(cen, axis, R, pal) {
+  const fr = frame(cen, axis), rot = rnd(0, TAU);
+  for (let ring = 0; ring < 2; ring++) for (let k = 0; k < 3; k++) {
+    const col = (u, v) => {
+      let c = mix3(pal.base, pal.mid, smooth(0.02, 0.4, u));
+      c = mix3(c, pal.edge, smooth(0.72, 1, u) * 0.6);
+      if (u < 0.08) c = mix3(c, [0.3, 0.45, 0.15], 0.5);
+      return scale(c, (1 - Math.pow(0.5 + 0.5 * Math.cos(v * Math.PI * 6), 10) * 0.08) * (ring ? 1 : 0.86));
+    };
+    arcPetal(fr, P({
+      az: rot + k * TAU / 3 + ring * TAU / 6 + rnd(-0.06, 0.06), L: R * (ring ? 1 : 0.96) * rnd(0.95, 1.05), W: ring ? 0.5 : 0.46,
+      r0: R * 0.04, z0: -R * 0.05, tilt: 1.22 - ring * 0.08 + rnd(-0.05, 0.05), curl: rnd(0.05, 0.25), cup: ring ? 0.75 : 0.65,
+      ruf: 0.02, rf: 5, ph: rnd(0, TAU), we: 0.62, wp: 0.5,
+    }), 1500, col, 3, pal.edge);
+  }
+}
+
+/* Lavender: calm, devotion and serenity. Thin stems topped with whorls of tiny purple buds. */
+function addLavender(base, top) {
+  const ctrl = add(scale(add(base, top), 0.5), [rnd(-0.06, 0.06), 0, 0.03]);
+  addStem(base, ctrl, top, 0.008, [0.38, 0.48, 0.32]);
+  const n = 16;
+  for (let i = 0; i < n; i++) {
+    const t = 0.55 + 0.45 * i / (n - 1), p = bez(base, ctrl, top, t), tan = bezT(base, ctrl, top, t);
+    const sz = 0.03 * (1 - 0.45 * (t - 0.55) / 0.45), a1 = norm(cross(tan, [0, 0, 1])), a2 = norm(cross(tan, a1));
+    for (let j = 0; j < 6; j++) {
+      const ang = j * TAU / 6 + i * 0.5, out = add(scale(a1, Math.cos(ang)), a2, Math.sin(ang)), c = add(p, out, sz * 0.9);
+      for (let k = 0; k < 36; k++) {
+        const d = norm([rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)]);
+        const q = add(add(c, d, sz * 0.45), tan, rnd(-1, 1) * sz * 0.35);
+        put(PTS, q, shade(mix3([0.44, 0.32, 0.74], [0.68, 0.58, 0.92], rand() * 0.8), d), Z3, rand(), 0);
+      }
+      if (j === 0 && i % 3 === 0) surfSamples.push(c);
+    }
+  }
+}
+
+/* Carnation: gratitude and admiration. A dense ball of frilly, serrated petals on a green tube. */
+const CARN = {
+  pink:  { base: [0.84, 0.34, 0.50], mid: [0.98, 0.60, 0.72], edge: [1.00, 0.85, 0.90] },
+  red:   { base: [0.55, 0.03, 0.10], mid: [0.85, 0.08, 0.16], edge: [0.98, 0.36, 0.40] },
+  white: { base: [0.86, 0.84, 0.76], mid: [0.98, 0.96, 0.93], edge: [1.00, 1.00, 1.00] },
+  coral: { base: [0.90, 0.36, 0.28], mid: [1.00, 0.56, 0.46], edge: [1.00, 0.80, 0.72] },
+};
+function addCarnation(cen, axis, R, pal) {
+  const fr = frame(cen, axis), rot = rnd(0, TAU);
+  for (let i = 0; i < 900; i++) {                                // calyx tube
+    const s = rand(), th = rnd(0, TAU), rad = R * 0.22 * (0.65 + 0.35 * s);
+    put(PTS, fr.pt([rad * Math.cos(th), rad * Math.sin(th), -R * 0.6 * (1 - s) - R * 0.04]), shade(mix3([0.25, 0.42, 0.2], [0.45, 0.62, 0.36], s), fr.dir([Math.cos(th), Math.sin(th), 0])), Z3, rand(), 0);
+  }
+  const rings = [[14, 1.0, 0.2, 0.55, 240], [16, 0.85, 0.6, 0.5, 210], [16, 0.7, 0.95, 0.4, 180], [14, 0.52, 1.2, 0.3, 150], [10, 0.36, 1.42, 0.2, 110]];
+  rings.forEach(([n, Lr, tilt, curl, pts], ri) => {
+    const col = (u, v) => {
+      let c = mix3(pal.base, pal.mid, smooth(0, 0.55, u));
+      c = mix3(c, pal.edge, smooth(0.7, 1, u) * 0.75);
+      return scale(c, 1 - ri * 0.05);
+    };
+    for (let k = 0; k < n; k++)
+      arcPetal(fr, P({
+        az: rot + k * TAU / n + ri * 0.37 + rnd(-0.1, 0.1), L: R * Lr * rnd(0.85, 1.1), W: 0.5, r0: R * 0.04,
+        tilt: tilt + rnd(-0.1, 0.1), curl, cup: 0.35, ruf: 0.75, rf: rnd(26, 36), ph: rnd(0, TAU), we: 0.55, wp: 0.4,
+      }), pts, col, 2, pal.edge);
+  });
+}
+
+/* Lily: purity, renewal and abundance. Six recurved, spotted petals and long stamens,
+   in the crimson-and-pink colours of the first lily this site grew from. */
+function addLily(cen, axis, R) {
+  const fr = frame(cen, axis), rot = rnd(0, TAU);
+  const C = { crimson: [0.82, 0.07, 0.27], pink: [0.95, 0.33, 0.52], pale: [1.0, 0.86, 0.91], deep: [0.46, 0.01, 0.14], nectar: [0.9, 0.82, 0.22] };
+  for (let k = 0; k < 6; k++) {
+    const inner = k % 2, spots = [];
+    for (let i = 0; i < 26; i++) spots.push([0.08 + 0.55 * Math.pow(rand(), 1.2), rnd(-0.75, 0.75), rnd(0.02, 0.05)]);
+    const col = (u, v) => {
+      const av = Math.abs(v);
+      let c = mix3(C.crimson, C.pink, smooth(0.3, 0.85, av));
+      if (av < 0.12 && u > 0.25) c = mix3(c, C.deep, 0.35 * (1 - av / 0.12));
+      c = mix3(c, C.pale, Math.max(smooth(0.8, 1, av), smooth(0.86, 1, u) * 0.6));
+      c = mix3(c, C.nectar, (1 - smooth(0.12, 0.45, u)) * (1 - smooth(0.08, 0.4, av)));
+      for (const s of spots) { const du = u - s[0], dv = (v - s[1]) * 0.35; if (du * du + dv * dv < s[2] * s[2]) return mix3(c, C.deep, 0.85); }
+      return c;
+    };
+    arcPetal(fr, P({
+      az: rot + k * TAU / 6 + rnd(-0.08, 0.08), L: R * (inner ? 1 : 0.95) * rnd(0.95, 1.05), W: inner ? 0.24 : 0.19, r0: R * 0.03,
+      tilt: rnd(0.85, 1.0), curl: rnd(-1.6, -1.2), cup: 0.4, ruf: inner ? 0.18 : 0.08, rf: rnd(16, 24), ph: rnd(0, TAU),
+      bend: rnd(-0.1, 0.1), we: 0.75, wp: 0.7,
+    }), 1700, col, 8, C.pale);
+  }
+  for (let j = 0; j < 7; j++) {                                  // six stamens and a pistil
+    const pist = j === 6, a = rot + j * TAU / 6 + rnd(-0.2, 0.2), len = R * (pist ? 0.78 : rnd(0.55, 0.68)), spread = pist ? 0.12 : rnd(0.28, 0.42);
+    const tip = [Math.cos(a) * spread * len, Math.sin(a) * spread * len, len * 0.85];
+    for (let i = 0; i < 160; i++) {
+      const t = rand(), p = [tip[0] * t * t, tip[1] * t * t, tip[2] * t];
+      put(PTS, fr.pt(p), mix3([0.8, 0.86, 0.36], [0.97, 0.8, 0.2], t), Z3, rand(), 0);
+    }
+    for (let i = 0; i < (pist ? 70 : 120); i++) {
+      const d = norm([rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)]);
+      put(PTS, fr.pt(add(tip, d, R * 0.025)), pist ? [0.45, 0.5, 0.22] : mix3([0.55, 0.2, 0.05], [0.9, 0.5, 0.15], rand()), Z3, rand(), 0);
+    }
+  }
+}
+
+/* Lotus: prosperity, purity and blessings. Broad pointed petals, white at the base and pink at the tip,
+   around a golden seed pod. */
+function addLotus(cen, axis, R) {
+  const fr = frame(cen, axis), rot = rnd(0, TAU);
+  const rings = [[8, 1.0, 0.44, 0.3, 0.55, 1300], [8, 0.9, 0.44, 0.75, 0.4, 1200], [6, 0.74, 0.44, 1.1, 0.25, 1000]];
+  rings.forEach(([n, Lr, W, tilt, curl, pts], ri) => {
+    const col = (u, v) => {
+      let c = mix3([0.99, 0.95, 0.9], [0.98, 0.76, 0.85], smooth(0.15, 0.6, u));
+      c = mix3(c, [0.9, 0.34, 0.6], smooth(0.62, 1, u) * 0.85);
+      const vein = Math.pow(0.5 + 0.5 * Math.cos(v * Math.PI * 7), 12) * smooth(0.1, 0.7, u) * 0.1;
+      return scale(c, (1 - vein) * (1 - ri * 0.04));
+    };
+    for (let k = 0; k < n; k++)
+      arcPetal(fr, P({
+        az: rot + k * TAU / n + ri * 0.39 + rnd(-0.06, 0.06), L: R * Lr * rnd(0.94, 1.05), W, r0: R * 0.12,
+        tilt: tilt + rnd(-0.06, 0.06), curl, cup: 0.6, ruf: 0.03, rf: 5, ph: rnd(0, TAU), we: 0.7, wp: 0.9,
+      }), pts, col, 3, [1, 0.9, 0.95]);
+  });
+  for (let i = 0; i < 1100; i++) {                               // seed pod with its little holes
+    const r = R * 0.2 * Math.sqrt(rand()), th = rnd(0, TAU), x = r * Math.cos(th), y = r * Math.sin(th);
+    let c = mix3([0.86, 0.82, 0.3], [0.7, 0.72, 0.22], r / (R * 0.2));
+    for (let h = 0; h < 9; h++) { const ha = h * TAU / 8, hr = h === 8 ? 0 : R * 0.12; if (Math.hypot(x - hr * Math.cos(ha), y - hr * Math.sin(ha)) < R * 0.028) c = [0.35, 0.36, 0.1]; }
+    put(PTS, fr.pt([x, y, R * 0.14]), shade(c, fr.dir([0, 0, 1])), Z3, rand(), 0);
+  }
+  for (let i = 0; i < 36; i++) {                                 // ring of golden stamens
+    const th = rnd(0, TAU), p = fr.pt([R * 0.22 * Math.cos(th), R * 0.22 * Math.sin(th), R * 0.06]);
+    hair(p, scale(fr.dir([Math.cos(th) * 0.6, Math.sin(th) * 0.6, 0.8]), R * 0.16), [1, 0.82, 0.25], [1, 0.95, 0.5]);
+  }
+}
+
+/* Daisy: friendship, innocence and cheer. White rays around a golden dome. */
+function addDaisy(cen, axis, R) {
+  const fr = frame(cen, axis), rot = rnd(0, TAU), n = 21, GA = Math.PI * (3 - Math.sqrt(5));
+  for (let i = 0; i < n; i++)
+    arcPetal(fr, P({
+      az: rot + i * TAU / n + rnd(-0.03, 0.03), L: R * rnd(0.9, 1.05), W: 0.13, r0: R * 0.26, z0: -R * 0.02,
+      tilt: rnd(-0.05, 0.15), curl: rnd(-0.4, 0), cup: 0.3, we: 0.4, wp: 0.6,
+    }), 260, u => mix3([0.9, 0.9, 0.84], [1, 1, 0.98], smooth(0, 0.5, u)), 1);
+  for (let i = 0; i < 900; i++) {
+    const f = (i + 0.5) / 900, r = R * 0.26 * Math.sqrt(f), th = i * GA;
+    const p = fr.pt([r * Math.cos(th), r * Math.sin(th), R * 0.1 * (1 - f)]);
+    put(PTS, p, shade(mix3([0.95, 0.55, 0.05], [1, 0.82, 0.15], f), fr.dir([0, 0, 1])), Z3, rand(), 0);
+    if (i % 30 === 0) surfSamples.push(p);
+  }
+}
+
+/* Baby's breath: everlasting love and purity. Thin branching twigs ending in clouds of tiny white florets. */
+function addBabysBreath(a, c, b) {
+  addStem(a, c, b, 0.006, [0.42, 0.55, 0.36]);
+  for (let j = 0; j < 16; j++) {
+    const p = bez(a, c, b, 0.3 + 0.7 * rand()), tip = add(p, norm([rnd(-1, 1), rnd(-0.2, 1), rnd(-0.3, 0.6)]), rnd(0.08, 0.24));
+    for (let i = 0; i < 60; i++) { const t = rand(); put(PTS, add(scale(p, 1 - t), tip, t), [0.4, 0.55, 0.34], Z3, rand(), 0); }
+    for (let f = 0; f < 7; f++) {
+      const fc = add(tip, [rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)], 0.05);
+      for (let i = 0; i < 24; i++) {
+        const d = norm([rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)]);
+        put(PTS, add(fc, d, 0.012 * Math.sqrt(rand())), shade(mix3([0.97, 0.97, 0.95], [1, 0.9, 0.93], rand() * 0.4), d), Z3, rand(), 0);
+      }
+      surfSamples.push(fc);
+    }
+  }
+}
+
 /* ---------- Music: composed live in the browser with the Web Audio API ---------- */
 const Music = (() => {
   // chords are semitones from the key's root; scales feed the melody
@@ -722,7 +965,11 @@ const Music = (() => {
     warm:   { bpm: 76, root: 63, dens: 0.38, scale: [0, 2, 4, 7, 9],  prog: [[0, 4, 7, 11], [-3, 0, 4, 7], [-7, -3, 0, 4], [-5, 0, 2, 7]] },
   };
   let ctx = null, master, lp, bus, revSend, dlySend, on = false, mode = 'bright', timer = 0, nextT = 0, step = 0;
-  let mel = 6, rest = 0, rainGain = null, noiseBuf = null;
+  let mel = 6, rest = 0, rainGain = null, noiseBuf = null, voices = 0, last = {};
+  const MAX_VOICES = 36, FX_VOICES = 20;
+  // allow a sound effect at most every `gap` seconds
+  const ready = (name, gap) => { const t = ctx.currentTime; if (t - (last[name] ?? -9) < gap) return false; last[name] = t; return true; };
+  const cleanup = (src, nodes, t) => { voices++; src.onended = () => { voices--; for (const n of nodes) n.disconnect(); }; };
   const hz = m => 440 * Math.pow(2, (m - 69) / 12);
 
   function build() {
@@ -748,7 +995,8 @@ const Music = (() => {
     const nd = noiseBuf.getChannelData(0); for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
   }
 
-  function pluck(m, t, vel = 0.16, dur = 1.8, ratio = 3.5) {
+  function pluck(m, t, vel = 0.16, dur = 1.8, ratio = 3.5, fx = false) {
+    if (voices >= (fx ? FX_VOICES : MAX_VOICES)) return;          // too busy: drop this note instead of overloading
     const f = hz(m), o = ctx.createOscillator(), mo = ctx.createOscillator(), mg = ctx.createGain(), g = ctx.createGain();
     const pan = ctx.createStereoPanner ? ctx.createStereoPanner() : null;
     o.frequency.value = f; mo.frequency.value = f * ratio;
@@ -758,6 +1006,7 @@ const Music = (() => {
     o.connect(g);
     if (pan) { pan.pan.value = Math.random() * 0.8 - 0.4; g.connect(pan); pan.connect(bus); } else g.connect(bus);
     o.start(t); mo.start(t); o.stop(t + dur + 0.05); mo.stop(t + dur + 0.05);
+    cleanup(o, [o, mo, mg, g, pan].filter(Boolean));
   }
   function pad(chord, root, t, len) {
     const out = ctx.createGain(), f = ctx.createBiquadFilter();
@@ -769,12 +1018,14 @@ const Music = (() => {
     for (const n of chord) for (const det of [-8, 7]) {
       const o = ctx.createOscillator(); o.type = 'sawtooth'; o.frequency.value = hz(root + n - 12); o.detune.value = det;
       o.connect(f); o.start(t); o.stop(t + len + 3.4);
+      o.onended = () => o.disconnect();
     }
     const b = ctx.createOscillator(), bg = ctx.createGain();
     b.frequency.value = hz(root + chord[0] - 24);
     bg.gain.setValueAtTime(0.0001, t); bg.gain.exponentialRampToValueAtTime(0.11, t + 0.8);
     bg.gain.setValueAtTime(0.11, t + len - 0.3); bg.gain.exponentialRampToValueAtTime(0.0001, t + len + 1.5);
     b.connect(bg); bg.connect(master); b.start(t); b.stop(t + len + 1.6);
+    b.onended = () => { b.disconnect(); bg.disconnect(); setTimeout(() => { f.disconnect(); out.disconnect(); }, 2500); };
   }
   function notesOf(M) {
     const out = [];
@@ -799,8 +1050,14 @@ const Music = (() => {
     if (Math.random() < 0.06) pluck(n + 12, t + beat * 0.5, 0.05, 2.4, 4);
   }
   function tick() {
-    const M = MODES[mode];
-    while (nextT < ctx.currentTime + 0.3) { schedule(step, nextT); nextT += 60 / M.bpm / 2; step++; }
+    const M = MODES[mode], eighth = 60 / M.bpm / 2;
+    if (nextT < ctx.currentTime - 0.05) {                 // the page stalled: skip ahead instead of playing every missed note at once
+      const missed = Math.ceil((ctx.currentTime - nextT) / eighth), from = step;
+      step += missed; nextT += missed * eighth;
+      const pos = step % 16;
+      if (pos !== 0 && Math.floor(from / 16) !== Math.floor(step / 16)) pad(M.prog[Math.floor(step / 16) % M.prog.length], M.root, ctx.currentTime + 0.02, (16 - pos) * eighth);
+    }
+    while (nextT < ctx.currentTime + 0.7) { schedule(step, nextT); nextT += 60 / M.bpm / 2; step++; }   // book 0.7 s ahead so a busy page can't starve the music
   }
   function rainOn(v) {
     if (!ctx) return;
@@ -834,28 +1091,31 @@ const Music = (() => {
     resume() { if (ctx && on) { ctx.resume().then(() => { nextT = ctx.currentTime + 0.1; clearInterval(timer); timer = setInterval(tick, 50); }); } },
     thirsty(w) { if (ctx) lp.frequency.setTargetAtTime(16000 * Math.pow(0.05, w), ctx.currentTime, 0.4); },
     note(id) {                                              // a soft note when you hover a flower
-      if (!on) return; const M = MODES[mode], N = notesOf(M);
-      pluck(N[(id * 3) % N.length] + 12, ctx.currentTime + 0.01, 0.07, 1.4, 4);
+      if (!on || !ready('note', 0.08)) return; const M = MODES[mode], N = notesOf(M);
+      pluck(N[(id * 3) % N.length] + 12, ctx.currentTime + 0.01, 0.07, 1.4, 4, true);
     },
     whoosh(big) {
-      if (!on) return; const t = ctx.currentTime, s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+      if (!on || !ready(big ? 'gust' : 'drag', big ? 0.22 : 0.4) || voices >= FX_VOICES) return;
+      const t = ctx.currentTime, s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
       s.buffer = noiseBuf; f.type = 'bandpass'; f.Q.value = 1.2;
       f.frequency.setValueAtTime(350, t); f.frequency.exponentialRampToValueAtTime(big ? 2600 : 1600, t + 0.25); f.frequency.exponentialRampToValueAtTime(300, t + 1.1);
       g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(big ? 0.12 : 0.06, t + 0.12); g.gain.exponentialRampToValueAtTime(0.0001, t + 1.2);
       s.connect(f); f.connect(g); g.connect(master); g.connect(revSend); s.start(t); s.stop(t + 1.3);
-      if (big) { const M = MODES[mode], N = notesOf(M); for (let k = 0; k < 3; k++) pluck(N[N.length - 1 - (Math.random() * 5 | 0)], t + 0.08 + k * 0.09, 0.06, 2, 4); }
+      cleanup(s, [s, f, g]);
+      if (big && ready('chime', 0.6)) { const M = MODES[mode], N = notesOf(M); for (let k = 0; k < 3; k++) pluck(N[N.length - 1 - (Math.random() * 5 | 0)], t + 0.08 + k * 0.09, 0.06, 2, 4, true); }
     },
     water() {
-      if (!on) return; const t = ctx.currentTime;
+      if (!on || !ready('water', 1)) return; const t = ctx.currentTime;
       for (let k = 0; k < 9; k++) {
         const o = ctx.createOscillator(), g = ctx.createGain(), tt = t + Math.random() * 1.2, f0 = 900 + Math.random() * 1400;
         o.frequency.setValueAtTime(f0, tt); o.frequency.exponentialRampToValueAtTime(f0 * 0.35, tt + 0.07);
         g.gain.setValueAtTime(0.0001, tt); g.gain.exponentialRampToValueAtTime(0.07, tt + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, tt + 0.12);
         o.connect(g); g.connect(bus); o.start(tt); o.stop(tt + 0.15);
+        cleanup(o, [o, g]);
       }
     },
     shimmer() {
-      if (!on) return; const M = MODES[mode], N = notesOf(M), t = ctx.currentTime;
+      if (!on || !ready('shimmer', 1.5)) return; const M = MODES[mode], N = notesOf(M), t = ctx.currentTime;
       for (let k = 0; k < 14; k++) pluck(N[k % N.length] + (k >= N.length ? 12 : 0), t + k * 0.07, 0.09, 2.6, 4);
     },
   };
@@ -872,8 +1132,17 @@ const INFO = {
   bells: ['Bells of Ireland', 'Good luck'],
   euc: ['Eucalyptus', 'Healing and protection'],
   ribbon: ['Gold ribbon', 'Wealth, holding it all together'],
+  tulip: ['Tulip', 'Joy and cheerful thoughts'],
+  lavender: ['Lavender', 'Calm, devotion and serenity'],
+  carnation: ['Carnation', 'Gratitude and admiration'],
+  lily: ['Lily', 'Purity, renewal and abundance'],
+  lotus: ['Lotus', 'Prosperity, purity and blessings'],
+  daisy: ['Daisies', 'Friendship, innocence and cheer'],
+  breath: ['Baby’s breath', 'Everlasting love and purity'],
 };
-const MEANINGS = { l: 'good luck', p: 'prosperity', s: 'success', b: 'new beginnings', h: 'healing', r: 'love' };
+const MEANINGS = { l: 'good luck', p: 'prosperity', s: 'success', b: 'new beginnings', h: 'healing', r: 'love',
+  j: 'joy', c: 'calm', g: 'gratitude', u: 'peace', k: 'blessings', f: 'friendship' };
+const WISHES = 'lpsbhrjcgukf';
 const FL = [null];                 // FL[id] = { kind, c, rx, ry, k: [x, y, z, wiltType] }
 function begin(kind, c, rx, ry, kc, kt) { FL.push({ kind, c, rx, ry, k: [kc[0], kc[1], kc[2], kt] }); CUR = FL.length - 1; }
 function end() { CUR = 0; }
@@ -898,21 +1167,26 @@ function buildScene(cfg) {
   addBlade([0.25, -0.8, 0.2], [1, -0.5, 0.3], 0.55, 0.12, 800);
 
   // tall spikes at the back
-  const spikeT = []; if (has('s')) spikeT.push('glad'); if (has('l')) spikeT.push('bells');
+  const spikeT = []; if (has('s')) spikeT.push('glad'); if (has('l')) spikeT.push('bells'); if (has('c')) spikeT.push('lavender');
   const SP = [
     [[-0.42, 0.75, -0.15], [-0.95, 2.02, -0.3]], [[0.25, 1.15, -0.25], [0.52, 2.08, -0.38]],
     [[1.02, 0.85, -0.3], [1.42, 1.78, -0.42]], [[-1.25, 0.1, -0.15], [-1.62, 1.15, -0.3]],
   ];
   SP.forEach(([b0, t0], i) => {
-    const kind = spikeT.length === 2 ? (i < 2 ? 'glad' : 'bells') : spikeT[0];
+    const kind = spikeT.length === 2 && !has('c') ? (i < 2 ? 'glad' : 'bells') : spikeT[i % (spikeT.length || 1)];
     const b = J(b0), t = J(t0);
     if (!kind) { addBlade(b, sub(t, b), dist(b, t) * 1.05, 0.06, 1100); stemFrom(b); return; }
     const mid = scale(add(b, t), 0.5);
     begin(kind, add(mid, [0, 0.12, 0.1]), 0.26, 0.62, b, 1);
     if (kind === 'glad') addGladiolus(b, t, def ? (i % 2 ? GLAD.red : GLAD.orange) : pick([GLAD.red, GLAD.orange]));
+    else if (kind === 'lavender') lavenderBunch(b, t);
     else addBellsSpike(b, t, 9);
     end(); stemFrom(b);
   });
+
+  function lavenderBunch(b, t) {
+    for (let k = -1; k <= 1; k++) addLavender(add(b, [k * 0.03, 0, 0]), add(t, [k * 0.2 + rnd(-0.05, 0.05), -Math.abs(k) * 0.16, k * 0.05]));
+  }
 
   // eucalyptus sprigs at the sides
   const EU = [[[-0.85, -0.55, 0.1], [-1.35, -0.35, 0.2], [-1.68, -0.85, 0.15]], [[0.95, 0.35, 0.0], [1.35, 0.6, 0.05], [1.66, 0.3, 0.0]]];
@@ -925,19 +1199,31 @@ function buildScene(cfg) {
 
   // big heads, then small ones
   let big = []; if (has('p')) big.push('peony'); if (has('l')) big.push('sunflower'); if (has('r')) big.push('rose');
+  if (has('j')) big.push('tulip'); if (has('g')) big.push('carnation'); if (has('u')) big.push('lily'); if (has('k')) big.push('lotus');
   if (!def) for (let i = big.length - 1; i > 0; i--) { const j = rand() * (i + 1) | 0; [big[i], big[j]] = [big[j], big[i]]; }
   const round = big.length > 0;
-  if (!round) big = has('b') ? ['marigold'] : has('s') ? ['glad'] : ['euc'];
-  const SIZE = { peony: [0.44, 0.36, 0.22], sunflower: [0.21, 0.16, 0.11], rose: [0.36, 0.3, 0.2], marigold: [0.28, 0.23, 0.17] };
-  const REACH = { peony: 1.05, sunflower: 2.2, rose: 1.0, marigold: 1.05 };
+  if (!round) big = has('b') ? ['marigold'] : has('f') ? ['daisy'] : has('s') ? ['glad'] : has('c') ? ['lavender'] : ['euc'];
+  const SIZE = { peony: [0.44, 0.36, 0.22], sunflower: [0.21, 0.16, 0.11], rose: [0.36, 0.3, 0.2], marigold: [0.28, 0.23, 0.17],
+    tulip: [0.3, 0.26, 0.18], carnation: [0.25, 0.21, 0.15], lily: [0.44, 0.38, 0.26], lotus: [0.36, 0.3, 0.21], daisy: [0.12, 0.1, 0.075] };
+  const REACH = { peony: 1.05, sunflower: 2.2, rose: 1.0, marigold: 1.05, tulip: 0.8, carnation: 1.05, lily: 0.95, lotus: 1.0, daisy: 2.4 };
   const head = (kind, c, a, sz, n) => {
     if (kind === 'glad') { begin('glad', add(c, [0, 0.35, 0]), 0.22, 0.5, c, 1); addGladiolus(add(c, [0, -0.2, 0]), add(c, [0.1 * Math.sign(c[0] || 1), 0.95, -0.1]), pick([GLAD.red, GLAD.orange])); end(); return; }
+    if (kind === 'lavender') { begin('lavender', add(c, [0, 0.45, 0]), 0.3, 0.55, c, 1); lavenderBunch(add(c, [0, -0.15, -0.05]), add(c, [0.15 * Math.sign(c[0] || 1), 0.95, -0.1])); end(); return; }
+    if (kind === 'daisy') {
+      const R = SIZE.daisy[sz]; begin('daisy', c, R * REACH.daisy, R * REACH.daisy, c, 0);
+      for (let k = 0; k < 3; k++) { const o = [Math.cos(k * 2.1 + 0.4) * R * 1.3, Math.sin(k * 2.1 + 0.4) * R * 1.3, rnd(-0.03, 0.03)]; addDaisy(add(c, o), add(a, [o[0] * 2, o[1] * 2, 0]), R * rnd(0.85, 1.1)); }
+      end(); return;
+    }
     if (kind === 'euc') { const sg = Math.sign(c[0] || 1); begin('euc', c, 0.4, 0.3, c, 1); addEucalyptus(c, add(c, [sg * 0.3, 0.35, 0.05]), add(c, [sg * 0.65, 0.15, 0]), [0.42, 0.48, 0.4]); end(); return; }
     const R = SIZE[kind][sz];
     begin(kind, c, R * REACH[kind], R * REACH[kind], c, 0);
     if (kind === 'peony') addPeony(c, a, R, def ? (n === 0 ? PEONY.pink : PEONY.coral) : pick([PEONY.pink, PEONY.coral]), [1, 0.8, 0.45][sz]);
     else if (kind === 'rose') addPeony(c, a, R, pick([ROSE.red, ROSE.crimson]), [1, 0.8, 0.45][sz], ROSE_RINGS);
     else if (kind === 'sunflower') addSunflower(c, a, R);
+    else if (kind === 'tulip') addTulip(c, norm(add(a, [0, 1.1, -0.2])), R, pick([TULIP.red, TULIP.yellow, TULIP.pink, TULIP.purple]));
+    else if (kind === 'carnation') addCarnation(c, a, R, pick([CARN.pink, CARN.red, CARN.white, CARN.coral]));
+    else if (kind === 'lily') addLily(c, a, R);
+    else if (kind === 'lotus') addLotus(c, norm(add(a, [0, 0.6, 0])), R);
     else addMarigold(c, a, R, def ? MARI.orange : pick([MARI.orange, MARI.gold]));
     end();
   };
@@ -946,16 +1232,24 @@ function buildScene(cfg) {
     [[-0.08, 0.98, 0.18], [-0.1, 0.45, 1], 1], [[0.86, 0.78, 0.05], [0.4, 0.3, 1], 1],
   ];
   H.forEach(([c0, a, sz], i) => { const c = J(c0); head(big[i % big.length], c, a, sz, i); stemFrom(add(c, [0, 0, -0.12])); });
+  if (big.length > 4) [[[-0.2, 1.62, 0.05], [-0.15, 0.5, 1]], [[0.88, 1.42, -0.05], [0.3, 0.5, 1]]].slice(0, big.length - 4).forEach(([c0, a], i) => {
+    const c = J(c0); head(big[4 + i], c, a, 1, 8 + i); stemFrom(add(c, [0, 0, -0.12]));
+  });
   const SS = [[[-0.66, -0.4, 0.5], [-0.3, -0.2, 1]], [[0.62, 0.22, 0.5], [0.3, 0.1, 1]], [[0.3, -0.62, 0.48], [0.15, -0.25, 1]]];
   SS.forEach(([c0, a], i) => {
     const c = J(c0);
-    if (has('b')) {
+    if (has('f') && (!has('b') || i % 2)) head('daisy', c, a, 2, i + 4);
+    else if (has('b')) {
       begin('marigold', c, 0.2, 0.2, c, 0);
       addMarigold(c, a, [0.19, 0.17, 0.15][i], def ? [MARI.orange, MARI.gold, MARI.orange][i] : pick([MARI.orange, MARI.gold]));
       end();
     } else if (round) head(big[(i + 1) % big.length], c, a, 2, i + 4);
     else return;
     stemFrom(add(c, [0, 0, -0.12]));
+  });
+
+  if (has('u')) [[[-0.2, 0.2, -0.12], [-0.65, 0.85, -0.1], [-0.98, 1.28, -0.2]], [[0.3, 0.25, -0.15], [0.75, 0.7, -0.1], [1.08, 1.15, -0.2]]].forEach(([a, c, b]) => {
+    begin('breath', bez(a, c, b, 0.7), 0.35, 0.3, a, 1); addBabysBreath(a, c, b); end(); stemFrom(a, [0.42, 0.55, 0.36]);
   });
 
   // cascading orchid spray
@@ -970,6 +1264,9 @@ function buildScene(cfg) {
   } else if (has('h')) {
     begin('euc', bez(oa, oc, ob, 0.55), 0.42, 0.5, oa, 0);
     addEucalyptus(oa, oc, ob, [0.42, 0.48, 0.4]); end(); stemFrom(oa, [0.42, 0.48, 0.4]);
+  } else if (has('u')) {
+    begin('breath', bez(oa, oc, ob, 0.55), 0.42, 0.5, oa, 0);
+    addBabysBreath(oa, oc, ob); end(); stemFrom(oa, [0.42, 0.55, 0.36]);
   }
 
   // every stem runs to the tie point, crosses there and splays below
@@ -991,7 +1288,7 @@ function buildScene(cfg) {
   const bins = new Map(), bh = 0.022;
   surfSamples.forEach((p, i) => { const k = Math.floor(p[1] / bh); if (!bins.has(k)) bins.set(k, []); bins.get(k).push(i); });
   let made = 0, guard = 0;
-  while (made < 3800 && guard++ < 250000) {
+  while (made < (LITE ? 1800 : 3800) && guard++ < 250000) {
     const a = surfSamples[rand() * surfSamples.length | 0];
     const row = bins.get(Math.floor(a[1] / bh) + (rand() * 3 | 0) - 1); if (!row) continue;
     const b = surfSamples[row[rand() * row.length | 0]], dx = Math.abs(a[0] - b[0]);
@@ -1013,7 +1310,68 @@ function buildSky() {
   for (let i = 0; i < 420; i++) push([(r() - 0.5) * 8, -2.9 + r() * 5.8, -1.6 + r() * 2.8], r(), 2);
   for (let i = 0; i < 520; i++) push([(r() - 0.5) * 8, -2.9 + r() * 5.8, -1.8 + r() * 3.0], r(), 4);
   for (let i = 0; i < 150; i++) push([(r() - 0.5) * 8, -2.9 + r() * 5.8, -1.4 + r() * 2.4], r(), 5);
+  for (let sh = 0; sh < 10; sh++) for (let i = 0; i < 140; i++) {          // fireworks: 10 shells, each point a direction
+    const th = r() * TAU, ph = Math.acos(r() * 2 - 1), sp = 0.6 + 0.4 * r();
+    push([Math.sin(ph) * Math.cos(th) * sp, Math.cos(ph) * sp, Math.sin(ph) * Math.sin(th) * sp * 0.6], (sh + r() * 0.999) / 10, 6);
+  }
+  for (const x of [-1.95, -1.35, -0.75, 0.75, 1.35, 1.95]) {                // diyas: clay lamps with a flame
+    const c = [x, -1.78, 0.45];
+    for (let i = 0; i < 140; i++) {
+      const th = r() * TAU, ph = Math.PI / 2 + r() * Math.PI / 2;
+      push([c[0] + 0.13 * Math.cos(th) * Math.sin(ph), c[1] + 0.06 * Math.cos(ph), c[2] + 0.08 * Math.sin(th) * Math.sin(ph)], r(), 7);
+    }
+    push([c[0], c[1] + 0.075, c[2]], r(), 8);
+  }
+  for (let k = 0; k < 2; k++) for (let i = 0; i < 38; i++) {               // fairy lights on two strands
+    const x = -2.5 + 5 * i / 37, y = (k ? 1.86 : 2.2) - (k ? 0.3 : 0.38) * (1 - (x / 2.5) ** 2);
+    push([x, y, -0.3], (i % 4 + r() * 0.9) / 4, 9);
+  }
+  for (let i = 0; i < 26; i++) push([(r() - 0.5) * 5, -1.8 + r() * 3.8, -1.2 + r() * 0.6], r(), 10);   // Holi colour clouds
   return S;
+}
+
+/* ---------- Gift wrap: a paper pouch tied with gold, made of points ---------- */
+function buildWrap(seed) {
+  _s = (seed ^ 0x9e3779b9) >>> 0 || 3;
+  const W = [], T = [0.02, -1.42, 0.12], y0 = T[1] + 0.02, y1 = 1.78, PAN = 8;
+  const paper = [[0.76, 0.6, 0.42], [0.94, 0.74, 0.76], [0.94, 0.9, 0.81], [0.22, 0.24, 0.4]][rand() * 4 | 0];
+  const prof = s => s < 0.6 ? 0.1 + 0.86 * Math.sin(s / 0.6 * Math.PI / 2) : s < 0.88 ? 0.96 - 0.74 * smooth(0.6, 0.88, s) : 0.22 + 0.28 * Math.pow((s - 0.88) / 0.12, 1.3);
+  const panelOf = th => Math.round(th / (TAU / PAN)) * TAU / PAN;
+  const N = LITE ? 26000 : 56000;
+  for (let i = 0; i < N; i++) {
+    const s = Math.pow(rand(), 0.85), th = rnd(0, TAU);
+    if (s > 0.97 - 0.05 * Math.abs(Math.sin(th * 7))) continue;          // scalloped top edge
+    const fold = Math.sin(9 * th + 3 * s) * 0.6 + Math.sin(23 * th - 5 * s) * 0.4;
+    const r = prof(s) * (1 + 0.05 * fold), y = y0 + s * (y1 - y0);
+    const slope = (prof(Math.min(1, s + 0.01)) - prof(Math.max(0, s - 0.01))) / 0.02 / (y1 - y0);
+    let c = scale(paper, 0.82 + 0.2 * fold);
+    if (rand() < 0.05) c = scale(c, 0.78);                                 // paper fibres
+    W.push(T[0] + r * Math.cos(th), y, T[2] + r * Math.sin(th) * 0.85, ...shade(c, norm([Math.cos(th), -slope, Math.sin(th)])), panelOf(th), rand());
+  }
+  const yn = y0 + 0.88 * (y1 - y0), rn = 0.235, gold = [0.96, 0.75, 0.3], dark = [0.7, 0.46, 0.14], front = panelOf(Math.PI / 2);
+  const g = n => shade(mix3(dark, gold, 0.45 + 0.55 * rand()), n, 0.9);
+  for (let i = 0; i < 2400; i++) {
+    const th = rnd(0, TAU), n = [Math.cos(th), 0, Math.sin(th)];
+    W.push(T[0] + rn * n[0], yn + rnd(-0.05, 0.05), T[2] + rn * n[2] * 0.85, ...g(n), panelOf(th), rand());
+  }
+  const K = [T[0], yn, T[2] + rn * 0.85 + 0.03], S = 1.6;
+  for (const side of [-1, 1]) {
+    for (let i = 0; i < 2600; i++) {
+      const th = rand() * TAU, v = rnd(-1, 1);
+      const t = norm([side * 0.12 * Math.sin(th), 0.08 * Math.cos(th) + 0.03 * Math.sin(th), 0.015 * Math.sin(th)]);
+      const w = norm(add([0, 0, 0.75], [-t[1], t[0], 0], 0.65));
+      const p = add([K[0] + side * 0.12 * S * (1 - Math.cos(th)), K[1] + (0.08 * Math.sin(th) + 0.03 * (1 - Math.cos(th))) * S, K[2] + 0.02 * (1 - Math.cos(th))], w, v * 0.05);
+      W.push(...p, ...g(norm(cross(t, w))), front, rand());
+    }
+    const d = norm([side * 0.42, -1, 0.18]), w0 = norm(cross(d, [0, 0, 1]));
+    for (let i = 0; i < 1600; i++) {
+      const s = rand(), v = rnd(-1, 1);
+      if (s > 1 - 0.09 * (0.5 + 0.5 * v * side)) continue;
+      const tw = 0.7 * Math.sin(s * 3.2 + side), w = add(scale(w0, Math.cos(tw)), cross(d, w0), Math.sin(tw));
+      W.push(...add(add(K, d, s * 0.5), w, v * 0.045), ...g(norm(cross(d, w))), front, rand());
+    }
+  }
+  return W;
 }
 
 /* ---------- Encoding a bouquet into a link ---------- */
@@ -1021,7 +1379,7 @@ const b64e = o => btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stri
 function b64d(s) {
   try {
     const o = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0))));
-    const m = [...new Set(String(o.m || '').replace(/[^lpsbhr]/g, ''))].join('');
+    const m = [...new Set(String(o.m || '').replace(/[^lpsbhrjcgukf]/g, ''))].join('');
     if (!m) return null;
     const str = (v, n) => typeof v === 'string' ? v.slice(0, n) : '';
     return { s: (Number(o.s) >>> 0) || 1, m, t: str(o.t, 24), f: str(o.f, 24), n: str(o.n, 160) };
@@ -1098,15 +1456,23 @@ addEventListener('pointermove', e => {
   const r = nameCv.getBoundingClientRect();
   nameMouse.x = e.clientX - r.left; nameMouse.y = e.clientY - r.top;
 });
-document.addEventListener('pointerleave', () => { nameMouse.x = nameMouse.y = -1e4; });
+const nameAway = () => { nameMouse.x = nameMouse.y = -1e4; };
+document.documentElement.addEventListener('mouseleave', nameAway);
+addEventListener('blur', nameAway);
+addEventListener('pointerup', e => { if (e.pointerType !== 'mouse') nameAway(); });
+addEventListener('pointercancel', nameAway);
 nameH1.addEventListener('pointerdown', e => {
   const r = nameCv.getBoundingClientRect(); burstName(e.clientX - r.left, e.clientY - r.top);
 });
 
 /* ---------- Header text for a received bouquet ---------- */
 const hiEl = $('hi'), noteEl = $('note'), nameTextEl = $('nameText');
-function setHeader(meta) {
-  if (!meta) {
+function setHeader(meta, wrapped) {
+  if (meta && wrapped) {
+    hiEl.textContent = meta.f ? `${meta.f} sent you something` : 'Someone sent you something';
+    nameText = meta.t ? `For ${meta.t}` : 'For you'; noteEl.hidden = true;
+    document.title = meta.t ? `A gift for ${meta.t}` : 'A gift for you';
+  } else if (!meta) {
     hiEl.textContent = 'Hi!'; nameText = 'I’m Arush'; noteEl.hidden = true; document.title = 'Arush';
   } else {
     hiEl.textContent = meta.f ? `${meta.f} sent you a bouquet` : 'Someone sent you a bouquet';
@@ -1126,7 +1492,7 @@ function setHeader(meta) {
 console.log(
   '%c\n      ✿       ✿\n   ✿   \\  ✿  /   ✿\n     \\  \\ | /  /\n      \\__\\|/__/\n          |\n         /|\\\n',
   'color:#f2c25a;font-size:13px;line-height:1.25');
-console.log('%cHi, you found the back door.%c\nEvery flower here is points and lines in plain WebGL, no libraries.\nMore of my work: https://github.com/404rush\n\npsst: ↑ ↑ ↓ ↓ ← → ← → B A',
+console.log('%cHi, you found the back door.%c\nEvery flower here is points and lines in plain WebGL, no libraries.\nMore of my work: https://github.com/404rush   ﹏𓊝﹏\n\npsst: ↑ ↑ ↓ ↓ ← → ← → B A',
   'font:600 15px Georgia,serif;color:#f4efe8', 'font:13px ui-sans-serif,system-ui;color:#b9b0a4');
 
 /* ---------- WebGL ---------- */
@@ -1138,7 +1504,7 @@ if (!gl) {
   attribute vec3 aPos, aCol, aVec, aSFI;
   uniform mat3 uR; uniform float uT, uF, uAsp, uPs, uAlpha, uBias, uHair, uCy;
   uniform float uHi, uWilt, uGold, uWaterT, uGrow; uniform vec3 uTie, uTint;
-  uniform vec4 uK[32]; uniform vec4 uG[8]; uniform vec4 uGd[8];
+  uniform vec4 uK[32]; uniform vec4 uG[8]; uniform vec4 uGd[8]; uniform float uGustOn; uniform vec4 uGc[8]; uniform float uHoliOn;
   varying vec4 vC;
   vec3 flow(vec3 p, float t){
     return vec3(
@@ -1173,19 +1539,25 @@ if (!gl) {
       }
       col = mix(col, col*vec3(0.78, 0.64, 0.46), uWilt*0.65);
     }
-    vec3 base = p;
-    for (int i = 0; i < 8; i++) {                         // gusts of wind
-      float age = uT - uG[i].w;
-      if (age > 0.0 && age < 6.0 && uGd[i].w > 0.0) {
-        vec3 d = base - uG[i].xyz;
-        float f = exp(-dot(d.xy, d.xy) / 0.32);
-        bool dirl = dot(uGd[i].xyz, uGd[i].xyz) > 0.0001;
-        float env = smoothstep(0.0, 0.14, age) * exp(-max(age - 0.14, 0.0) * (dirl ? 2.2 : 1.3));
-        vec3 rad = normalize(vec3(d.xy, (s - 0.5)*0.6) + vec3(0.0001));
-        vec3 dir = dirl ? normalize(uGd[i].xyz)*0.75 + rad*0.35 : rad;
-        vec3 jit = vec3(sin(s*91.0 + age*3.0), cos(s*57.0 + age*2.6), sin(s*33.0 + age*1.7));
-        p += (dir + jit*0.45) * uGd[i].w * f * env * (0.35 + 1.7*s*s);
+    if (uGustOn > 0.5) {                                  // gusts of wind
+      vec3 base = p, push = vec3(0.0), tint = vec3(0.0); float tw = 0.0;
+      for (int i = 0; i < 8; i++) {
+        float age = uT - uG[i].w;
+        if (age > 0.0 && age < 3.5 && uGd[i].w > 0.0) {
+          vec3 d = base - uG[i].xyz;
+          float f = exp(-dot(d.xy, d.xy) / 0.32);
+          bool dirl = dot(uGd[i].xyz, uGd[i].xyz) > 0.0001;
+          float env = smoothstep(0.0, 0.14, age) * exp(-max(age - 0.14, 0.0) * (dirl ? 2.2 : 1.3));
+          vec3 rad = normalize(vec3(d.xy, (s - 0.5)*0.6) + vec3(0.0001));
+          vec3 dir = dirl ? normalize(uGd[i].xyz)*0.75 + rad*0.35 : rad;
+          vec3 jit = vec3(sin(s*91.0 + age*3.0), cos(s*57.0 + age*2.6), sin(s*33.0 + age*1.7));
+          push += (dir + jit*0.45) * uGd[i].w * f * env * (0.35 + 1.7*s*s);
+          float cw = f * exp(-age*0.6) * uHoliOn; tint += uGc[i].rgb * cw; tw += cw;
+        }
       }
+      if (tw > 0.001) col = mix(col, tint / tw, clamp(tw*1.3, 0.0, 0.8));
+      float pl = length(push);                            // many gusts at once can't add up to a storm
+      p += push * min(1.0, 0.8 / max(pl, 0.0001));
     }
     p += 0.04 * flow(p, uT);
     p += 0.011 * flow(p*3.7 + 4.0, uT*1.9);
@@ -1216,13 +1588,36 @@ if (!gl) {
   const FS = `precision mediump float; varying vec4 vC; void main(){ gl_FragColor = vec4(vC.rgb*vC.a, vC.a); }`;
   const SKY_VS = `
   attribute vec3 aPos; attribute vec2 aST;
-  uniform mat3 uR; uniform float uT, uF, uAsp, uCy, uPs, uFire, uSnow, uStars, uGold, uRain, uPetal;
+  uniform mat3 uR; uniform float uT, uF, uAsp, uCy, uPs, uFire, uSnow, uStars, uGold, uRain, uPetal, uFw, uDiya, uLights, uHoli;
   uniform vec3 uPetalCol;
   varying vec4 vC; varying float vGlow, vRot;
   void main(){
     float s = aST.x, ty = aST.y; vec3 p = aPos; vec3 c; float a; float size;
     vGlow = 0.0; vRot = 0.0;
-    if (ty > 3.5 && ty < 4.5) {                           // rain
+    if (ty > 5.5) {
+      if (ty < 6.5) {                                     // fireworks
+        float sh = floor(s*10.0), fr = fract(s*10.0), cyc = uT/3.2 + sh*0.37, k = floor(cyc), age = fract(cyc)*3.2;
+        float h1 = fract(sin((k + sh*13.0)*12.9898)*43758.5453), h2 = fract(sin((k + sh*7.0)*78.233)*12345.678), h3 = fract(sin((k*3.0 + sh)*39.425)*9876.54);
+        vec3 ctr = vec3(-1.8 + 3.6*h1, 0.9 + 1.2*h2, -0.8 + 0.6*h3);
+        p = ctr + aPos * 0.9 * (1.0 - exp(-min(age, 1.8)*2.2)) - vec3(0.0, 0.1*age*age, 0.0);
+        c = mix(0.55 + 0.45*cos(6.2831*(h3 + vec3(0.0, 0.33, 0.67))), vec3(1.0, 0.85, 0.5), uGold*0.7);
+        a = uFw * 1.5 * clamp(1.0 - age/2.6, 0.0, 1.0) * step(0.12, age) * (0.6 + 0.4*fr); size = 4.6; vGlow = 1.0;
+      } else if (ty < 7.5) {                              // diya bowl
+        c = mix(vec3(0.6, 0.27, 0.11), vec3(0.98, 0.72, 0.3), step(0.82, s)); a = uDiya; size = 2.0;
+      } else if (ty < 8.5) {                              // diya flame
+        float fl = 0.75 + 0.25*sin(uT*17.0 + s*40.0)*sin(uT*7.3 + s*9.0);
+        p.x += 0.008*sin(uT*9.0 + s*20.0); c = vec3(1.0, 0.68, 0.24); a = uDiya*fl*1.3; size = 18.0*fl; vGlow = 1.0;
+      } else if (ty < 9.5) {                              // fairy lights
+        float idx = floor(s*4.0);
+        c = idx < 1.0 ? vec3(1.0, 0.3, 0.25) : idx < 2.0 ? vec3(1.0, 0.8, 0.35) : idx < 3.0 ? vec3(0.4, 1.0, 0.5) : vec3(0.45, 0.65, 1.0);
+        a = uLights * (0.45 + 0.55*pow(0.5 + 0.5*sin(uT*2.0 + s*30.0), 2.0)); size = 7.0; vGlow = 1.0;
+      } else {                                            // Holi colour clouds
+        p += 0.3*vec3(sin(uT*0.1 + s*20.0), cos(uT*0.08 + s*13.0), 0.0);
+        float idx = floor(s*5.0);
+        c = idx < 1.0 ? vec3(1.0, 0.25, 0.6) : idx < 2.0 ? vec3(1.0, 0.85, 0.2) : idx < 3.0 ? vec3(0.25, 0.9, 0.45) : idx < 4.0 ? vec3(0.3, 0.55, 1.0) : vec3(1.0, 0.5, 0.15);
+        a = uHoli * 0.2; size = 70.0; vGlow = 1.0;
+      }
+    } else if (ty > 3.5 && ty < 4.5) {                           // rain
       p.y = mod(p.y - uT*(3.0 + 1.4*s) + 2.9 - uCy, 5.8) - 2.9 + uCy;
       c = vec3(0.74, 0.82, 0.96); a = uRain * (0.22 + 0.3*s); size = 11.0 + 7.0*s; vGlow = 2.0;
     } else if (ty > 4.5) {                                // drifting petals
@@ -1276,16 +1671,49 @@ if (!gl) {
     for (const n of unis) U[n] = gl.getUniformLocation(p, n);
     return { p, loc, U };
   }
+  const WRAP_VS = `
+  attribute vec3 aPos, aCol; attribute vec2 aInfo;
+  uniform mat3 uR; uniform float uT, uF, uAsp, uCy, uPs, uOpen; uniform vec3 uTie;
+  varying vec3 vCol;
+  void main(){
+    float th = aInfo.x, s = aInfo.y;
+    vec3 p = aPos;
+    float wait = 1.0 - step(0.0001, uOpen);
+    float wig = 0.05 * sin(uT*11.0) * pow(max(0.0, sin(uT*0.8)), 24.0) * wait;   // an impatient little wiggle
+    vec3 rp = p - uTie; float cw = cos(wig), sw = sin(wig);
+    p = uTie + vec3(rp.x*cw - rp.y*sw, rp.x*sw + rp.y*cw, rp.z);
+    p.y += 0.025 * sin(uT*1.6) * wait;
+    if (uOpen > 0.0) {                                    // each panel swings open like a petal, then turns to dust
+      vec3 radial = vec3(cos(th), 0.0, sin(th)), k = vec3(sin(th), 0.0, -cos(th)), hinge = uTie + radial*0.1, v = p - hinge;
+      float a = 1.9 * uOpen*uOpen*(3.0 - 2.0*uOpen);
+      v = v*cos(a) + cross(k, v)*sin(a) + k*dot(k, v)*(1.0 - cos(a));
+      p = hinge + v + vec3(sin(s*50.0), -0.6 - s, cos(s*70.0)) * smoothstep(0.35, 1.0, uOpen) * (0.3 + s) * 0.9;
+    }
+    p += 0.012 * vec3(sin(p.y*2.0 + uT*0.5), 0.0, cos(p.x*2.0 + uT*0.4));
+    vec3 q = uR * p; float w = 6.0 - q.z;
+    gl_Position = vec4(q.x*uF/uAsp, (q.y - uCy)*uF, (-q.z*0.15)*w, w);
+    gl_PointSize = uPs * 6.0 / w * (1.0 - smoothstep(0.45, 1.0, uOpen));
+    vCol = aCol;
+  }`;
+  const WRAP_FS = `precision mediump float; varying vec3 vCol; void main(){ gl_FragColor = vec4(vCol, 1.0); }`;
+  const WRAP = program(WRAP_VS, WRAP_FS, ['aPos', 'aCol', 'aInfo'], ['uR', 'uT', 'uF', 'uAsp', 'uCy', 'uPs', 'uOpen', 'uTie']);
+  let wrapBuf = null, wrapN = 0;
+  function setWrap(seed) {
+    if (wrapBuf) gl.deleteBuffer(wrapBuf);
+    const d = buildWrap(seed); wrapBuf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, wrapBuf);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(d), gl.STATIC_DRAW); wrapN = d.length / 8;
+  }
   const MAIN = program(VS, FS, ['aPos', 'aCol', 'aVec', 'aSFI'],
-    ['uR', 'uT', 'uF', 'uAsp', 'uPs', 'uAlpha', 'uBias', 'uHair', 'uCy', 'uHi', 'uWilt', 'uGold', 'uWaterT', 'uGrow', 'uTie', 'uTint', 'uK[0]', 'uG[0]', 'uGd[0]']);
-  const SKY = program(SKY_VS, SKY_FS, ['aPos', 'aST'], ['uR', 'uT', 'uF', 'uAsp', 'uCy', 'uPs', 'uFire', 'uSnow', 'uStars', 'uGold', 'uRain', 'uPetal', 'uPetalCol']);
+    ['uR', 'uT', 'uF', 'uAsp', 'uPs', 'uAlpha', 'uBias', 'uHair', 'uCy', 'uHi', 'uWilt', 'uGold', 'uWaterT', 'uGrow', 'uTie', 'uTint', 'uK[0]', 'uG[0]', 'uGd[0]', 'uGustOn', 'uGc[0]', 'uHoliOn']);
+  const SKY = program(SKY_VS, SKY_FS, ['aPos', 'aST'], ['uR', 'uT', 'uF', 'uAsp', 'uCy', 'uPs', 'uFire', 'uSnow', 'uStars', 'uGold', 'uRain', 'uPetal', 'uPetalCol', 'uFw', 'uDiya', 'uLights', 'uHoli']);
 
   let B = null;
   const K = new Float32Array(128);
   function upload() {
     if (B) for (const k in B) gl.deleteBuffer(B[k].b);
     const buf = arr => { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(arr), gl.STATIC_DRAW); return { b, n: arr.length / 12 }; };
-    B = { pts: buf(PTS), hair: buf(HAIR), conn: buf(CONN) };
+    const thin = (arr, keep) => { if (keep >= 1) return arr; const o = []; for (let i = 0; i < arr.length; i += 12) if (arr[i + 9] < keep) for (let k = 0; k < 12; k++) o.push(arr[i + k]); return o; };
+    B = { pts: buf(thin(PTS, LITE ? 0.45 : 1)), hair: buf(HAIR), conn: buf(CONN) };
     PTS.length = HAIR.length = CONN.length = 0;
     K.fill(0);
     for (let i = 1; i < FL.length && i < 32; i++) K.set(FL[i].k, i * 4);
@@ -1306,20 +1734,54 @@ if (!gl) {
   /* --- state --- */
   const Q = new URLSearchParams(location.search);
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches, speed = reduce ? 0.25 : 1;
-  const G = new Float32Array(32).fill(0), GD = new Float32Array(32);
+  const G = new Float32Array(32).fill(0), GD = new Float32Array(32), GC = new Float32Array(32);
+  const HOLI_COLS = [[1, 0.2, 0.55], [1, 0.82, 0.15], [0.2, 0.85, 0.4], [0.3, 0.5, 1], [1, 0.45, 0.1], [0.7, 0.3, 1]];
   for (let i = 0; i < 8; i++) G[i * 4 + 3] = -100;
-  let gi = 0;
   const st = {
     t: 0, paused: false, mouse: { x: 0, y: 0, tx: 0, ty: 0 }, tilt: null,
     wilt: 0, wiltTarget: 0, gold: 0, goldTarget: 0, waterT: -100, spinT: -100,
     hi: 0, ptr: null, tapShow: 0, R: [1, 0, 0, 0, 1, 0, 0, 0, 1], F: 2.3, cy: -0.16,
     fire: 0, stars: 0, snow: 0, rain: 0, petal: 0, tint: [1, 1, 1], tintT: [1, 1, 1], petalCol: [1, 0.8, 0.86],
-    growT: -100, breezeT: 4, mood: null, lastActive: performance.now(), thirstyShown: false, cfg: DEFAULT, recv: null,
+    fw: 0, fwT: 0, diya: 0, diyaT: 0, lights: 0, lightsT: 0, holi: 0, holiT: 0, day: null, hold: null, tipAcc: 0, tipN: 0,
+    growT: -100, breezeT: 4, mood: null, sky: 'night', wrapped: false, openT: -100, lastActive: performance.now(), thirstyShown: false, cfg: DEFAULT, recv: null,
   };
   function gust(origin, dir, strength) {
-    G.set([origin[0], origin[1], origin[2], st.t], gi * 4); GD.set([dir[0], dir[1], dir[2], strength], gi * 4);
-    gi = (gi + 1) % 8;
+    let slot = 0, oldest = Infinity;
+    for (let i = 0; i < 8; i++) { const t0 = GD[i * 4 + 3] > 0 ? G[i * 4 + 3] : -1e9; if (t0 < oldest) { oldest = t0; slot = i; } }
+    G.set([origin[0], origin[1], origin[2], st.t], slot * 4); GD.set([dir[0], dir[1], dir[2], strength], slot * 4);
+    GC.set([...HOLI_COLS[Math.random() * HOLI_COLS.length | 0], 1], slot * 4);
+    for (const b of BF) if (dist(b.pos, origin) < 0.7) scareBF(b, origin);   // wind startles butterflies
   }
+
+  /* --- special days ---
+     Set BIRTHDAY to your birthday as 'MM-DD' (for example '07-21') and the site celebrates it.
+     Diwali and Holi follow the lunar calendar, so their dates are listed by year; each runs for the day before and the day itself. */
+  const BIRTHDAY = null;
+  const DIWALI = ['2026-11-08', '2027-10-29', '2028-10-17', '2029-11-05', '2030-10-26'];
+  const HOLI = ['2027-03-22', '2028-03-11', '2029-03-01', '2030-03-20'];
+  const DAYS = {
+    birthday:  { name: 'It’s Arush’s birthday today!', mood: 'golden', fw: 1, adds: 'rj' },
+    diwali:    { name: 'Happy Diwali', mood: 'fireflies', diya: 1, fw: 0.7, adds: 'bk' },
+    holi:      { name: 'Happy Holi! Click the flowers to throw colour', mood: 'breeze', holi: 1, adds: 'jf', petal: [1, 0.45, 0.7] },
+    newyear:   { name: 'Happy New Year!', mood: 'fireflies', fw: 1, adds: 'b' },
+    christmas: { name: 'Merry Christmas', mood: 'snow', lights: 1, adds: 'uh' },
+    valentine: { name: 'Happy Valentine’s Day', mood: 'golden', adds: 'rj', petal: [1, 0.3, 0.45] },
+  };
+  function specialDay() {
+    const forced = Q.get('day'); if (forced) return DAYS[forced] ? forced : null;
+    const d = new Date(), two = n => String(n).padStart(2, '0'), md = two(d.getMonth() + 1) + '-' + two(d.getDate());
+    const near = list => list.some(x => { const diff = (new Date(x + 'T12:00') - d) / 864e5; return diff > -0.5 && diff <= 1.5; });
+    if (BIRTHDAY && md === BIRTHDAY) return 'birthday';
+    if (near(DIWALI)) return 'diwali';
+    if (near(HOLI)) return 'holi';
+    if (md === '12-31' || md === '01-01') return 'newyear';
+    if (md === '12-24' || md === '12-25') return 'christmas';
+    if (md === '02-14') return 'valentine';
+    return null;
+  }
+  const DAY = specialDay(), DAYX = DAY ? DAYS[DAY] : null;
+  st.day = DAY;
+  if (DAYX) { st.fwT = DAYX.fw || 0; st.diyaT = DAYX.diya || 0; st.lightsT = DAYX.lights || 0; st.holiT = DAYX.holi || 0; }
 
   /* --- moods: a different sky, weather, light and soundtrack on every visit --- */
   const MOODS = [
@@ -1336,6 +1798,7 @@ if (!gl) {
   function pickMood(avoid) {
     const forced = MOODS.find(m => m.id === Q.get('mood'));
     if (forced) return forced;
+    if (DAYX && !avoid) return MOODS.find(m => m.id === DAYX.mood);
     const mo = new Date().getMonth(), now = clockSky();
     const pool = MOODS.filter(m => (!m.months || m.months.includes(mo)) && m.id !== avoid);
     const wts = pool.map(m => m.sky === now ? 2.5 : 1);           // moods that match the visitor's clock come up more often
@@ -1348,22 +1811,27 @@ if (!gl) {
     const w = m.w;
     let sky = Q.get('sky') || m.sky; if (!['dawn', 'day', 'dusk', 'night'].includes(sky)) sky = m.sky;
     document.body.classList.remove('sky-dawn', 'sky-day', 'sky-dusk', 'sky-night'); document.body.classList.add('sky-' + sky);
+    st.sky = sky;
     st.fireT = w.fire || 0; st.starsT = w.stars || 0; st.rainT = w.rain || 0; st.petalT = w.petal || 0;
     st.snowT = Q.has('snow') ? (Q.get('snow') === '0' ? 0 : 1) : (w.snow || 0);
     st.tintT = m.tint; if (m.petal) st.petalCol = m.petal;
     $('aurora').style.opacity = w.aurora || 0; $('mist').style.opacity = w.mist || 0;
+    if (DAYX && DAYX.petal) { st.petalCol = DAYX.petal; st.petalT = Math.max(st.petalT, 0.8); }
     Music.setMode(m.music, w.rain || 0);
     try { localStorage.setItem('lastMood', m.id); } catch (e) {}
   }
   let lastMood = null; try { lastMood = localStorage.getItem('lastMood'); } catch (e) {}
-  applyMood(pickMood(lastMood));
+  applyMood(DAYX && !Q.get('mood') ? MOODS.find(m => m.id === DAYX.mood) : pickMood(lastMood));
 
   /* --- growing a bouquet --- */
-  let growing = false;
+  let growing = false, growGen = 0;
   function grow(cfg, instant) {
     st.cfg = cfg;
+    const gen = ++growGen;
     const doIt = () => {
-      buildScene(cfg); upload(); st.hi = 0; tag.classList.remove('on'); st.growT = reduce ? -100 : st.t;
+      if (gen !== growGen) return;
+      buildScene(cfg); upload(); st.hi = 0; tag.classList.remove('on');
+      for (const b of BF) { b.mode = 'fly'; b.target = null; } st.growT = st.wrapped ? 1e9 : reduce ? -100 : st.t;
       requestAnimationFrame(() => cv.classList.add('on')); growing = false;
     };
     if (instant) return doIt();
@@ -1371,7 +1839,7 @@ if (!gl) {
   }
 
   function resize() {
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const dpr = LITE ? 1 : Math.min(window.devicePixelRatio || 1, 2);
     cv.width = Math.round(cv.clientWidth * dpr); cv.height = Math.round(cv.clientHeight * dpr);
     gl.viewport(0, 0, cv.width, cv.height);
   }
@@ -1421,6 +1889,8 @@ if (!gl) {
     }
     const r = stage.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
     st.ptr = { x0: x, y0: y, x, y, lx: x, ly: y, lt: performance.now(), moved: false, type: e.pointerType };
+    const id = st.wrapped ? 0 : pickAt(x, y);
+    if (id && FL[id].kind === 'ribbon') startHold(x, y);
     stage.setPointerCapture(e.pointerId);
   });
   stage.addEventListener('pointermove', e => {
@@ -1429,26 +1899,45 @@ if (!gl) {
     if (st.wilt < 0.15) active();
     const p = st.ptr; if (!p) return;
     p.x = x; p.y = y;
-    if (Math.hypot(x - p.x0, y - p.y0) > 10) p.moved = true;
+    if (Math.hypot(x - p.x0, y - p.y0) > 10) { p.moved = true; cancelHold(); }
     const now = performance.now(), dx = x - p.lx, dy = y - p.ly;
     if (p.moved && now - p.lt > 130 && Math.hypot(dx, dy) > 14) {
       const o = unproject(x, y), l = Math.hypot(dx, dy);
-      gust(o, [dx / l, -dy / l, 0.15], 0.26);
+      if (!st.wrapped) gust(o, [dx / l, -dy / l, 0.15], 0.26);
       if (now - (st.lastWhoosh || 0) > 450) { st.lastWhoosh = now; Music.whoosh(false); }
       p.lx = x; p.ly = y; p.lt = now;
     }
   });
   const endPtr = e => {
     const p = st.ptr; st.ptr = null; if (!p) return;
+    const held = p.held; cancelHold(); if (held) return;
     const dx = p.x - p.x0, dy = p.y - p.y0, d = Math.hypot(dx, dy);
     konami(d > 45 ? (Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'R' : 'L') : (dy > 0 ? 'D' : 'U')) : 'T');
+    if (st.wrapped) { openGift(); return; }
     if (p.moved) return;
     if (st.wilt > 0.25) { water(); return; }
+    const nowMs = performance.now();
+    if (nowMs - (st.lastClick || 0) < 140) return;             // clicking faster than this just stacks gusts
+    st.lastClick = nowMs;
     gust(unproject(p.x, p.y), Z3, st.gold > 0.5 ? 0.55 : 0.36); Music.whoosh(true);
     if (p.type !== 'mouse') { const id = pickAt(p.x, p.y); st.hi = id; st.tapShow = performance.now() + 2600; showTag(id); }
   };
   stage.addEventListener('pointerup', endPtr);
-  stage.addEventListener('pointercancel', () => { st.ptr = null; });
+  stage.addEventListener('pointercancel', () => { st.ptr = null; cancelHold(); });
+  stage.addEventListener('contextmenu', e => e.preventDefault());
+  const holdEl = $('hold');
+  function startHold(x, y) {
+    st.hold = { t0: performance.now() };
+    holdEl.style.transform = `translate(${x - 30}px, ${y - 30}px)`;
+    holdEl.classList.remove('go'); void holdEl.offsetWidth; holdEl.classList.add('go'); holdEl.hidden = false;
+  }
+  function cancelHold() { st.hold = null; holdEl.hidden = true; holdEl.classList.remove('go'); }
+  function checkHold() {
+    if (!st.hold || performance.now() - st.hold.t0 < 1200) return;
+    if (st.ptr) st.ptr.held = true;
+    cancelHold(); midas();
+    if (navigator.vibrate) navigator.vibrate([30, 40, 60]);
+  }
   stage.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') st.hover = null; });
   addEventListener('pointermove', e => {
     if (st.tilt && e.pointerType !== 'mouse') return;
@@ -1480,7 +1969,7 @@ if (!gl) {
   const KEYMAP = { ArrowUp: 'U', ArrowDown: 'D', ArrowLeft: 'L', ArrowRight: 'R', b: 'T', B: 'T', a: 'T', A: 'T' };
   addEventListener('keydown', e => {
     if (e.target.closest && e.target.closest('input, textarea, dialog')) return;
-    if (KEYMAP[e.key]) konami(KEYMAP[e.key]);
+    if (KEYMAP[e.key] && !e.repeat) konami(KEYMAP[e.key]);
     if (e.key === ' ' && e.target === document.body) { st.paused = !st.paused; e.preventDefault(); }
   });
   function midas() {
@@ -1488,13 +1977,14 @@ if (!gl) {
     st.goldTarget = on ? 1 : 0;
     document.body.classList.toggle('midas', on);
     if (on) {
+      try { localStorage.setItem('midasFound', '1'); } catch (e) {}
       if (!reduce) st.spinT = st.t;
       Music.shimmer();
       const ids = FL.map((f, i) => i).slice(1);
       for (let k = 0; k < 6; k++) setTimeout(() => {
         const f = FL[ids[(Math.random() * ids.length) | 0]]; if (f) gust(f.c, Z3, 0.5);
       }, 250 + k * 260);
-      toast('✦ Midas mode. Everything turns to gold, and gold falls from the sky. Enter the code again to undo.', 5200);
+      toast('✦ Midas mode. Everything turns to gold. Do it again to undo.', 5200);
     } else { toast('Back to living colour.'); }
   }
 
@@ -1519,7 +2009,7 @@ if (!gl) {
     draft = { s: newSeed(), m, t: form.to.value.trim(), f: form.from.value.trim(), n: form.note.value.trim() };
     showDraft();
   });
-  function linkFor(d) { return baseURL() + '#b=' + b64e({ v: 1, s: d.s, m: d.m, t: d.t, f: d.f, n: d.n }); }
+  function linkFor(d) { return new URL('bouquet.html', baseURL()).href + '#b=' + b64e({ v: 1, s: d.s, m: d.m, t: d.t, f: d.f, n: d.n }); }
   function showDraft() {
     grow({ s: draft.s, m: draft.m });
     setHeader(draft);
@@ -1543,23 +2033,40 @@ if (!gl) {
   function applyHash(regrow) {
     const m = location.hash.match(/^#b=([\w-]+)$/), d = m && b64d(m[1]);
     st.recv = d;
-    if (d) { setHeader(d); dock.hidden = true; recvDock.hidden = false; $('homeLink').href = baseURL(); }
-    else { setHeader(null); dock.hidden = false; recvDock.hidden = true; }
+    st.wrapped = !!d && !Q.has('open') && st.openedHash !== location.hash;
+    if (d) {
+      setHeader(d, st.wrapped); dock.hidden = true; recvDock.hidden = st.wrapped; $('homeLink').href = baseURL();
+      if (st.wrapped) { setWrap(d.s); $('giftTo').textContent = d.t ? `For ${d.t}` : 'For you'; gift.hidden = false; gift.classList.remove('gone'); }
+    } else { setHeader(null); dock.hidden = false; recvDock.hidden = true; gift.hidden = true; }
     share.hidden = true;
     const cfg = d ? { s: d.s, m: d.m } : freshBouquet();
     if (regrow !== false) grow(cfg, regrow === 'now');
     return cfg;
   }
   addEventListener('hashchange', () => applyHash(true));
+  const gift = $('gift');
+  function openGift() {
+    if (!st.wrapped) return;
+    st.wrapped = false; st.openT = st.t; st.growT = st.t + 0.55; st.openedHash = location.hash; active();
+    gift.classList.add('gone'); st.revealPending = true;      // the words appear once the paper is part-way open (see update)
+    let pref = null; try { pref = localStorage.getItem('music'); } catch (e) {}
+    if (pref !== '0' && !Music.on) { Music.start(); setSoundUI(); }
+    setTimeout(() => Music.shimmer(), 300);
+  }
+  gift.addEventListener('click', e => { e.stopPropagation(); openGift(); });
+  gift.addEventListener('pointerdown', e => e.stopPropagation());
   $('homeLink').addEventListener('click', e => { e.preventDefault(); history.pushState('', '', baseURL()); applyHash(true); });
 
   /* --- a new arrangement on every visit: the core wishes always, extras by chance --- */
   function freshBouquet() {
     const seed = Number(Q.get('seed')) >>> 0 || newSeed();
-    let m = 'lps';
-    if (Math.random() < 0.6) m += 'b';
-    if (Math.random() < 0.5) m += 'h';
-    if (Math.random() < 0.3) m += 'r';
+    const h = k => ((Math.imul(seed ^ k, 2654435761) >>> 0) % 1000) / 1000;   // the seed decides the extras too
+    let m = 'lps', added = 0;
+    const extras = [['b', 0.5], ['h', 0.4], ['r', 0.25], ['j', 0.3], ['c', 0.3], ['g', 0.2], ['u', 0.25], ['k', 0.2], ['f', 0.3]];
+    extras.map((e, i) => [h(0x100 + i * 31), e]).sort((a, b) => a[0] - b[0]).forEach(([, [ch, pr]]) => {
+      if (added < 3 && h(ch.charCodeAt(0) * 7919) < pr) { m += ch; added++; }
+    });
+    if (DAYX) for (const ch of DAYX.adds) if (!m.includes(ch)) m += ch;
     return { s: seed, m };
   }
 
@@ -1579,12 +2086,225 @@ if (!gl) {
   $('rerollBtn').onclick = () => {
     applyMood(pickMood(st.mood && st.mood.id));
     if (!share.hidden && draft) { draft.s = newSeed(); grow({ s: draft.s, m: draft.m }); linkEl.value = linkFor(draft); }
-    else if (st.recv) grow({ s: st.recv.s, m: st.recv.m });
+    else if (st.recv) { if (!st.wrapped) grow({ s: st.recv.s, m: st.recv.m }); }
     else grow(freshBouquet());
     toast(st.mood.name);
   };
   document.addEventListener('visibilitychange', () => { if (document.hidden) Music.pause(); else Music.resume(); });
-  setTimeout(() => toast(st.mood.name + (Music.on || wantMusic ? '' : '. Tap Music for a soundtrack.'), 4200), 1600);
+  setTimeout(() => toast((DAYX ? DAYX.name + ' · ' : '') + st.mood.name + (Music.on || wantMusic || DAYX ? '' : '. Tap Music for a soundtrack.'), DAYX ? 6000 : 4200), 1600);
+
+  /* --- postcards: a still of the bouquet with its words, as a PNG --- */
+  const curMeta = () => (!share.hidden && draft) ? draft : (st.recv || null);
+  function snapshot(w, h) {
+    const ow = cv.width, oh = cv.height, hi = st.hi;
+    cv.width = w; cv.height = h; gl.viewport(0, 0, w, h); st.hi = 0;
+    draw(st.t);
+    const c = document.createElement('canvas'); c.width = w; c.height = h;
+    const x = c.getContext('2d'); x.drawImage(cv, 0, 0);
+    cv.width = ow; cv.height = oh; gl.viewport(0, 0, ow, oh); st.hi = hi; draw(st.t);
+    x.globalCompositeOperation = 'destination-out';
+    const g = x.createLinearGradient(0, h * 0.82, 0, h); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,1)');
+    x.fillStyle = g; x.fillRect(0, 0, w, h);
+    return c;
+  }
+  const SERIF = getComputedStyle(document.body).fontFamily;
+  const SKYBG = {
+    night: [['#0b1033', 0], ['#04050d', 0.55], ['#020309', 1]], dawn: [['#060307', 0], ['#2a0f1d', 0.6], ['#7a3a32', 1]],
+    day: [['#141b27', 0], ['#070a0f', 0.6], ['#0a0907', 1]], dusk: [['#060409', 0], ['#251237', 0.6], ['#7c3520', 1]],
+    midas: [['#0b0803', 0], ['#21180a', 0.6], ['#3a2808', 1]],
+  };
+  function dotText(x, text, cx, cy, size, color, maxW) {
+    const o = document.createElement('canvas'), W = Math.ceil(maxW + size), H = Math.ceil(size * 1.6);
+    o.width = W; o.height = H; const c = o.getContext('2d', { willReadFrequently: true });
+    let fs = size; c.font = `400 ${fs}px ${SERIF}`;
+    const mw = c.measureText(text).width; if (mw > maxW) { fs *= maxW / mw; c.font = `400 ${fs}px ${SERIF}`; }
+    c.fillStyle = '#fff'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(text, W / 2, H / 2);
+    const d = c.getImageData(0, 0, W, H).data, step = Math.max(2, fs / 44);
+    x.fillStyle = color;
+    for (let y = 0; y < H; y += step) for (let xx = 0; xx < W; xx += step) {
+      const xi = Math.min(W - 1, xx + Math.random() * step * 0.6 | 0), yi = Math.min(H - 1, y + Math.random() * step * 0.6 | 0);
+      if (d[(yi * W + xi) * 4 + 3] < 128) continue;
+      x.globalAlpha = 0.7 + Math.random() * 0.3; x.fillRect(cx - W / 2 + xi - step * 0.45, cy - H / 2 + yi - step * 0.45, step * 0.9, step * 0.9);
+    }
+    x.globalAlpha = 1;
+  }
+  function wrapLines(x, text, maxW) {
+    const words = text.split(/\s+/), lines = []; let line = '';
+    for (const w of words) { const t = line ? line + ' ' + w : w; if (x.measureText(t).width > maxW && line) { lines.push(line); line = w; } else line = t; }
+    if (line) lines.push(line); return lines;
+  }
+  function makeCard(W, H, land, over = {}) {
+    const meta = curMeta(), gold = st.gold > 0.5;
+    const hi = over.hi ?? hiEl.textContent, title = over.title ?? nameText, note = over.note ?? (meta && meta.n ? `“${meta.n}”` : '');
+    const sub = over.sub ?? (meta ? noteEl.querySelector('small')?.textContent || '' : st.mood.name);
+    const out = document.createElement('canvas'); out.width = W; out.height = H;
+    const x = out.getContext('2d');
+    const g = x.createLinearGradient(0, 0, 0, H); for (const [c, s] of SKYBG[gold ? 'midas' : st.sky]) g.addColorStop(s, c);
+    x.fillStyle = g; x.fillRect(0, 0, W, H);
+    const bw = land ? Math.round(H * 1.02) : W, bh = land ? H : Math.round(H * 0.74), bx = land ? W - bw + 10 : 0, by = land ? 0 : H - bh - 50;
+    const glow = x.createRadialGradient(bx + bw / 2, by + bh * 0.45, 10, bx + bw / 2, by + bh * 0.45, bw * 0.48);
+    glow.addColorStop(0, 'rgba(255,196,110,.16)'); glow.addColorStop(1, 'rgba(255,196,110,0)');
+    x.fillStyle = glow; x.fillRect(0, 0, W, H);
+    x.drawImage(snapshot(bw, bh), bx, by);
+    const ink = gold ? '#f6cf72' : '#f4efe8', cx = land ? Math.round((W - bw) / 2 + 40) : W / 2, tw = land ? W - bw - 40 : W - 120;
+    x.textAlign = 'center'; x.textBaseline = 'middle';
+    let y = land ? H * 0.36 : 110;
+    if (hi) { x.font = `400 ${land ? 24 : 34}px ${SERIF}`; x.fillStyle = '#b9b0a4'; x.fillText(hi, cx, y); y += land ? 62 : 92; }
+    dotText(x, title, cx, y, land ? 78 : 112, ink, tw); y += land ? 70 : 100;
+    if (note) {
+      x.font = `italic 400 ${land ? 24 : 36}px ${SERIF}`; x.fillStyle = '#e9e1d6';
+      for (const l of wrapLines(x, note, tw * 0.92).slice(0, 3)) { x.fillText(l, cx, y); y += land ? 34 : 50; }
+      y += land ? 4 : 8;
+    }
+    if (sub) { x.font = `600 ${land ? 14 : 20}px ui-sans-serif, system-ui, sans-serif`; x.fillStyle = '#f2c25a'; x.fillText(sub.toUpperCase().split('').join(String.fromCharCode(8202)), cx, y); }
+    x.font = `400 ${land ? 15 : 20}px ui-sans-serif, system-ui, sans-serif`; x.fillStyle = 'rgba(242,194,90,.55)';
+    x.textAlign = 'left'; x.fillText('﹏𓊝﹏', land ? 28 : 36, H - (land ? 26 : 34));
+    x.textAlign = 'right'; x.fillStyle = 'rgba(185,176,164,.7)'; x.fillText(location.host || 'made by rush', W - (land ? 28 : 36), H - (land ? 26 : 34));
+    return out;
+  }
+  let saving = false;
+  async function savePostcard() {
+    if (saving) return; saving = true;
+    try { await savePostcardNow(); } finally { saving = false; }
+  }
+  async function savePostcardNow() {
+    const meta = curMeta(), card = makeCard(1080, 1350, false);
+    const blob = await new Promise(r => card.toBlob(r, 'image/png'));
+    const slug = s => (s || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    const name = (meta && slug(meta.t) ? `bouquet-for-${slug(meta.t)}` : 'bouquet') + '.png';
+    const file = new File([blob], name, { type: 'image/png' });
+    if (matchMedia('(pointer: coarse)').matches && navigator.canShare && navigator.canShare({ files: [file] })) {
+      try { await navigator.share({ files: [file], title: 'A bouquet' }); return; } catch (e) { if (e.name === 'AbortError') return; }
+    }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+    toast('Postcard saved.');
+  }
+  document.querySelectorAll('[data-postcard]').forEach(b => b.addEventListener('click', savePostcard));
+
+  /* --- switch to the lighter version if this device is struggling --- */
+  const T0 = performance.now(); let fpsSum = 0, fpsN = 0, fpsDone = LITE || QP.has('lite');
+  function watchFps(dt) {
+    if (fpsDone) return;
+    const e = performance.now() - T0;
+    if (e > 2500 && e < 7000) { fpsSum += dt; fpsN++; }
+    else if (e >= 7000) {
+      fpsDone = true;
+      if (fpsN > 20 && fpsSum / fpsN > 1 / 30) {
+        LITE = true; document.body.classList.add('lite'); resize();
+        buildScene(st.cfg); upload();
+        if (st.recv) setWrap(st.recv.s);
+      }
+    }
+  }
+
+  /* --- butterflies: they wander, rest on flowers, and flee from the cursor and the wind --- */
+  const BF_VS = `
+  attribute vec3 aPos, aCol; attribute float aSide;
+  uniform mat3 uR; uniform float uT, uF, uAsp, uCy, uPs, uGold, uYaw, uFlap, uPitch; uniform vec3 uC;
+  varying vec3 vCol;
+  void main(){
+    vec3 p = aPos;
+    if (aSide != 0.0) { float ax = abs(p.x); p = vec3(sign(p.x)*ax*cos(uFlap), p.y, ax*sin(uFlap) + p.z); }
+    float cp = cos(uPitch), sp = sin(uPitch); p = vec3(p.x, p.y*cp - p.z*sp, p.y*sp + p.z*cp);
+    float cy = cos(uYaw), sy = sin(uYaw); p = vec3(p.x*cy - p.y*sy, p.x*sy + p.y*cy, p.z) + uC;
+    vec3 q = uR * p; float w = 6.0 - q.z;
+    gl_Position = vec4(q.x*uF/uAsp, (q.y - uCy)*uF, (-q.z*0.15)*w, w);
+    gl_PointSize = uPs * 6.0 / w * 0.9;
+    float l = dot(aCol, vec3(0.3, 0.55, 0.15));
+    vCol = mix(aCol, vec3(1.0, 0.8, 0.35) * (0.35 + 1.1*l), uGold);
+  }`;
+  const BFP = program(BF_VS, WRAP_FS, ['aPos', 'aCol', 'aSide'], ['uR', 'uT', 'uF', 'uAsp', 'uCy', 'uPs', 'uGold', 'uYaw', 'uFlap', 'uPitch', 'uC']);
+  const SPECIES = {
+    monarch: (t, nr, fore, r) => nr > 0.86 ? (r < 0.12 ? [1, 1, 0.95] : [0.06, 0.05, 0.04]) : (t * 6 % 1 < 0.08 ? [0.08, 0.05, 0.03] : mix3([0.98, 0.55, 0.08], [0.9, 0.38, 0.05], nr)),
+    morpho:  (t, nr, fore, r) => nr > 0.8 ? [0.04, 0.05, 0.08] : mix3([0.45, 0.8, 1], [0.1, 0.35, 0.95], nr * 1.1),
+    lemon:   (t, nr, fore, r) => fore && nr > 0.88 && t > 0.7 ? [0.4, 0.25, 0.1] : fore && Math.abs(nr - 0.5) < 0.08 && Math.abs(t - 0.5) < 0.12 ? [1, 0.5, 0.1] : mix3([1, 0.95, 0.5], [1, 0.86, 0.25], nr),
+    cabbage: (t, nr, fore, r) => fore && nr > 0.72 && t > 0.62 ? [0.12, 0.12, 0.12] : fore && Math.abs(nr - 0.55) < 0.07 && Math.abs(t - 0.4) < 0.08 ? [0.1, 0.1, 0.1] : mix3([0.98, 0.98, 0.94], [0.92, 0.94, 0.84], nr),
+  };
+  function buildButterfly(kind) {
+    const D = [], colFn = SPECIES[kind], d2r = Math.PI / 180;
+    const wing = (fore, N) => {
+      const a0 = (fore ? 12 : -78) * d2r, a1 = (fore ? 82 : 6) * d2r, L = fore ? 0.19 : 0.15;
+      for (let i = 0; i < N; i++) {
+        const t = Math.random(), ph = a0 + (a1 - a0) * t, rmax = L * (fore ? 0.45 + 0.55 * Math.pow(Math.sin(Math.PI * t), 0.6) : 0.5 + 0.5 * Math.pow(Math.sin(Math.PI * t), 0.7));
+        const nr = Math.sqrt(Math.random()), rr = nr * rmax, c = colFn(t, nr, fore, Math.random()), sgn = i % 2 ? 1 : -1;
+        const sh = 0.75 + 0.35 * Math.random();
+        D.push(sgn * rr * Math.cos(ph), rr * Math.sin(ph) * (fore ? 1 : 1.1), 0, c[0] * sh, c[1] * sh, c[2] * sh, sgn);
+      }
+    };
+    wing(true, LITE ? 1100 : 2200); wing(false, LITE ? 800 : 1500);
+    for (let i = 0; i < 360; i++) { const y = -0.12 + 0.22 * Math.random(), w = 0.018 * Math.sin(Math.PI * (y + 0.12) / 0.22); D.push((Math.random() - 0.5) * w * 2, y, (Math.random() - 0.5) * w, 0.12, 0.1, 0.08, 0); }
+    for (const sgn of [-1, 1]) for (let i = 0; i < 60; i++) { const t = i / 59; D.push(sgn * 0.06 * t, 0.1 + 0.1 * t, 0.015 * t, 0.15, 0.12, 0.1, 0); }
+    const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(D), gl.STATIC_DRAW);
+    return { b, n: D.length / 7 };
+  }
+  const LANDABLE = new Set(['peony', 'sunflower', 'rose', 'marigold', 'tulip', 'carnation', 'lily', 'lotus', 'daisy', 'orchid']);
+  const BF = Object.keys(SPECIES).sort(() => Math.random() - 0.5).slice(0, LITE ? 2 : 3).map((kind, i) => ({
+    geo: buildButterfly(kind), pos: [i % 2 ? 2.6 : -2.6, rnd(0, 1.5), 0.6], vel: [0, 0, 0], target: null, land: false,
+    mode: 'fly', restUntil: 0, phase: Math.random() * 10, yaw: 0, flap: 0.5, ph: Math.random() * 10, scale: rnd(0.85, 1.1),
+  }));
+  function pickTarget(b) {
+    const spots = FL.slice(1).filter(f => f && LANDABLE.has(f.kind));
+    if (spots.length && st.wilt < 0.3 && Math.random() < 0.65) {
+      const f = spots[Math.random() * spots.length | 0];
+      b.target = add(f.c, [rnd(-0.06, 0.06), rnd(0, 0.08), 0.16]); b.land = true;
+    } else { b.target = [rnd(-1.7, 1.7), rnd(-0.7, 2.0), rnd(0.25, 0.95)]; b.land = false; }
+  }
+  function scareBF(b, from) {
+    if (b.mode === 'rest') b.mode = 'fly';
+    const away = norm(sub(b.pos, from)); b.vel = add(b.vel, away, 1.4);
+    b.target = add(b.pos, [away[0] * 1.2 + rnd(-0.3, 0.3), Math.abs(away[1]) * 0.8 + 0.4, 0.2]); b.land = false;
+  }
+  function updateBF(dt) {
+    const now = st.t;
+    for (const b of BF) {
+      if (!b.target) pickTarget(b);
+      if (b.mode === 'rest') {
+        b.flap = 0.25 + 1.0 * Math.pow(0.5 + 0.5 * Math.sin(now * 1.7 + b.ph), 6);
+        if (now > b.restUntil || st.wilt > 0.3) { b.mode = 'fly'; pickTarget(b); }
+        if (st.hover && st.hover.type === 'mouse') { const pr = project(b.pos); if (Math.hypot(pr.x - st.hover.x, pr.y - st.hover.y) < 55) scareBF(b, unproject(st.hover.x, st.hover.y)); }
+        continue;
+      }
+      const to = sub(b.target, b.pos), d = Math.hypot(...to) || 1, speed = b.land && d < 0.4 ? 0.35 : 0.6;
+      const wob = [Math.sin(now * 2.3 + b.ph) * 0.35, Math.cos(now * 1.9 + b.ph) * 0.3, Math.sin(now * 1.3 + b.ph) * 0.12];
+      const want = add(scale(to, speed / d), wob, d > 0.3 ? 1 : 0.3), k = Math.min(1, dt * 2.4);
+      b.vel = b.vel.map((v, i) => v + (want[i] - v) * k);
+      b.pos = add(b.pos, b.vel, dt);
+      b.phase += dt * 19; b.flap = 0.15 + 1.15 * (0.5 + 0.5 * Math.sin(b.phase));
+      const yaw = Math.atan2(b.vel[1], b.vel[0]) - Math.PI / 2; let dy = yaw - b.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); b.yaw += dy * Math.min(1, dt * 6);
+      if (d < 0.05) { if (b.land) { b.mode = 'rest'; b.pos = b.target; b.vel = [0, 0, 0]; b.restUntil = now + rnd(3, 9); } else pickTarget(b); }
+    }
+  }
+  function drawBF(time, asp, ps) {
+    if (st.wrapped) return;
+    const U = BFP.U;
+    gl.useProgram(BFP.p); gl.disable(gl.BLEND); gl.depthMask(true);
+    gl.uniformMatrix3fv(U.uR, false, st.R); gl.uniform1f(U.uT, time); gl.uniform1f(U.uF, st.F); gl.uniform1f(U.uAsp, asp);
+    gl.uniform1f(U.uCy, st.cy); gl.uniform1f(U.uPs, ps); gl.uniform1f(U.uGold, st.gold);
+    for (const b of BF) {
+      gl.uniform3fv(U.uC, b.pos); gl.uniform1f(U.uYaw, b.yaw); gl.uniform1f(U.uFlap, b.flap); gl.uniform1f(U.uPitch, b.mode === 'rest' ? -0.5 : -0.2);
+      gl.bindBuffer(gl.ARRAY_BUFFER, b.geo.b);
+      gl.enableVertexAttribArray(BFP.loc.aPos); gl.vertexAttribPointer(BFP.loc.aPos, 3, gl.FLOAT, false, 28, 0);
+      gl.enableVertexAttribArray(BFP.loc.aCol); gl.vertexAttribPointer(BFP.loc.aCol, 3, gl.FLOAT, false, 28, 12);
+      gl.enableVertexAttribArray(BFP.loc.aSide); gl.vertexAttribPointer(BFP.loc.aSide, 1, gl.FLOAT, false, 28, 24);
+      gl.drawArrays(gl.POINTS, 0, b.geo.n);
+    }
+    for (const k of ['aPos', 'aCol', 'aSide']) gl.disableVertexAttribArray(BFP.loc[k]);
+  }
+
+  /* --- a tip about the secret, once the visitor has been here a while --- */
+  const TIPS_AT = [75, 240];
+  function tips(dt) {
+    if (document.hidden) return;
+    st.tipAcc += dt;
+    let found = false; try { found = localStorage.getItem('midasFound') === '1'; } catch (e) {}
+    if (found || st.tipN >= TIPS_AT.length || st.tipAcc < TIPS_AT[st.tipN]) return;
+    if (dlg.open || st.wrapped || st.wilt > 0.2 || st.gold > 0.5 || toastEl.classList.contains('on')) return;
+    st.tipN++;
+    toast(matchMedia('(pointer: coarse)').matches
+      ? '✦ Psst, there’s a secret. Press and hold the gold ribbon.'
+      : '✦ Psst, there’s a secret. Type ↑ ↑ ↓ ↓ ← → ← → B A (or hold the gold ribbon).', 8000);
+  }
 
   /* --- render --- */
   function draw(time) {
@@ -1597,7 +2317,7 @@ if (!gl) {
     st.R = [cy, sx * sy, -cx * sy, 0, cx, sx, sy, -sx * cy, cx * cy];
     const asp = cv.width / cv.height;
     st.F = Math.min(2.3, 2.95 * asp);
-    const ps = Math.max(1.6, Math.min(cv.height, cv.width * 1.2) / 900 * 2.4);
+    const ps = Math.max(1.6, Math.min(cv.height, cv.width * 1.2) / 900 * 2.4) * (LITE ? 1.4 : 1);
 
     gl.depthMask(true); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL);
@@ -1610,6 +2330,8 @@ if (!gl) {
       gl.uniform1f(U.uHi, st.hi); gl.uniform1f(U.uWilt, st.wilt); gl.uniform1f(U.uGold, st.gold); gl.uniform1f(U.uWaterT, st.waterT);
       gl.uniform1f(U.uGrow, time - st.growT); gl.uniform3f(U.uTie, 0.02, -1.42, 0.12); gl.uniform3fv(U.uTint, st.tint);
       gl.uniform4fv(U['uK[0]'], K); gl.uniform4fv(U['uG[0]'], G); gl.uniform4fv(U['uGd[0]'], GD);
+      let gOn = 0; for (let i = 0; i < 8; i++) if (GD[i * 4 + 3] > 0 && time - G[i * 4 + 3] < 3.5 && time >= G[i * 4 + 3]) gOn = 1;
+      gl.uniform1f(U.uGustOn, gOn); gl.uniform4fv(U['uGc[0]'], GC); gl.uniform1f(U.uHoliOn, st.holi > 0.5 ? 1 : 0);
       gl.disable(gl.BLEND); gl.depthMask(true);
       gl.uniform1f(U.uAlpha, 1); gl.uniform1f(U.uBias, 0);
       bind(B.pts); gl.drawArrays(gl.POINTS, 0, B.pts.n);
@@ -1618,12 +2340,28 @@ if (!gl) {
       gl.uniform1f(U.uAlpha, 0.7); gl.uniform1f(U.uBias, 0.004); bind(B.hair); gl.drawArrays(gl.LINES, 0, B.hair.n);
       for (const k of ['aPos', 'aCol', 'aVec', 'aSFI']) gl.disableVertexAttribArray(MAIN.loc[k]);
     }
+    drawBF(time, asp, ps);
+    const open = st.wrapped ? 0 : clamp((time - st.openT) / 1.8);
+    if (wrapBuf && open < 1) {
+      const WU = WRAP.U;
+      gl.useProgram(WRAP.p); gl.disable(gl.BLEND); gl.depthMask(true);
+      gl.uniformMatrix3fv(WU.uR, false, st.R);
+      gl.uniform1f(WU.uT, time); gl.uniform1f(WU.uF, st.F); gl.uniform1f(WU.uAsp, asp); gl.uniform1f(WU.uCy, st.cy); gl.uniform1f(WU.uPs, ps);
+      gl.uniform1f(WU.uOpen, open); gl.uniform3f(WU.uTie, 0.02, -1.42, 0.12);
+      gl.bindBuffer(gl.ARRAY_BUFFER, wrapBuf);
+      gl.enableVertexAttribArray(WRAP.loc.aPos); gl.vertexAttribPointer(WRAP.loc.aPos, 3, gl.FLOAT, false, 32, 0);
+      gl.enableVertexAttribArray(WRAP.loc.aCol); gl.vertexAttribPointer(WRAP.loc.aCol, 3, gl.FLOAT, false, 32, 12);
+      gl.enableVertexAttribArray(WRAP.loc.aInfo); gl.vertexAttribPointer(WRAP.loc.aInfo, 2, gl.FLOAT, false, 32, 24);
+      gl.drawArrays(gl.POINTS, 0, wrapN);
+      for (const k of ['aPos', 'aCol', 'aInfo']) gl.disableVertexAttribArray(WRAP.loc[k]);
+    }
     const SU = SKY.U;
     gl.useProgram(SKY.p); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
     gl.uniformMatrix3fv(SU.uR, false, st.R);
     gl.uniform1f(SU.uT, time); gl.uniform1f(SU.uF, st.F); gl.uniform1f(SU.uAsp, asp); gl.uniform1f(SU.uCy, st.cy); gl.uniform1f(SU.uPs, ps);
     gl.uniform1f(SU.uFire, st.fire); gl.uniform1f(SU.uSnow, st.snow); gl.uniform1f(SU.uStars, st.stars); gl.uniform1f(SU.uGold, st.gold);
     gl.uniform1f(SU.uRain, st.rain); gl.uniform1f(SU.uPetal, st.petal); gl.uniform3fv(SU.uPetalCol, st.petalCol);
+    gl.uniform1f(SU.uFw, Math.max(st.fw, st.gold * 0.5)); gl.uniform1f(SU.uDiya, st.diya); gl.uniform1f(SU.uLights, st.lights); gl.uniform1f(SU.uHoli, st.holi);
     gl.bindBuffer(gl.ARRAY_BUFFER, skyBuf);
     gl.enableVertexAttribArray(SKY.loc.aPos); gl.vertexAttribPointer(SKY.loc.aPos, 3, gl.FLOAT, false, 20, 0);
     gl.enableVertexAttribArray(SKY.loc.aST); gl.vertexAttribPointer(SKY.loc.aST, 2, gl.FLOAT, false, 20, 12);
@@ -1634,40 +2372,46 @@ if (!gl) {
   function update(dt) {
     const now = performance.now(), ease = (v, tg, rate) => v + (tg - v) * Math.min(1, dt * rate);
     st.mouse.x += (st.mouse.tx - st.mouse.x) * 0.05; st.mouse.y += (st.mouse.ty - st.mouse.y) * 0.05;
-    const idle = now - st.lastActive > 30000 && !dlg.open && !st.ptr;
+    const idle = now - st.lastActive > 30000 && !dlg.open && !st.ptr && !st.wrapped;
     if (idle && st.wiltTarget === 0) st.wiltTarget = 1;
     st.wilt = st.wiltTarget > st.wilt ? Math.min(st.wiltTarget, st.wilt + dt / 14) : Math.max(st.wiltTarget, st.wilt - dt / 1.6);
     if (st.wilt > 0.5 && !st.thirstyShown) { st.thirstyShown = true; toast('The flowers look thirsty. Click or tap the bouquet to water them.', 6000); }
     st.gold = ease(st.gold, st.goldTarget, 1.4);
     st.fire = ease(st.fire, st.fireT, 0.8); st.stars = ease(st.stars, st.starsT, 0.8); st.snow = ease(st.snow, st.snowT, 0.8);
     st.rain = ease(st.rain, st.rainT, 0.8); st.petal = ease(st.petal, st.petalT, 0.8);
+    st.fw = ease(st.fw, st.fwT, 0.8); st.diya = ease(st.diya, st.diyaT, 0.8); st.lights = ease(st.lights, st.lightsT, 0.8); st.holi = ease(st.holi, st.holiT, 0.8);
     st.tint = st.tint.map((v, k) => ease(v, st.tintT[k], 0.8));
     if (st.mood && st.mood.w.breeze && st.t > st.breezeT) {      // spring breeze: soft gusts from the left
       st.breezeT = st.t + 2.5 + Math.random() * 4;
       gust([-0.6 + Math.random() * 1.4, -0.6 + Math.random() * 2.2, 0.2], [1, 0.12, 0.1], 0.09 + Math.random() * 0.06);
     }
-    Music.thirsty(st.wilt);
+    if (Math.abs(st.wilt - (st.sentWilt ?? -1)) > 0.01) { st.sentWilt = st.wilt; Music.thirsty(st.wilt); }
     // hover label
     if (now > st.tapShow) {
-      const h = st.hover && st.hover.type === 'mouse' && !st.ptr && !growing ? pickAt(st.hover.x, st.hover.y) : 0;
-      if (h !== st.hi) { st.hi = h; if (h) Music.note(h); }
+      const h = st.hover && st.hover.type === 'mouse' && !st.ptr && !growing && !st.wrapped ? pickAt(st.hover.x, st.hover.y) : 0;
+      if (h !== st.hi) { st.hi = h; if (h && now - (st.lastNote || 0) > 120) { st.lastNote = now; Music.note(h); } }
       showTag(st.hi);
     } else showTag(st.hi);
-    stage.style.cursor = st.wilt > 0.25 ? 'pointer' : '';
+    stage.style.cursor = st.wilt > 0.25 || st.wrapped ? 'pointer' : '';
+    if (st.revealPending && st.t - st.openT > 0.7) { st.revealPending = false; gift.hidden = true; setHeader(st.recv); recvDock.hidden = false; }
+    if (st.wrapped) {
+      const pr = project([0.02, 0.05, 1.0]), sway = Math.sin(st.t * 1.6) * 3;
+      gift.style.transform = `translate(${Math.round(pr.x - gift.offsetWidth * 0.35)}px, ${Math.round(pr.y - gift.offsetHeight / 2)}px) rotate(${-5 + sway}deg)`;
+    }
   }
 
   let last = performance.now();
   function loop(now) {
     const dt = Math.min(0.05, (now - last) / 1000); last = now;
     if (!st.paused) st.t += dt * speed;
-    update(dt);
+    checkHold(); update(dt); watchFps(dt); updateBF(dt * speed); tips(dt);
     draw(st.t);
     stepName(now / 1000, st.gold);
     if (!window.__still) requestAnimationFrame(loop);
   }
 
   // test hooks
-  window.__bouquet = { st, grow, draw, update, gust, midas, water, buildName, stepName, setHeader, applyHash, project, pickAt, showTag, FL };
+  window.__bouquet = { st, BF, updateBF, makeCard, snapshot, openGift, savePostcard, grow, draw, update, gust, midas, water, buildName, stepName, setHeader, applyHash, project, pickAt, showTag, FL };
 
   buildName(true);
   applyHash('now');
