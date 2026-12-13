@@ -14,7 +14,7 @@
 ![Web Audio](https://img.shields.io/badge/music-generated_live-6f42c1)
 ![Size](https://img.shields.io/badge/main_page-185_KB-0969da)
 
-[**Live site**](https://YOUR-DOMAIN) · [Features](#2-features) · [The garden](#212-the-garden) · [Run the site](#4-run-the-site-on-your-computer) · [Deploy](#7-deploy-the-site) · [Customize](#9-customize-the-site)
+[**Live site**](https://arushgiri.xyz) · [Features](#2-features) · [The garden](#212-the-garden) · [Run the site](#4-run-the-site-on-your-computer) · [Deploy](#7-deploy-the-site) · [Customize](#9-customize-the-site)
 
 <img src="previews/demo.gif" alt="Demo: the bouquet opens, a flower shows its meaning, wind moves the petals, a wrapped gift opens, and Midas mode makes all the items gold" width="520">
 
@@ -482,13 +482,13 @@ It is not necessary to install or build the site.
 1. Clone the repository:
 
    ```bash
-   git clone https://github.com/404rush/YOUR-REPO.git
+   git clone https://github.com/404rush/bouquet.git
    ```
 
 2. Go into the folder:
 
    ```bash
-   cd YOUR-REPO
+   cd bouquet
    ```
 
 3. Open `index.html` in a browser. Alternatively, start a local server:
@@ -564,10 +564,10 @@ The site is a static site. Thus, all hosts can serve it, for example GitHub Page
 To deploy the site, do the steps that follow:
 
 1. Upload all files to the root of your site. Do not upload the `previews` folder. This folder is only for the README.
-2. Replace `YOUR-DOMAIN` with your address in the HTML files. Link previews must have full URLs:
+2. Replace `arushgiri.xyz` with your address in the HTML files. Link previews must have full URLs:
 
    ```bash
-   sed -i 's#https://YOUR-DOMAIN#https://example.com#g' index.html bouquet.html garden.html
+   sed -i 's#https://arushgiri.xyz#https://example.com#g' index.html bouquet.html garden.html
    ```
 
 3. Put the site link and a bouquet link into a chat application.

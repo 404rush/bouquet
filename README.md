@@ -12,7 +12,7 @@ It blooms when you arrive, sways, wilts when ignored, plays its own music and ch
 ![Web Audio](https://img.shields.io/badge/music-generated_live-6f42c1)
 ![Size](https://img.shields.io/badge/main_page-185_KB-0969da)
 
-[**Live site**](https://YOUR-DOMAIN) · [Features](#features) · [The garden](#the-garden) · [Run it](#run-it-locally) · [How it works](#how-it-works) · [Deploy](#deploy) · [Customise](#customise)
+[**Live site**](https://arushgiri.xyz) · [Features](#features) · [The garden](#the-garden) · [Run it](#run-it-locally) · [How it works](#how-it-works) · [Deploy](#deploy) · [Customise](#customise)
 
 <img src="previews/demo.gif" alt="Demo: the bouquet blooms, a flower shows its meaning, wind scatters the petals, a wrapped gift opens, and Midas mode turns everything gold" width="520">
 
@@ -416,8 +416,8 @@ It turns on straight away for devices with 2 GB of memory or less, two processor
 There's nothing to install or build.
 
 ```bash
-git clone https://github.com/404rush/YOUR-REPO.git
-cd YOUR-REPO
+git clone https://github.com/404rush/bouquet.git
+cd bouquet
 ```
 
 Then either open `index.html` in a browser, or serve the folder (closer to the real site):
@@ -490,9 +490,9 @@ The mark's outline and the helpers that draw it (`MARK`, `drawMark`, `markPoints
 It's a static site, so any host works: GitHub Pages, Vercel, Netlify, Cloudflare Pages or a plain web server.
 
 1. Upload everything except the `previews` folder (that's only for this README) to the root of your site.
-2. Replace `YOUR-DOMAIN` with your address in the HTML files, because link previews need full URLs:
+2. Replace `arushgiri.xyz` with your address in the HTML files, because link previews need full URLs:
    ```bash
-   sed -i 's#https://YOUR-DOMAIN#https://example.com#g' index.html bouquet.html garden.html
+   sed -i 's#https://arushgiri.xyz#https://example.com#g' index.html bouquet.html garden.html
    ```
 3. Paste the site link and a bouquet link into a chat app to check the previews. Facebook's Sharing Debugger and LinkedIn's Post Inspector can refresh old ones.
 
