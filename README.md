@@ -6,6 +6,8 @@
 
 It blooms when you arrive, sways, wilts when ignored, plays its own music and changes its weather on every visit. It celebrates birthdays and festivals, bends in the wind when you wave at your camera, lets you send a bouquet to someone you care about, and has a shared garden where every visitor can leave a flower.
 
+<sub>📘 Prefer short, simple sentences? Read the <a href="README-STE.md">Simplified Technical English version</a> of this README.</sub>
+
 ![No dependencies](https://img.shields.io/badge/dependencies-none-2ea44f)
 ![No build step](https://img.shields.io/badge/build_step-none-2ea44f)
 ![WebGL](https://img.shields.io/badge/WebGL-1.0-b31b1b)
@@ -17,8 +19,6 @@ It blooms when you arrive, sways, wilts when ignored, plays its own music and ch
 <img src="previews/demo.gif" alt="Demo: the bouquet blooms, a flower shows its meaning, wind scatters the petals, a wrapped gift opens, and Midas mode turns everything gold" width="520">
 
 <sub>12-second demo. There's also an <a href="previews/demo.mp4">MP4 version</a>, and every feature below has its own short clip.</sub>
-
-<sub>📘 Prefer short, simple sentences? Read the <a href="README-STE.md">Simplified Technical English version</a> of this README.</sub>
 
 </div>
 
