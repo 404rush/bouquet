@@ -2,24 +2,36 @@
 <!--
   The garden. Every flower here was planted by someone who visited.
   Same recipe as the bouquet: thousands of points, plain WebGL, no libraries.
+  The first flower was planted by the gardener. It's gold. Look for it, or just type a name.
+
+  © 2026 Arush Giri (rush) · github.com/404rush
+                         ﹏𓊝﹏
 -->
-<html lang="en">
+<html lang="en" data-made-by="Arush Giri ﹏𓊝﹏">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>The garden · Arush</title>
 <meta name="description" content="A meadow of point-light flowers, each one left by a visitor. Leave your trace.">
 <meta name="author" content="rush">
+<meta name="creator" content="Arush Giri">
+<meta name="copyright" content="© 2026 Arush Giri">
+<link rel="author" href="humans.txt">
 <meta name="theme-color" content="#000000">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Arush">
 <meta property="og:title" content="The garden · leave your trace">
 <meta property="og:description" content="A meadow of point-light flowers, each one left by a visitor.">
-<meta property="og:image" content="https://arushgiri.xyz/og-garden.png">
+<meta property="og:image" content="https://YOUR-DOMAIN/og-garden.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌱</text></svg>">
+<meta name="twitter:image" content="https://YOUR-DOMAIN/og-garden.png">
+<link rel="icon" href="favicon.ico" sizes="48x48">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="apple-mobile-web-app-title" content="Arush">
 <style>
   :root {
     color-scheme: dark;
@@ -30,6 +42,7 @@
     --line: rgba(255, 236, 205, .14);
     --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
     --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --made-by: "Arush Giri (rush) ﹏𓊝﹏";
   }
   [hidden] { display: none !important; }
   html, body { margin: 0; height: 100%; color: var(--ink); overflow: hidden; }
@@ -155,6 +168,8 @@
     font: 15px var(--sans); color: var(--gold); opacity: .22; text-decoration: none; transition: opacity .3s;
   }
   .sig:hover, .sig:focus-visible { opacity: .9; }
+  .sig .m { display: inline-block; width: 2.3em; height: 1em; vertical-align: -0.12em; }
+  .sig .m svg { display: block; width: 100%; height: 100%; overflow: visible; }
   .hint { position: fixed; right: 16px; bottom: max(14px, env(safe-area-inset-bottom)); z-index: 3; font: 12px var(--sans); color: var(--muted); opacity: .55; pointer-events: none; }
   @media (max-width: 640px) { .hint { display: none; } .sig { display: none; } }
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
@@ -202,10 +217,13 @@
   </form>
 </dialog>
 
-<a class="sig" href="./" title="made by rush">﹏𓊝﹏</a>
+<a class="sig" href="https://github.com/404rush" title="made by rush" aria-label="Made by rush"><span class="m">﹏𓊝﹏</span></a>
 <script>
 /* Bouquet for good luck, success and prosperity.
-   Every flower is thousands of points plus thin lines, drawn with plain WebGL. */
+   Every flower is thousands of points plus thin lines, drawn with plain WebGL.
+
+   © 2026 Arush Giri (rush) · https://github.com/404rush
+   Designed, drawn and written by hand, one point at a time.   ﹏𓊝﹏ */
 const TAU = Math.PI * 2;
 const cv = document.getElementById('gl');
 const QP = new URLSearchParams(location.search);
@@ -215,6 +233,52 @@ let LITE = QP.has('lite') ? QP.get('lite') !== '0'
 if (LITE) document.body.classList.add('lite');
 const gl = cv.getContext('webgl', { antialias: !LITE, alpha: true, premultipliedAlpha: true });
 /* ﹏𓊝﹏ */
+
+/* ---------- The maker's mark: ﹏𓊝﹏ ----------
+   A boat between two waves. The boat is the hieroglyph 𓊝, traced from Noto Sans Egyptian
+   Hieroglyphs (SIL Open Font License) so it looks the same on every device, with or without the font.
+   Units: 1000 per em, y pointing up. The whole mark sits in the box x -680..1900, y -180..940. */
+const MARK = {
+  boat: 'M54 -24V98H184L216 145Q144 180 96.5 234.5Q49 289 49 361Q49 411 76.0 445.0Q103 479 148.0 498.0Q193 517 247 521L293 594Q323 569 338.5 536.0Q354 503 354 471Q354 441 340.5 408.5Q327 376 305 354L254 428H237Q200 428 173.0 410.0Q146 392 146 361Q146 318 185.0 289.5Q224 261 286 244L396 401L418 399Q465 425 490.5 478.5Q516 532 516 595Q516 656 492.0 702.0Q468 748 424 771L396 770V787L637 801L703 894H723L789 801L1011 787V770L970 772Q1008 747 1028.0 701.5Q1048 656 1048 595Q1048 532 1024.5 480.0Q1001 428 960 397L1011 401V384L723 365V204Q819 206 919.5 226.0Q1020 246 1122 298L1154 474H1213V265Q1191 219 1152.0 186.0Q1113 153 1067.0 131.5Q1021 110 976 98H1201V-24ZM768 802 723 865V805ZM658 803 703 806V865ZM703 382V789L456 773Q494 748 514.5 702.5Q535 657 535 595Q535 532 512.0 480.0Q489 428 448 397ZM723 382 922 395Q972 418 1000.0 474.0Q1028 530 1028 595Q1028 658 1002.5 705.5Q977 753 930 775L723 788ZM502 98H843Q912 98 982.0 119.0Q1052 140 1109.0 177.5Q1166 215 1193 266V457H1171L1141 289Q1035 228 920.0 207.0Q805 186 685 186Q642 186 584.5 188.0Q527 190 464.0 195.5Q401 201 341.0 212.5Q281 224 233.0 243.0Q185 262 156.0 291.0Q127 320 127 361Q127 402 160.0 423.5Q193 445 234 445H261L306 384Q321 402 327.5 425.0Q334 448 334 471Q334 494 324.5 520.0Q315 546 295 564L258 503Q214 503 170.0 487.5Q126 472 97.0 441.0Q68 410 68 361Q68 303 105.5 254.5Q143 206 206.0 171.0Q269 136 346.0 117.0Q423 98 502 98ZM689 204H703V365L406 383L306 238Q362 224 427.5 216.5Q493 209 561.0 206.5Q629 204 689 204ZM208 98H352Q291 111 234 136ZM73 -7H1182V81H73Z',
+  waves: ['M-640,-70 Q-593.3,-25.8 -546.7,-70 Q-500.0,-114.2 -453.3,-70 Q-406.7,-25.8 -360.0,-70 Q-313.3,-114.2 -266.7,-70 Q-220.0,-25.8 -173.3,-70 Q-126.7,-114.2 -80.0,-70', 'M1300,-70 Q1346.7,-25.8 1393.3,-70 Q1440.0,-114.2 1486.7,-70 Q1533.3,-25.8 1580.0,-70 Q1626.7,-114.2 1673.3,-70 Q1720.0,-25.8 1766.7,-70 Q1813.3,-114.2 1860.0,-70'],
+  box: [-680, -180, 2580, 1120], by: 'Arush Giri', aka: 'rush', glyph: '﹏𓊝﹏',
+};
+let _markPaths = null;
+// draws the mark with its top-left corner at (x, y), h pixels tall; returns its width
+function drawMark(c, x, y, h, color, { boat = true, waves = true } = {}) {
+  if (!_markPaths) _markPaths = { boat: new Path2D(MARK.boat), waves: MARK.waves.map(d => new Path2D(d)) };
+  const [bx, by, bw, bh] = MARK.box, s = h / bh;
+  c.save(); c.translate(x - bx * s, y + (bh + by) * s); c.scale(s, -s);
+  c.fillStyle = c.strokeStyle = color; c.lineWidth = 26; c.lineCap = 'round';
+  if (boat) c.fill(_markPaths.boat);
+  if (waves) for (const w of _markPaths.waves) c.stroke(w);
+  c.restore();
+  return bw * s;
+}
+// the mark as a scatter of points (x 0..1 across, y 0..1 down), about `gap` of its width apart
+function markPoints(gap = 0.02, opts) {
+  const W = 400, H = Math.round(W * MARK.box[3] / MARK.box[2]), cv2 = document.createElement('canvas');
+  cv2.width = W; cv2.height = H; const c = cv2.getContext('2d', { willReadFrequently: true });
+  drawMark(c, 0, 0, H, '#fff', opts);
+  const px = c.getImageData(0, 0, W, H).data, out = [], g = gap * W, cell = new Map();
+  const at = (x, y) => Math.floor(x / g) + ',' + Math.floor(y / g);
+  for (let y = 0; y < H; y += 2) for (let x = (y * 7) % 3; x < W; x += 2) {
+    if (px[(y * W + x) * 4 + 3] < 128) continue;
+    let ok = true;
+    for (let dy = -1; dy <= 1 && ok; dy++) for (let dx = -1; dx <= 1 && ok; dx++)
+      for (const q of cell.get((Math.floor(x / g) + dx) + ',' + (Math.floor(y / g) + dy)) || []) if (Math.hypot(q[0] - x, q[1] - y) < g) { ok = false; break; }
+    if (!ok) continue;
+    const k = at(x, y); if (!cell.has(k)) cell.set(k, []); cell.get(k).push([x, y]); out.push([x / W, y / H]);
+  }
+  return out;
+}
+// swaps the text ﹏𓊝﹏ in signature links for the drawn mark, so it shows even without the font
+function signMarks() {
+  const [bx, by, bw, bh] = MARK.box;
+  const svg = `<svg viewBox="${bx} ${-by - bh} ${bw} ${bh}" aria-hidden="true" focusable="false"><g transform="scale(1,-1)"><path fill="currentColor" d="${MARK.boat}"/><g fill="none" stroke="currentColor" stroke-width="26" stroke-linecap="round">${MARK.waves.map(d => `<path d="${d}"/>`).join('')}</g></g></svg>`;
+  document.querySelectorAll('.sig .m').forEach(m => { m.innerHTML = svg; m.title = MARK.glyph; });
+}
+signMarks();
 
 let _s = 20261212;
 function rand() { _s = (_s * 1664525 + 1013904223) >>> 0; return _s / 4294967296; }
@@ -240,6 +304,7 @@ const PTS = [], HAIR = [], CONN = [], surfSamples = [];
 let CUR = 0;
 function put(arr, p, c, v, seed, flag) { arr.push(p[0], p[1], p[2], c[0], c[1], c[2], v[0], v[1], v[2], seed, flag, CUR); }
 function hair(W, V, c0, c1) { const s = rand(); put(HAIR, W, c0, V, s, 0); put(HAIR, W, c1, V, s, 1); }
+/* ﹏𓊝﹏ The flowers, drawn and written by Arush Giri (rush) · © 2026 · github.com/404rush */
 function frame(center, axis) {
   const Z = norm(axis);
   let X = cross([0, 1, 0], Z); if (Math.hypot(...X) < 1e-3) X = [1, 0, 0]; X = norm(X);
@@ -628,6 +693,7 @@ function addRibbon(T) {
   }
 }
 
+/* ﹏𓊝﹏ More flowers, drawn and written by Arush Giri (rush) · © 2026 · github.com/404rush */
 
 /* ---------- More flowers ---------- */
 
@@ -804,6 +870,7 @@ function addBabysBreath(a, c, b) {
 }
 
 /* =====================================================================
+   © 2026 Arush Giri (rush) · https://github.com/404rush     ﹏𓊝﹏
    The garden. Visitors plant small flowers that everyone else can see.
    Each kind of flower is generated once (same generators as the bouquet),
    then stamped into the meadow as many small, swaying copies.
@@ -846,6 +913,8 @@ const EXAMPLES = [
   ['peony', 0, 'Example', 1], ['sunflower', 0, '', 4], ['tulip', 2, 'Example', 2], ['lavender', 0, '', 8],
   ['rose', 0, 'Example', 6], ['daisy', 0, '', 9], ['marigold', 1, 'Example', 10], ['lily', 0, '', 0], ['carnation', 2, '', 3],
 ].map(([k, c, n, l], i) => ({ id: 'ex' + i, k, c, n, l, t: NOW - (i + 1) * DAY * 1.7, example: true }));
+// ﹏𓊝﹏ the first flower, planted by the gardener. It isn't stored anywhere and can't be removed.
+const GARDENER = { id: 'gardener', k: 'lotus', c: 0, n: 'Arush', l: -1, t: Date.UTC(2026, 11, 13), gardener: true };
 
 /* ---------- templates: one point cloud per kind and colour ---------- */
 const TPL = {};
@@ -909,12 +978,13 @@ try { (JSON.parse(localStorage.getItem('gardenMine') || '[]')).forEach(id => min
 const saveMine = () => { try { localStorage.setItem('gardenMine', JSON.stringify([...mine].slice(-20))); } catch (e) {} };
 
 function layout() {
-  const list = items.slice().sort((a, b) => a.t - b.t);  // oldest first, so older flowers keep their spot
+  const list = items.slice().sort((a, b) => (b.gardener - a.gardener) || a.t - b.t);  // the gardener, then oldest first, so older flowers keep their spot
   const n = list.length;
   span = clamp(1.1 + n * 0.022, 1.5, 7.5); zBack = -clamp(0.8 + n * 0.03, 1.2, 3.2);
   const S = clamp(0.42 - n * 0.0012, 0.3, 0.42);   // fewer flowers, bigger flowers
   const minD = 0.3, out = [];
   for (const it of list) {
+    if (it.gardener) { out.push({ it, x: 0, z: zBack + 0.25, rot: 0, lean: 0, s: S * 1.25, ph: 1.3 }); continue; }
     let seed = hashStr(it.id) || 7, best = null, bestD = -1;
     const r = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
     for (let tries = 0; tries < 40; tries++) {
@@ -933,6 +1003,7 @@ function layout() {
 // GL setup
 const prog = (() => {
   const vs = `
+  // (c) 2026 Arush Giri (rush) - github.com/404rush - drawn point by point
   attribute vec3 aPos, aCol; attribute vec4 aInfo;   // h (0 at ground, 1 at top), phase, item index, point size
   uniform mat4 uMVP; uniform float uT, uHi, uNew, uNewT, uDpr, uSway, uH;
   varying vec3 vCol; varying float vA;
@@ -993,9 +1064,12 @@ function buildBuffer() {
     const t = tpls[i], m = Math.min(per, t.n), cr = Math.cos(p.rot), sr = Math.sin(p.rot);
     p.head = [p.x + (t.head[0] * cr + t.head[2] * sr) * p.s + t.head[1] * p.lean * p.s, GROUND + t.head[1] * p.s, p.z + (-t.head[0] * sr + t.head[2] * cr) * p.s];
     p.idx = i;
+    const gold = p.it.gardener;
     for (let j = 0; j < m; j++) {
       const q = j * 7, X = t.d[q], Y = t.d[q + 1], Z = t.d[q + 2];
-      push(p.x + (X * cr + Z * sr) * p.s + Y * p.lean * p.s, GROUND + Y * p.s, p.z + (-X * sr + Z * cr) * p.s, t.d[q + 3], t.d[q + 4], t.d[q + 5], t.d[q + 6], p.ph, i, ptSize);
+      let r = t.d[q + 3], g2 = t.d[q + 4], b = t.d[q + 5];
+      if (gold) { const l = Math.min(1, (0.3 * r + 0.59 * g2 + 0.11 * b) * 1.5); r = 0.45 + 0.6 * l; g2 = 0.27 + 0.55 * l; b = 0.04 + 0.3 * l * l; }   // the gardener's flower is gold
+      push(p.x + (X * cr + Z * sr) * p.s + Y * p.lean * p.s, GROUND + Y * p.s, p.z + (-X * sr + Z * cr) * p.s, r, g2, b, t.d[q + 6], p.ph, i, ptSize * (gold ? 1.15 : 1));
     }
   });
   gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, out, gl.STATIC_DRAW);
@@ -1056,6 +1130,11 @@ function showTag(i, pin) {
   if (i < 0) { tagEl.classList.remove('on', 'pinned'); return; }
   const p = placed[i], it = p.it, o = KIND[it.k];
   tagEl.replaceChildren();
+  if (it.gardener) {
+    tagEl.innerHTML = '<div class="k">Gold lotus <em>· the first flower</em></div><div class="l">“I planted the first one. Thanks for stopping by.”</div><div class="w"><b>Arush</b>, the gardener <span class="m"></span></div>';
+    const m = tagEl.querySelector('.m'); m.innerHTML = document.querySelector('.sig .m').innerHTML; m.style.cssText = 'display:inline-block;width:2.3em;height:1em;vertical-align:-0.15em;color:var(--gold)';
+    tagEl.classList.add('on'); tagEl.classList.toggle('pinned', pinned === i); placeTag(); return;
+  }
   const k = document.createElement('div'); k.className = 'k'; k.textContent = o.name + ' ';
   const em = document.createElement('em'); em.textContent = '· ' + o.mean; k.append(em); tagEl.append(k);
   if (LINES[it.l]) { const l = document.createElement('div'); l.className = 'l'; l.textContent = '“' + LINES[it.l] + '”'; tagEl.append(l); }
@@ -1103,7 +1182,9 @@ addEventListener('keydown', e => {
   if (e.key === 'ArrowLeft') camXT = clamp(camXT - 0.5, -camMax, camMax);
   if (e.key === 'ArrowRight') camXT = clamp(camXT + 0.5, -camMax, camMax);
   if (e.key === 'Escape') { pinned = -1; showTag(-1); }
+  if (e.key.length === 1) { typed = (typed + e.key.toLowerCase()).slice(-4); if (typed === 'rush') { typed = ''; focusItem('gardener'); chime(); } }
 });
+let typed = '';
 cv.addEventListener('contextmenu', e => e.preventDefault());
 
 function focusItem(id) {
@@ -1114,20 +1195,28 @@ function focusItem(id) {
 
 /* ---------- loading and saving ---------- */
 function setCount() {
-  const real = items.filter(i => !i.example).length;
+  const real = items.filter(i => !i.example && !i.gardener).length;
   $('count').textContent = mode === 'local' ? (real ? `${real} planted on this device` : '') : real === 1 ? '1 flower so far' : `${real} flowers so far`;
   $('mineBtn').hidden = !placed.some(p => mine.has(p.it.id));
 }
-function readLocal() { try { return JSON.parse(localStorage.getItem('gardenLocal') || '[]'); } catch (e) { return []; } }
+// a flower from the server or from storage is checked field by field, so one bad record can't break the garden
+function clean(it) {
+  if (!it || typeof it !== 'object' || !KIND[it.k]) return null;
+  const o = KIND[it.k], c = Number.isInteger(it.c) && it.c >= 0 && it.c < (o.vars ? o.vars.length : 1) ? it.c : 0;
+  const t = Number.isFinite(+it.t) && +it.t > 0 ? +it.t : Date.now();
+  return { id: String(it.id || 'x' + hashStr(JSON.stringify(it))).slice(0, 40), k: it.k, c, n: typeof it.n === 'string' ? it.n.slice(0, 20) : '', l: Number.isInteger(it.l) && LINES[it.l] ? it.l : -1, t };
+}
+const cleanAll = list => (Array.isArray(list) ? list : []).map(clean).filter(Boolean);
+function readLocal() { try { return cleanAll(JSON.parse(localStorage.getItem('gardenLocal') || '[]')); } catch (e) { return []; } }
 function writeLocal(list) { try { localStorage.setItem('gardenLocal', JSON.stringify(list.slice(0, 60))); } catch (e) {} }
 async function load() {
   try {
     const r = await fetch(API, { headers: { accept: 'application/json' } });
     const j = r.ok && (r.headers.get('content-type') || '').includes('json') ? await r.json() : null;
     if (!j || !Array.isArray(j.items)) throw new Error('offline');
-    mode = 'live'; items = j.items.filter(it => KIND[it.k]);
+    mode = 'live'; items = cleanAll(j.items).concat(GARDENER);
   } catch (e) {
-    mode = 'local'; items = readLocal().concat(EXAMPLES);
+    mode = 'local'; items = readLocal().concat(EXAMPLES, GARDENER);
     const b = $('banner'); b.hidden = false;
     b.textContent = 'This garden isn’t connected to the shared list yet, so flowers planted here stay on this device. The ones marked “Example” are only examples.';
   }
@@ -1190,7 +1279,8 @@ form.addEventListener('submit', async e => {
       errEl.textContent = r && r.status === 429 ? 'You’ve planted a few already today. Come back tomorrow.' : (j.error || 'Couldn’t plant it just now. Try again in a moment.');
       return;
     }
-    item = j.item;
+    item = clean(j.item);
+    if (!item) { go.disabled = false; errEl.textContent = 'Couldn’t plant it just now. Try again in a moment.'; return; }
   }
   go.disabled = false; dlg.close();
   mine.add(item.id); saveMine();
@@ -1234,9 +1324,11 @@ function tick(now) {
     gl.drawArrays(gl.POINTS, 0, count);
   }
   placeTag();
-  requestAnimationFrame(tick);
+  if (!window.__still) requestAnimationFrame(tick);
 }
-window.__garden = { get items() { return items; }, get placed() { return placed; }, project, pick, showTag, buildBuffer, get mode() { return mode; }, setT: t => { T = t; } };
+console.log('%c﹏𓊝﹏  The garden%c\nEvery flower here was planted by a visitor and drawn from points, in plain WebGL.\nMade by Arush Giri (rush) · https://github.com/404rush\n\npsst: the first flower is gold. Type my name to find it.',
+  'font:600 15px Georgia,serif;color:#f2c25a', 'font:13px ui-sans-serif,system-ui;color:#b9b0a4');
+window.__garden = { step: dt => tick(last + dt * 1000), get items() { return items; }, get placed() { return placed; }, project, pick, showTag, buildBuffer, get mode() { return mode; }, setT: t => { T = t; } };
 load().then(() => requestAnimationFrame(tick));
 </script>
 </body>

@@ -8,29 +8,41 @@
    (   ) | (   )
     `-'  |  `-' There is a secret on this page.
          |      People who grew up with game consoles have an advantage.
+                Some people just type a name.
+
+  © 2026 Arush Giri (rush) · github.com/404rush
+                         ﹏𓊝﹏
 -->
-<html lang="en">
+<html lang="en" data-made-by="Arush Giri ﹏𓊝﹏">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Arush</title>
 <meta name="description" content="A bouquet drawn from thousands of points of light, with music, moods and weather. Send one to someone.">
 <meta name="author" content="rush">
+<meta name="creator" content="Arush Giri">
+<meta name="copyright" content="© 2026 Arush Giri">
+<link rel="author" href="humans.txt">
 <meta name="theme-color" content="#000000">
-<!-- link previews: replace arushgiri.xyz with your site's address (see README) -->
+<!-- link previews: replace YOUR-DOMAIN with your site's address (see README) -->
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Arush">
 <meta property="og:title" content="Hi! I'm Arush">
 <meta property="og:description" content="A bouquet drawn from thousands of points of light, with music, moods and weather. Send one to someone.">
-<meta property="og:image" content="https://arushgiri.xyz/og.png">
+<meta property="og:image" content="https://YOUR-DOMAIN/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="A glowing bouquet of point-cloud flowers on a dark sky">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Hi! I'm Arush">
 <meta name="twitter:description" content="A bouquet drawn from thousands of points of light, with music, moods and weather.">
-<meta name="twitter:image" content="https://arushgiri.xyz/og.png">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23000'/%3E%3Cg fill='%23f2c25a'%3E%3Ccircle cx='32' cy='18' r='8'/%3E%3Ccircle cx='46' cy='29' r='8'/%3E%3Ccircle cx='40' cy='45' r='8'/%3E%3Ccircle cx='24' cy='45' r='8'/%3E%3Ccircle cx='18' cy='29' r='8'/%3E%3C/g%3E%3Ccircle cx='32' cy='32' r='7' fill='%237a3b12'/%3E%3C/svg%3E">
+<meta name="twitter:image" content="https://YOUR-DOMAIN/og.png">
+<link rel="icon" href="favicon.ico" sizes="48x48">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="apple-mobile-web-app-title" content="Arush">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Arush","url":"https://YOUR-DOMAIN/","description":"A bouquet drawn from thousands of points of light.","author":{"@type":"Person","name":"Arush Giri","alternateName":"rush","url":"https://github.com/404rush"},"copyrightHolder":{"@type":"Person","name":"Arush Giri"},"copyrightYear":2026}</script>
 <style>
   :root {
     color-scheme: dark;
@@ -41,6 +53,7 @@
     --line: rgba(255, 236, 205, .14);
     --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
     --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --made-by: "Arush Giri (rush) ﹏𓊝﹏";
   }
   [hidden] { display: none !important; }
   html, body { margin: 0; background: #000; color: var(--ink); overflow-x: hidden; }
@@ -264,6 +277,8 @@
   .sig:hover, .sig:focus-visible { opacity: .9; }
   .sig span { margin-left: 8px; font-size: 12px; color: var(--muted); opacity: 0; transition: opacity .3s; }
   .sig:hover span, .sig:focus-visible span { opacity: 1; }
+  .sig .m { margin: 0; opacity: 1; font-size: inherit; display: inline-block; width: 2.3em; height: 1em; vertical-align: -0.12em; }
+  .sig .m svg { display: block; width: 100%; height: 100%; overflow: visible; }
 
   /* lighter version for older devices */
   .lite .grain { display: none; }
@@ -361,7 +376,7 @@
     </div>
   </div>
 </main>
-<a class="sig" href="https://github.com/404rush" title="made by rush" aria-label="Made by rush">﹏𓊝﹏<span>made by rush</span></a>
+<a class="sig" href="https://github.com/404rush" title="made by rush" aria-label="Made by rush"><span class="m">﹏𓊝﹏</span><span>made by rush</span></a>
 
 <dialog id="dlg" aria-labelledby="dlgTitle">
   <form method="dialog" id="form">
@@ -397,7 +412,10 @@
 </dialog>
 <script>
 /* Bouquet for good luck, success and prosperity.
-   Every flower is thousands of points plus thin lines, drawn with plain WebGL. */
+   Every flower is thousands of points plus thin lines, drawn with plain WebGL.
+
+   © 2026 Arush Giri (rush) · https://github.com/404rush
+   Designed, drawn and written by hand, one point at a time.   ﹏𓊝﹏ */
 const TAU = Math.PI * 2;
 const cv = document.getElementById('gl');
 const QP = new URLSearchParams(location.search);
@@ -407,6 +425,52 @@ let LITE = QP.has('lite') ? QP.get('lite') !== '0'
 if (LITE) document.body.classList.add('lite');
 const gl = cv.getContext('webgl', { antialias: !LITE, alpha: true, premultipliedAlpha: true });
 /* ﹏𓊝﹏ */
+
+/* ---------- The maker's mark: ﹏𓊝﹏ ----------
+   A boat between two waves. The boat is the hieroglyph 𓊝, traced from Noto Sans Egyptian
+   Hieroglyphs (SIL Open Font License) so it looks the same on every device, with or without the font.
+   Units: 1000 per em, y pointing up. The whole mark sits in the box x -680..1900, y -180..940. */
+const MARK = {
+  boat: 'M54 -24V98H184L216 145Q144 180 96.5 234.5Q49 289 49 361Q49 411 76.0 445.0Q103 479 148.0 498.0Q193 517 247 521L293 594Q323 569 338.5 536.0Q354 503 354 471Q354 441 340.5 408.5Q327 376 305 354L254 428H237Q200 428 173.0 410.0Q146 392 146 361Q146 318 185.0 289.5Q224 261 286 244L396 401L418 399Q465 425 490.5 478.5Q516 532 516 595Q516 656 492.0 702.0Q468 748 424 771L396 770V787L637 801L703 894H723L789 801L1011 787V770L970 772Q1008 747 1028.0 701.5Q1048 656 1048 595Q1048 532 1024.5 480.0Q1001 428 960 397L1011 401V384L723 365V204Q819 206 919.5 226.0Q1020 246 1122 298L1154 474H1213V265Q1191 219 1152.0 186.0Q1113 153 1067.0 131.5Q1021 110 976 98H1201V-24ZM768 802 723 865V805ZM658 803 703 806V865ZM703 382V789L456 773Q494 748 514.5 702.5Q535 657 535 595Q535 532 512.0 480.0Q489 428 448 397ZM723 382 922 395Q972 418 1000.0 474.0Q1028 530 1028 595Q1028 658 1002.5 705.5Q977 753 930 775L723 788ZM502 98H843Q912 98 982.0 119.0Q1052 140 1109.0 177.5Q1166 215 1193 266V457H1171L1141 289Q1035 228 920.0 207.0Q805 186 685 186Q642 186 584.5 188.0Q527 190 464.0 195.5Q401 201 341.0 212.5Q281 224 233.0 243.0Q185 262 156.0 291.0Q127 320 127 361Q127 402 160.0 423.5Q193 445 234 445H261L306 384Q321 402 327.5 425.0Q334 448 334 471Q334 494 324.5 520.0Q315 546 295 564L258 503Q214 503 170.0 487.5Q126 472 97.0 441.0Q68 410 68 361Q68 303 105.5 254.5Q143 206 206.0 171.0Q269 136 346.0 117.0Q423 98 502 98ZM689 204H703V365L406 383L306 238Q362 224 427.5 216.5Q493 209 561.0 206.5Q629 204 689 204ZM208 98H352Q291 111 234 136ZM73 -7H1182V81H73Z',
+  waves: ['M-640,-70 Q-593.3,-25.8 -546.7,-70 Q-500.0,-114.2 -453.3,-70 Q-406.7,-25.8 -360.0,-70 Q-313.3,-114.2 -266.7,-70 Q-220.0,-25.8 -173.3,-70 Q-126.7,-114.2 -80.0,-70', 'M1300,-70 Q1346.7,-25.8 1393.3,-70 Q1440.0,-114.2 1486.7,-70 Q1533.3,-25.8 1580.0,-70 Q1626.7,-114.2 1673.3,-70 Q1720.0,-25.8 1766.7,-70 Q1813.3,-114.2 1860.0,-70'],
+  box: [-680, -180, 2580, 1120], by: 'Arush Giri', aka: 'rush', glyph: '﹏𓊝﹏',
+};
+let _markPaths = null;
+// draws the mark with its top-left corner at (x, y), h pixels tall; returns its width
+function drawMark(c, x, y, h, color, { boat = true, waves = true } = {}) {
+  if (!_markPaths) _markPaths = { boat: new Path2D(MARK.boat), waves: MARK.waves.map(d => new Path2D(d)) };
+  const [bx, by, bw, bh] = MARK.box, s = h / bh;
+  c.save(); c.translate(x - bx * s, y + (bh + by) * s); c.scale(s, -s);
+  c.fillStyle = c.strokeStyle = color; c.lineWidth = 26; c.lineCap = 'round';
+  if (boat) c.fill(_markPaths.boat);
+  if (waves) for (const w of _markPaths.waves) c.stroke(w);
+  c.restore();
+  return bw * s;
+}
+// the mark as a scatter of points (x 0..1 across, y 0..1 down), about `gap` of its width apart
+function markPoints(gap = 0.02, opts) {
+  const W = 400, H = Math.round(W * MARK.box[3] / MARK.box[2]), cv2 = document.createElement('canvas');
+  cv2.width = W; cv2.height = H; const c = cv2.getContext('2d', { willReadFrequently: true });
+  drawMark(c, 0, 0, H, '#fff', opts);
+  const px = c.getImageData(0, 0, W, H).data, out = [], g = gap * W, cell = new Map();
+  const at = (x, y) => Math.floor(x / g) + ',' + Math.floor(y / g);
+  for (let y = 0; y < H; y += 2) for (let x = (y * 7) % 3; x < W; x += 2) {
+    if (px[(y * W + x) * 4 + 3] < 128) continue;
+    let ok = true;
+    for (let dy = -1; dy <= 1 && ok; dy++) for (let dx = -1; dx <= 1 && ok; dx++)
+      for (const q of cell.get((Math.floor(x / g) + dx) + ',' + (Math.floor(y / g) + dy)) || []) if (Math.hypot(q[0] - x, q[1] - y) < g) { ok = false; break; }
+    if (!ok) continue;
+    const k = at(x, y); if (!cell.has(k)) cell.set(k, []); cell.get(k).push([x, y]); out.push([x / W, y / H]);
+  }
+  return out;
+}
+// swaps the text ﹏𓊝﹏ in signature links for the drawn mark, so it shows even without the font
+function signMarks() {
+  const [bx, by, bw, bh] = MARK.box;
+  const svg = `<svg viewBox="${bx} ${-by - bh} ${bw} ${bh}" aria-hidden="true" focusable="false"><g transform="scale(1,-1)"><path fill="currentColor" d="${MARK.boat}"/><g fill="none" stroke="currentColor" stroke-width="26" stroke-linecap="round">${MARK.waves.map(d => `<path d="${d}"/>`).join('')}</g></g></svg>`;
+  document.querySelectorAll('.sig .m').forEach(m => { m.innerHTML = svg; m.title = MARK.glyph; });
+}
+signMarks();
 
 let _s = 20261212;
 function rand() { _s = (_s * 1664525 + 1013904223) >>> 0; return _s / 4294967296; }
@@ -432,6 +496,7 @@ const PTS = [], HAIR = [], CONN = [], surfSamples = [];
 let CUR = 0;
 function put(arr, p, c, v, seed, flag) { arr.push(p[0], p[1], p[2], c[0], c[1], c[2], v[0], v[1], v[2], seed, flag, CUR); }
 function hair(W, V, c0, c1) { const s = rand(); put(HAIR, W, c0, V, s, 0); put(HAIR, W, c1, V, s, 1); }
+/* ﹏𓊝﹏ The flowers, drawn and written by Arush Giri (rush) · © 2026 · github.com/404rush */
 function frame(center, axis) {
   const Z = norm(axis);
   let X = cross([0, 1, 0], Z); if (Math.hypot(...X) < 1e-3) X = [1, 0, 0]; X = norm(X);
@@ -820,6 +885,7 @@ function addRibbon(T) {
   }
 }
 
+/* ﹏𓊝﹏ More flowers, drawn and written by Arush Giri (rush) · © 2026 · github.com/404rush */
 
 /* ---------- More flowers ---------- */
 
@@ -994,6 +1060,7 @@ function addBabysBreath(a, c, b) {
     }
   }
 }
+/* ﹏𓊝﹏ The music, drawn and written by Arush Giri (rush) · © 2026 · github.com/404rush */
 
 /* ---------- Music: composed live in the browser with the Web Audio API ---------- */
 const Music = (() => {
@@ -1021,6 +1088,8 @@ const Music = (() => {
     valentine:[[0,1],[4,1],[7,1],[5,1],[4,2]],
     fanfare:  [[0,.5],[4,.5],[7,.5],[12,1.5],[7,.5],[12,2]],
     lullaby:  [[4,1],[2,1],[0,2],[4,1],[7,1],[4,2]],
+    // A-R-U-S-H in the French musical cipher (H-N, O-U and V-Z wrap round onto A-G): A D G E A.  ﹏𓊝﹏
+    rush:     [[0,.75],[5,.75],[10,.75],[7,.75],[12,2.5]],
   };
   let busyUntil = 0;
   let ctx = null, master, lp, bus, revSend, dlySend, on = false, mode = 'bright', timer = 0, nextT = 0, step = 0;
@@ -1182,6 +1251,14 @@ const Music = (() => {
         if (d >= 1) pluck(root + n - 12, t, 0.05, d * beat * 2, 2);
         t += d * beat;
       }
+      busyUntil = t + 0.5;
+    },
+    signature() {                                           // the maker's tune, in A whatever the mood, even with the music off
+      if (!ctx) build(); ctx.resume();
+      const t0 = ctx.currentTime + 0.08, beat = 0.36;
+      if (!on) { master.gain.cancelScheduledValues(t0); master.gain.setValueAtTime(0.8, t0); master.gain.setTargetAtTime(0, t0 + 4.6, 0.5); }
+      let t = t0;
+      for (const [n, d] of TUNES.rush) { pluck(69 + n, t, 0.15, Math.max(1.2, d * beat * 2.2), 3.5, true); pluck(57 + n, t, 0.05, d * beat * 2, 2, true); t += d * beat; }
       busyUntil = t + 0.5;
     },
     thunder(delay = 0.8, strength = 0.8) {                  // a low rumble, with a crack when the strike is close
@@ -1411,6 +1488,8 @@ function buildSky() {
   const S = [], r = Math.random;
   const push = (p, s, ty) => S.push(p[0], p[1], p[2], s, ty);
   for (let i = 0; i < 280; i++) push([(r() - 0.5) * 9, -2.4 + r() * 5.2, -2.6], r(), 3);
+  // ﹏𓊝﹏ hidden among the stars, top left: a faint constellation for anyone who looks long enough
+  for (const [x, y] of markPoints(0.042)) push([-4.35 + x * 1.15, 2.95 - y * 0.5, -2.6], 0.15 + (x * 7.31 + y * 3.17) % 0.3, 3);
   for (let i = 0; i < 70; i++) push([(r() - 0.5) * 3.8, -1.1 + r() * 3.2, -0.6 + r() * 1.4], r(), 1);
   for (let i = 0; i < 420; i++) push([(r() - 0.5) * 8, -2.9 + r() * 5.8, -1.6 + r() * 2.8], r(), 2);
   for (let i = 0; i < 520; i++) push([(r() - 0.5) * 8, -2.9 + r() * 5.8, -1.8 + r() * 3.0], r(), 4);
@@ -1633,7 +1712,7 @@ function setHeader(meta, wrapped) {
 console.log(
   '%c\n      ✿       ✿\n   ✿   \\  ✿  /   ✿\n     \\  \\ | /  /\n      \\__\\|/__/\n          |\n         /|\\\n',
   'color:#f2c25a;font-size:13px;line-height:1.25');
-console.log('%cHi, you found the back door.%c\nEvery flower here is points and lines in plain WebGL, no libraries.\nMore of my work: https://github.com/404rush   ﹏𓊝﹏\n\npsst: ↑ ↑ ↓ ↓ ← → ← → B A',
+console.log('%cHi, you found the back door.%c\nEvery flower here is points and lines in plain WebGL, no libraries.\nMade by Arush Giri (rush) · more of my work: https://github.com/404rush   ﹏𓊝﹏\n\npsst: ↑ ↑ ↓ ↓ ← → ← → B A\npsst again: some people just type my name.',
   'font:600 15px Georgia,serif;color:#f4efe8', 'font:13px ui-sans-serif,system-ui;color:#b9b0a4');
 
 /* ---------- WebGL ---------- */
@@ -1642,6 +1721,7 @@ if (!gl) {
   buildName(true); (function nl(now) { stepName(now / 1000, 0); requestAnimationFrame(nl); })(0);
 } else {
   const VS = `
+  // (c) 2026 Arush Giri (rush) - github.com/404rush - drawn point by point
   attribute vec3 aPos, aCol, aVec, aSFI;
   uniform mat3 uR; uniform float uT, uF, uAsp, uPs, uAlpha, uBias, uHair, uCy;
   uniform float uHi, uWilt, uGold, uWaterT, uGrow, uFlash, uRakhi, uRibbonId; uniform vec3 uTie, uTint;
@@ -1733,6 +1813,7 @@ if (!gl) {
   }`;
   const FS = `precision mediump float; varying vec4 vC; void main(){ gl_FragColor = vec4(vC.rgb*vC.a, vC.a); }`;
   const SKY_VS = `
+  // (c) 2026 Arush Giri (rush) - github.com/404rush - drawn point by point
   attribute vec3 aPos; attribute vec2 aST;
   uniform mat3 uR; uniform float uT, uF, uAsp, uCy, uPs, uFire, uSnow, uStars, uGold, uRain, uPetal, uFw, uDiya, uLights, uHoli;
   uniform float uLeaf, uWind, uLantern, uMoon, uKites, uGarland, uCake, uCandles, uConfetti, uNameFw; uniform vec3 uLanternCol;
@@ -1858,6 +1939,7 @@ if (!gl) {
     return { p, loc, U };
   }
   const WRAP_VS = `
+  // (c) 2026 Arush Giri (rush) - github.com/404rush - drawn point by point
   attribute vec3 aPos, aCol; attribute vec2 aInfo;
   uniform mat3 uR; uniform float uT, uF, uAsp, uCy, uPs, uOpen; uniform vec3 uTie;
   varying vec3 vCol;
@@ -2275,7 +2357,8 @@ if (!gl) {
   $('doneBtn').onclick = () => { share.hidden = true; draft = null; setDay(specialDay()); applyHash(true); };
 
   function applyHash(regrow) {
-    const m = location.hash.match(/^#b=([\w-]+)$/), d = m && b64d(m[1]);
+    const m = location.hash.match(/^#b=([\w-]+)/), d = m && b64d(m[1]);   // ignores a trailing "." or ")" that chat apps add
+    if (!d && /^#b=./.test(location.hash)) setTimeout(() => toast('This bouquet link looks incomplete, so here’s a fresh bouquet instead. Ask the sender to copy the whole link.', 7000), 1900);
     st.recv = d;
     st.wrapped = !!d && !Q.has('open') && st.openedHash !== location.hash;
     if (d && d.o) { setDay(d.o, d); applyMood(moodFor(d.o)); }
@@ -2402,10 +2485,24 @@ if (!gl) {
       y += land ? 4 : 8;
     }
     if (sub) { x.font = `600 ${land ? 14 : 20}px ui-sans-serif, system-ui, sans-serif`; x.fillStyle = '#f2c25a'; x.fillText(sub.toUpperCase().split('').join(String.fromCharCode(8202)), cx, y); }
-    x.font = `400 ${land ? 15 : 20}px ui-sans-serif, system-ui, sans-serif`; x.fillStyle = 'rgba(242,194,90,.55)';
-    x.textAlign = 'left'; x.fillText('﹏𓊝﹏', land ? 28 : 36, H - (land ? 26 : 34));
+    x.font = `400 ${land ? 15 : 20}px ui-sans-serif, system-ui, sans-serif`;
+    { const mh = land ? 15 : 20; drawMark(x, land ? 28 : 36, H - (land ? 26 : 34) - mh * 0.62, mh, 'rgba(242,194,90,.6)'); }   // ﹏𓊝﹏
     x.textAlign = 'right'; x.fillStyle = 'rgba(185,176,164,.7)'; x.fillText(location.host || 'made by rush', W - (land ? 28 : 36), H - (land ? 26 : 34));
     return out;
+  }
+  // every postcard also carries its maker inside the file, as PNG text (Author, Copyright, Software, Comment)
+  const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+  const crc32 = b => { let c = 0xffffffff; for (const x of b) c = CRC[(c ^ x) & 255] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; };
+  async function signPng(blob) {
+    try {
+      const src = new Uint8Array(await blob.arrayBuffer()), enc = new TextEncoder(), parts = [src.slice(0, 33)];   // signature + IHDR
+      for (const [k, v] of [['Author', 'Arush Giri (rush)'], ['Copyright', '© 2026 Arush Giri'], ['Software', 'Bouquet by Arush Giri · github.com/404rush'], ['Comment', '﹏𓊝﹏ made point by point']]) {
+        const body = new Uint8Array([...enc.encode('iTXt' + k), 0, 0, 0, 0, 0, ...enc.encode(v)]), out = new Uint8Array(body.length + 8), dv = new DataView(out.buffer);
+        dv.setUint32(0, body.length - 4); out.set(body, 4); dv.setUint32(body.length + 4, crc32(body)); parts.push(out);
+      }
+      parts.push(src.slice(33));
+      return new Blob(parts, { type: 'image/png' });
+    } catch (e) { return blob; }
   }
   let saving = false;
   async function savePostcard() {
@@ -2414,7 +2511,7 @@ if (!gl) {
   }
   async function savePostcardNow() {
     const meta = curMeta(), card = makeCard(1080, 1350, false);
-    const blob = await new Promise(r => card.toBlob(r, 'image/png'));
+    const blob = await signPng(await new Promise(r => card.toBlob(r, 'image/png')));
     const slug = s => (s || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
     const name = (meta && slug(meta.t) ? `bouquet-for-${slug(meta.t)}` : 'bouquet') + '.png';
     const file = new File([blob], name, { type: 'image/png' });
@@ -2445,6 +2542,7 @@ if (!gl) {
 
   /* --- butterflies: they wander, rest on flowers, and flee from the cursor and the wind --- */
   const BF_VS = `
+  // (c) 2026 Arush Giri (rush) - github.com/404rush - drawn point by point
   attribute vec3 aPos, aCol; attribute float aSide;
   uniform mat3 uR; uniform float uT, uF, uAsp, uCy, uPs, uGold, uYaw, uFlap, uPitch; uniform vec3 uC;
   varying vec3 vCol;
@@ -2564,6 +2662,7 @@ if (!gl) {
       }
     }
     if (typeof Wave !== 'undefined') Wave.draw(fxc);
+    if (sailT0 >= 0) drawSail(fxc, W, H);
   }
 
   /* --- birthday cake: tap the candles, or blow into the microphone --- */
@@ -2683,6 +2782,38 @@ if (!gl) {
     btn.addEventListener('click', () => on ? stop('Wave turned off. The camera is off.') : start());
     return { start, stop, feed, draw, get on() { return on; } };
   })();
+
+  /* --- ﹏𓊝﹏ type "rush" (or tap "Hi!" five times): a little boat of points sails past to the tune A-R-U-S-H --- */
+  let typed = '', sailT0 = -1, sailPts = null, hiTaps = 0, hiLast = 0;
+  function sail() {
+    if (sailT0 >= 0) return;
+    sailT0 = st.t; if (!sailPts) sailPts = markPoints(0.011, { waves: false });
+    Music.signature(); toast('Made with care by Arush Giri. Thanks for looking this closely.', 5600);
+  }
+  addEventListener('keydown', e => {
+    if ((e.target.closest && e.target.closest('input, textarea, dialog')) || e.key.length !== 1) return;
+    typed = (typed + e.key.toLowerCase()).slice(-4); if (typed === 'rush') { typed = ''; sail(); }
+  });
+  hiEl.addEventListener('click', () => {                    // five taps, each within a second of the last
+    const now = performance.now(); hiTaps = now - hiLast < 1000 ? hiTaps + 1 : 1; hiLast = now;
+    if (hiTaps >= 5) { hiTaps = 0; sail(); }
+  });
+  function drawSail(c, W, H) {
+    const k = (st.t - sailT0) / 9; if (k > 1 || k < 0) { sailT0 = -1; return; }
+    const fade = Math.min(1, k * 8, (1 - k) * 8), water = H - Math.min(108, H * 0.15), MH = Math.min(112, W * 0.2), MW = MH * MARK.box[2] / MARK.box[3];
+    c.save(); c.fillStyle = '#f2c25a';
+    for (let row = 0; row < 3; row++) for (let x = -10 + row * 4; x < W + 10; x += 10) {          // the sea, in dots
+      const y = water + row * 8 + Math.sin(x * 0.028 + st.t * 2.1 + row * 1.3) * 3.5;
+      c.globalAlpha = fade * (0.55 - row * 0.15) * (0.55 + 0.45 * Math.sin(x * 0.13 + st.t * 2.6 + row)); c.fillRect(x, y, 2, 2);
+    }
+    const bx = -MW * 0.3 + (W + MW * 0.6) * k, by = water + Math.sin(st.t * 2.1 + bx * 0.028) * 3.5;
+    for (let i = 1; i < 16; i++) {                                                                  // a wake of sparkles
+      c.globalAlpha = fade * (1 - i / 16) * 0.7; c.fillRect(bx - MW * 0.2 - i * 9, by + 2 + Math.sin(st.t * 6 + i) * 2.5, 2, 2);
+    }
+    c.translate(bx, by); c.rotate(Math.sin(st.t * 1.8) * 0.05); c.globalAlpha = fade; c.shadowColor = '#f2c25a'; c.shadowBlur = 6;
+    for (const [x, y] of sailPts) c.fillRect((x - 0.5) * MW, (y - 0.855) * MH, 1.7, 1.7);       // the boat sits on the waterline
+    c.restore();
+  }
 
   /* --- a tip about the secret, once the visitor has been here a while --- */
   const TIPS_AT = [75, 240];
@@ -2826,7 +2957,7 @@ if (!gl) {
   }
 
   // test hooks
-  window.__bouquet = { st, BF, Wave, setDay, lightning, blowCandle, DAYS, updateBF, makeCard, snapshot, openGift, savePostcard, grow, draw, update, gust, midas, water, buildName, stepName, setHeader, applyHash, project, pickAt, showTag, FL };
+  window.__bouquet = { st, BF, Wave, sail, signPng, setDay, lightning, blowCandle, DAYS, updateBF, makeCard, snapshot, openGift, savePostcard, grow, draw, update, gust, midas, water, buildName, stepName, setHeader, applyHash, project, pickAt, showTag, FL };
 
   buildName(true);
   applyHash('now');

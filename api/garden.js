@@ -1,4 +1,6 @@
 /* ﹏𓊝﹏  The shared garden's backend: one small Vercel function plus a free Upstash Redis database.
+   © 2026 Arush Giri (rush) · https://github.com/404rush
+   One Web-standard fetch handler (the form Vercel recommends for projects without a framework):
    GET     /api/garden            -> { items: [...] }  newest first, up to MAX
    POST    /api/garden            -> { item }          body: { k, c, n, l, website }
    DELETE  /api/garden?id=...     -> { ok: true }      header x-admin-key: ADMIN_KEY
@@ -14,7 +16,7 @@ const env = () => ({
   token: process.env.UPSTASH_REDIS_REST_TOKEN || process.env.KV_REST_API_TOKEN,
 });
 const json = (data, status = 200, headers = {}) => new Response(JSON.stringify(data), {
-  status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', ...headers },
+  status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'x-made-by': 'Arush Giri (rush), github.com/404rush', ...headers },
 });
 
 // runs several Redis commands in one request (Upstash REST pipeline)
@@ -35,7 +37,9 @@ function safeEqual(a, b) {
 }
 const ready = () => { const { url, token } = env(); return !!(url && token); };
 
-export async function GET() {
+async function GET(request) {
+  if (request && new URL(request.url).searchParams.has('hello'))      // a small hello for the curious
+    return json({ hello: 'You found the gardener’s door.', made_by: 'Arush Giri', aka: 'rush', mark: '﹏𓊝﹏', more: 'https://github.com/404rush' });
   if (!ready()) return json({ error: 'The garden is not connected yet.' }, 503);
   try {
     const [list] = await redis(['LRANGE', LIST, 0, MAX - 1]);
@@ -43,7 +47,7 @@ export async function GET() {
   } catch (e) { return json({ error: 'The garden is resting. Try again soon.' }, 502); }
 }
 
-export async function POST(request) {
+async function POST(request) {
   if (!ready()) return json({ error: 'The garden is not connected yet.' }, 503);
   const text = await request.text();
   if (text.length > 2000) return json({ error: 'Too much text.' }, 413);
@@ -70,7 +74,7 @@ export async function POST(request) {
   } catch (e) { return json({ error: 'Couldn’t plant it just now. Try again in a moment.' }, 502); }
 }
 
-export async function DELETE(request) {
+async function DELETE(request) {
   if (!ready()) return json({ error: 'The garden is not connected yet.' }, 503);
   if (!process.env.ADMIN_KEY || !safeEqual(request.headers.get('x-admin-key') || '', process.env.ADMIN_KEY)) return json({ error: 'Not allowed.' }, 401);
   const id = new URL(request.url).searchParams.get('id');
@@ -83,3 +87,13 @@ export async function DELETE(request) {
     return json({ ok: true });
   } catch (e) { return json({ error: 'Couldn’t remove it.' }, 502); }
 }
+
+// Vercel calls this for every request to /api/garden
+export default {
+  async fetch(request) {
+    if (request.method === 'GET' || request.method === 'HEAD') return GET(request);
+    if (request.method === 'POST') return POST(request);
+    if (request.method === 'DELETE') return DELETE(request);
+    return json({ error: 'Method not allowed.' }, 405, { allow: 'GET, POST, DELETE' });
+  },
+};

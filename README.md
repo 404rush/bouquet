@@ -10,13 +10,15 @@ It blooms when you arrive, sways, wilts when ignored, plays its own music and ch
 ![No build step](https://img.shields.io/badge/build_step-none-2ea44f)
 ![WebGL](https://img.shields.io/badge/WebGL-1.0-b31b1b)
 ![Web Audio](https://img.shields.io/badge/music-generated_live-6f42c1)
-![Size](https://img.shields.io/badge/main_page-175_KB-0969da)
+![Size](https://img.shields.io/badge/main_page-185_KB-0969da)
 
-[**Live site**](https://arushgiri.xyz) · [Features](#features) · [The garden](#the-garden) · [Run it](#run-it-locally) · [How it works](#how-it-works) · [Deploy](#deploy) · [Customise](#customise)
+[**Live site**](https://YOUR-DOMAIN) · [Features](#features) · [The garden](#the-garden) · [Run it](#run-it-locally) · [How it works](#how-it-works) · [Deploy](#deploy) · [Customise](#customise)
 
 <img src="previews/demo.gif" alt="Demo: the bouquet blooms, a flower shows its meaning, wind scatters the petals, a wrapped gift opens, and Midas mode turns everything gold" width="520">
 
-<sub>12-second demo. There's also an <a href="previews/demo.mp4">MP4 version</a>.</sub>
+<sub>12-second demo. There's also an <a href="previews/demo.mp4">MP4 version</a>, and every feature below has its own short clip.</sub>
+
+<sub>📘 Prefer short, simple sentences? Read the <a href="README-STE.md">Simplified Technical English version</a> of this README.</sub>
 
 </div>
 
@@ -41,6 +43,7 @@ It blooms when you arrive, sways, wilts when ignored, plays its own music and ch
   - [Link previews](#link-previews)
   - [Lite version for older devices](#lite-version-for-older-devices)
   - [Secrets](#secrets)
+- [Icons and brand](#icons-and-brand)
 - [Run it locally](#run-it-locally)
 - [URL parameters](#url-parameters)
 - [Project structure](#project-structure)
@@ -63,7 +66,7 @@ It blooms when you arrive, sways, wilts when ignored, plays its own music and ch
 - **It celebrates.** Fourteen occasions, from Diwali, Eid and Lunar New Year to Raksha Bandhan and Pongal, each with its own sky, flowers and tune. On a birthday there's a cake whose candles you can blow out into your microphone.
 - **Wave at it.** Turn on your camera and wave: the wind follows your hand. The hand tracking runs on your own device.
 - **Leave your trace.** A separate garden page where every visitor can plant a small flower with a line for the next person to read.
-- **One file.** The main page is HTML, CSS, WebGL shaders and Web Audio in about 175 KB, with no framework and no build step. It needs no server. Only the shared garden uses a small one.
+- **One file.** The main page is HTML, CSS, WebGL shaders and Web Audio in about 185 KB, with no framework and no build step. It needs no server. Only the shared garden uses a small one.
 
 <img src="previews/hero.jpg" alt="The bouquet at golden hour with two butterflies resting on it" width="100%">
 
@@ -98,13 +101,19 @@ Each flower was chosen for what it means. Hover over one on the site to see its 
 - Up to three more flowers join by chance.
 - Positions, colours and petal shapes change every time.
 - The stems grow out of the ribbon first, and then each flower pops open.
+
+  <img src="previews/bloom.gif" alt="The bouquet growing: stems rise out of the ribbon, then each flower opens" width="440">
+
 - All stems cross at the ribbon like a real hand-tied bouquet, and faint threads link the whole arrangement.
 
 ![Bouquets made with the newer flowers](previews/flowers.jpg)
 
 ### Playing with it
 
-![Hover, wind, wilting and watering](previews/interactions.jpg)
+<table><tr>
+<td><img src="previews/wind.gif" alt="Hovering a peony shows its meaning, then clicks blow gusts of wind through the bouquet" width="420"><br><sub>Hover for meanings, click for wind</sub></td>
+<td><img src="previews/water.gif" alt="Wilted flowers get watered and stand back up" width="420"><br><sub>Wilted flowers, watered</sub></td>
+</tr></table>
 
 | Do this | What happens |
 |---|---|
@@ -120,7 +129,7 @@ Clicking very fast can't break it. The wind from overlapping gusts is capped, an
 
 ### Wave to blow the flowers
 
-<img src="previews/wave.jpg" alt="A hand drawn in points of light waving beside the bouquet" width="420" align="right">
+<img src="previews/wave.gif" alt="A hand drawn in points of light waves past the bouquet and the flowers bend in the wind it makes" width="420" align="right">
 
 Press **✋ Wave** in the top corner and allow the camera. Your hand appears on the page as a small constellation of points, mirrored like a selfie.
 
@@ -158,9 +167,17 @@ Each visit gets one of twelve moods, which sets the sky, the weather, the light 
 
 The weather is made up, not looked up, so the site never asks where you are. Each visit also varies how strong it is: one rainy visit might bring a light shower and the next a downpour.
 
+<img src="previews/weather.gif" alt="A thunderstorm with lightning and slanting rain, then a windy day with leaves blowing past" width="440">
+
+<details>
+<summary>Stills of all twelve moods</summary>
+<br>
+
 ![The first eight moods](previews/moods.jpg)
 
 ![Thunderstorm, windy day, cloudy afternoon and light drizzle](previews/weather.jpg)
+
+</details>
 
 | Mood | Sky | Weather | Music |
 |---|---|---|---|
@@ -181,9 +198,19 @@ The weather is made up, not looked up, so the site never asks where you are. Eac
 
 On some days the site celebrates. The mood fits the day, the day's flowers join the bouquet, a greeting appears when the page loads, and with music on, a short tune for the day plays every minute or so.
 
+<img src="previews/festivals.gif" alt="Eid with a crescent moon and lanterns, Lunar New Year with red lanterns and fireworks, Makar Sankranti kites, and Navratri garlands" width="440">
+
+<sub>Eid, Lunar New Year, Makar Sankranti and Navratri.</sub>
+
+<details>
+<summary>Stills of every special day</summary>
+<br>
+
 ![Diwali, Holi, Christmas and New Year](previews/days.jpg)
 
 ![Birthday, Eid, Lunar New Year, Makar Sankranti, Raksha Bandhan and Navratri](previews/festivals.jpg)
+
+</details>
 
 | Day | When | What happens | Flowers added |
 |---|---|---|---|
@@ -206,11 +233,15 @@ Diwali, Holi, Eid, Lunar New Year, Raksha Bandhan and Navratri follow lunar cale
 
 ### Birthday cake
 
+<img src="previews/birthday.gif" alt="Birthday candles going out one by one, then confetti and the name written in fireworks" width="420" align="right">
+
 On a birthday a small cake made of points sits beside the bouquet, with five candles flickering on top.
 
 - **Tap a candle** to blow it out, with a soft puff.
 - **Or press "🎤 Blow out the candles"** and blow into your microphone. The candles go out one by one while you keep blowing. The sound is only measured for loudness in your browser and is never recorded or sent anywhere, and the microphone turns off once all five are out, or after 15 seconds.
 - **All out?** Confetti bursts, and the candles quietly relight half a minute later so you can do it again.
+
+<br clear="right">
 
 ### Music
 
@@ -268,12 +299,14 @@ Any combination of wishes makes a full bouquet. Spots without a matching flower 
 
 ### Opening a gift
 
-![A gift arriving wrapped, opening, and opened](previews/gift.jpg)
+<img src="previews/gift.gif" alt="A gift wrapped in paper made of points opens like petals, the bouquet blooms, and the note appears" width="440">
 
 1. **It arrives wrapped.** A bouquet link opens to a paper wrapping made of points, tied with a gold bow, with a tag reading "For Priya" (or whatever name was entered). The paper colour (kraft, blush, ivory or midnight) comes from the bouquet itself.
 2. **It waits.** The wrapping bobs gently and gives an impatient little wiggle every few seconds.
 3. **Tap to open.** The paper splits into eight panels that open like petals and crumble into dust. The stems grow, the flowers bloom, and "For Priya" reshapes itself into "Hi Priya!" with the note underneath.
 4. **Music joins in.** The music starts with a shimmer, unless the visitor switched music off before.
+
+If a link arrives cut short (some apps trim long links), the page says so and grows a fresh bouquet instead of failing quietly. A full stop or bracket that a chat app sticks to the end of the link is ignored.
 
 ```mermaid
 sequenceDiagram
@@ -306,7 +339,7 @@ On a phone it opens the share menu. On a computer it downloads, for example as `
 
 ### The garden
 
-![The garden, with a visitor's flower and the planting form](previews/garden.jpg)
+<img src="previews/garden.gif" alt="Planting a purple tulip in the garden: it grows out of the grass and its label shows the line left with it" width="440">
 
 The **Leave your trace** button on the main page opens `garden.html`, a meadow at night where every flower was planted by a visitor.
 
@@ -349,26 +382,42 @@ It turns on straight away for devices with 2 GB of memory or less, two processor
 
 <br>
 
+<img src="previews/midas.gif" alt="Midas mode: the bouquet spins and turns gold" width="380"> <img src="previews/sail.gif" alt="A little boat made of points sails across the bottom of the page" width="380">
+
 - **Midas mode.** Type ↑ ↑ ↓ ↓ ← → ← → B A, or **press and hold the gold ribbon** for just over a second. A gold ring fills while you hold, and phones buzz.
   - The bouquet spins and bursts, and everything turns gold: flowers, butterflies, the name and the sky.
   - Gold falls like snow and clicks make bigger bursts.
   - Do it again to turn it off.
 - **The tip.** After 75 seconds on the page, a note hints at the secret: the Konami code on a computer, holding the ribbon on a phone. A second hint comes at four minutes, and the tips stop for good once Midas mode has been found.
-- **View source.** The top of the HTML has a note and a small drawing of flowers.
-- **The console.** Open the developer tools for a flower drawn in text and a "you found the back door" message.
-- **The maker's mark.** A faint ﹏𓊝﹏ sits in the corner of the page, on postcards and in the code.
+- **The little boat.** Type **rush** anywhere on the page, or tap **Hi!** five times on a phone. A boat made of points sails across a sea of dots, and the bells play a five-note tune: A-R-U-S-H spelled in the French musical cipher, which comes out as A D G E A.
+- **A constellation.** On night skies, look up and to the left. A few of the stars are not where chance put them.
+- **The gardener.** One flower in the garden is gold. It was the first one planted. Type **rush** in the garden to walk straight to it.
+- **View source.** The top of each page has a note, and the main page has a small drawing of flowers.
+- **The console.** Open the developer tools on the main page, the garden or the 404 page for a message, and on the main page a flower drawn in text.
+- **The gardener's door.** The garden's server answers `/api/garden?hello` with a hello.
+- **The maker's mark.** A faint ﹏𓊝﹏ sits in the corner of every page and on every postcard.
 
-<img src="previews/hold.jpg" alt="Holding the gold ribbon" width="360"> <img src="previews/bloom-midas.jpg" alt="Bloom-in and Midas mode" width="480">
+<img src="previews/hold.jpg" alt="Holding the gold ribbon" width="360">
 
 </details>
+
+## Icons and brand
+
+![The app icon, the mark and the favicon at tab sizes](previews/brand.png)
+
+- **Favicon and app icons.** A five-petal flower made of dots, in the peony's pinks around a gold centre, so the tab looks like the page. It comes as an SVG for modern browsers, a `.ico` for older ones, an Apple touch icon, and 192 and 512 px icons (plus a maskable one for Android) listed in `site.webmanifest`, so the site can be added to a home screen and opens full screen.
+- **The mark.** ﹏𓊝﹏ is a small boat between two waves. The boat is the Egyptian hieroglyph 𓊝, traced into a vector outline, so it shows the same on every device, including the many phones that have no font for hieroglyphs. It's drawn in the corner of every page, on postcards, by the secret boat and in the night sky.
+- **404 page.** Broken links land on a single flower drawn from points, drooping on its stem and dropping a petal now and then, with ways back to the bouquet and the garden. Vercel, Netlify and GitHub Pages all show a root `404.html` automatically.
+
+<img src="previews/404.jpg" alt="The 404 page: a drooping flower made of points under the words This page wilted" width="520">
 
 ## Run it locally
 
 There's nothing to install or build.
 
 ```bash
-git clone https://github.com/404rush/bouquet.git
-cd bouquet
+git clone https://github.com/404rush/YOUR-REPO.git
+cd YOUR-REPO
 ```
 
 Then either open `index.html` in a browser, or serve the folder (closer to the real site):
@@ -406,13 +455,20 @@ The garden has one of its own: `garden.html?admin=YOUR_KEY` turns on remove butt
 ├── index.html        the main site: markup, styles, flower code, shaders, music
 ├── garden.html       the shared garden page
 ├── bouquet.html      share page for sent bouquets (own link preview, then forwards on)
+├── 404.html          the "this page wilted" page for broken links
 ├── api/
 │   └── garden.js     the garden's small server function (Vercel + Upstash Redis)
 ├── package.json      only tells Vercel the function uses modern JavaScript modules
+├── .vercelignore     keeps the README clips out of the deployment
 ├── og.png            link preview for the site, 1200 × 630
 ├── og-gift.png       link preview for sent bouquets, 1200 × 630
 ├── og-garden.png     link preview for the garden, 1200 × 630
-├── previews/         screenshots and the demo for this README
+├── favicon.svg       tab icon (favicon.ico for older browsers)
+├── apple-touch-icon.png, icon-192.png, icon-512.png, icon-maskable-512.png
+├── site.webmanifest  name, colours and icons for "add to home screen"
+├── mark.svg          the ﹏𓊝﹏ mark as a vector
+├── humans.txt        who made the site
+├── previews/         screenshots and clips for this README
 └── README.md
 ```
 
@@ -425,16 +481,18 @@ Inside `index.html`, the script reads top to bottom:
 3. Flower meanings and the bouquet layout (`buildScene`).
 4. Sky effects, gift wrap, link encoding and the name in points.
 5. The music engine (`Music`).
-6. WebGL setup: shaders, moods, special days, interactions, sending, postcards, butterflies, the birthday cake, hand tracking, tips, and the render loop.
+6. WebGL setup: shaders, moods, special days, interactions, sending, postcards, butterflies, the birthday cake, hand tracking, the secrets, tips, and the render loop.
+
+The mark's outline and the helpers that draw it (`MARK`, `drawMark`, `markPoints`) sit near the top, next to the maths helpers.
 
 ## Deploy
 
 It's a static site, so any host works: GitHub Pages, Vercel, Netlify, Cloudflare Pages or a plain web server.
 
 1. Upload everything except the `previews` folder (that's only for this README) to the root of your site.
-2. Replace `arushgiri.xyz` with your address in the HTML files, because link previews need full URLs:
+2. Replace `YOUR-DOMAIN` with your address in the HTML files, because link previews need full URLs:
    ```bash
-   sed -i 's#https://arushgiri.xyz#https://example.com#g' index.html bouquet.html garden.html
+   sed -i 's#https://YOUR-DOMAIN#https://example.com#g' index.html bouquet.html garden.html
    ```
 3. Paste the site link and a bouquet link into a chat app to check the previews. Facebook's Sharing Debugger and LinkedIn's Post Inspector can refresh old ones.
 
@@ -633,9 +691,9 @@ flowchart LR
 | Sky effects | 3,788 points | the same |
 | Butterflies | 3 of about 4,200 points | 2 of about 2,300 |
 | Time to grow a bouquet | under half a second on a laptop | less |
-| Main page | about 175 KB | |
+| Main page | about 185 KB | |
 | Garden | up to about 600,000 points, however many flowers are planted | up to about 260,000 |
-| Garden page | about 73 KB | |
+| Garden page | about 80 KB | |
 
 - **Browsers:** works in current Chrome, Edge, Firefox and Safari, on desktop and mobile.
 - **Requirements:** WebGL 1, and the Web Audio API for music.
@@ -679,6 +737,10 @@ Made by **Arush Giri** ([@404rush](https://github.com/404rush)).
 
 The flower meanings follow common Western, Chinese and Indian traditions. Everything on the page (flowers, sky, butterflies, music and the wrapping) is generated by the code in `index.html`.
 
-Hand tracking uses [MediaPipe](https://github.com/google-ai-edge/mediapipe) by Google (Apache 2.0), loaded from [jsDelivr](https://www.jsdelivr.com/). The garden is stored with [Upstash](https://upstash.com/) on [Vercel](https://vercel.com/).
+Hand tracking uses [MediaPipe](https://github.com/google-ai-edge/mediapipe) by Google (Apache 2.0), loaded from [jsDelivr](https://www.jsdelivr.com/). The boat in the mark is traced from [Noto Sans Egyptian Hieroglyphs](https://fonts.google.com/noto/specimen/Noto+Sans+Egyptian+Hieroglyphs) (SIL Open Font License). The garden is stored with [Upstash](https://upstash.com/) on [Vercel](https://vercel.com/).
 
-<p align="right"><sub>﹏𓊝﹏</sub></p>
+© 2026 Arush Giri. The flowers, the music, the garden, the icons and the mark were all made for this site.
+
+<p align="right"><img src="mark.svg" alt="﹏𓊝﹏" width="64"></p>
+
+<!-- ﹏𓊝﹏ made by Arush Giri (rush) · github.com/404rush · if you're reading this, hello -->

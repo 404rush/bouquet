@@ -1,0 +1,18 @@
+/* TEAM */
+  Made by: Arush Giri, also known as rush
+  GitHub: https://github.com/404rush
+  Mark: ﹏𓊝﹏
+
+/* THANKS */
+  Everyone who has left a flower in the garden.
+  Google MediaPipe, for the hand tracking behind wave mode.
+  Noto Sans Egyptian Hieroglyphs, where the little boat in the mark comes from.
+
+/* SITE */
+  Last update: 2026/12/13
+  Language: English
+  Standards: HTML, CSS, WebGL 1, Web Audio
+  Components: none. Every flower, star, note and butterfly is generated in the browser.
+  Software: written by hand, point by point
+
+                 ﹏𓊝﹏

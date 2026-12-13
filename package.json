@@ -3,5 +3,6 @@
   "private": true,
   "type": "module",
   "description": "A bouquet drawn from points of light, plus a shared garden. No build step.",
-  "engines": { "node": ">=18" }
+  "author": "Arush Giri (https://github.com/404rush)",
+  "homepage": "https://github.com/404rush"
 }
